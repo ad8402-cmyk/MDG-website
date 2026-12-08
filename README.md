@@ -31,8 +31,10 @@ Then go to http://localhost:8000.
 ```
 assets/css/style.css   all styles (colours and fonts are CSS variables at the top)
 assets/js/main.js      mobile menu, sliders, lightbox, "Load More", forms
-assets/img/            logo, banners, services, team, price lists, brand logos
-assets/gallery/        25 make-up & hair photos + 25 photography photos
+assets/img/            logo, banners, services, team, testimonials, price lists, brand logos
+assets/img/thumbs/     small versions of the homepage gallery strip photos
+assets/gallery/        140 make-up & hair photos + 62 photography photos (full size, used when zoomed)
+assets/gallery/thumbs/ small 520px versions shown in the gallery grids, so pages load quickly
 assets/video/hero.mp4  homepage hero video
 assets/fonts/          Cinzel + Jost (SIL Open Font License, licences included)
 ```
@@ -51,6 +53,12 @@ assets/fonts/          Cinzel + Jost (SIL Open Font License, licences included)
   hamburger menu.
 - **Images:** photos are stored at up to 1800px. The three price-list images were reduced from
   5400px to 1800px wide, which is still sharp at their display size.
+- **Galleries:** like the original, Make-up & Hair shows 25 photos and Photography 10, and one
+  "Load More" click shows the rest (140 and 62). The original cuts its last visible row partway;
+  here the rows are shown whole.
+- **Contact form:** the original's phone field has a country-code picker; here it is a plain phone field.
+- **Price lists:** shown in the same fixed-size boxes as the original, so the top and bottom of the
+  Formals & Events and Travel cards are trimmed exactly as on the live site.
 - Not included: Wix's booking, store and analytics apps, cookie banner and chat widgets.
 
 ## Draft mode (remove before going live)

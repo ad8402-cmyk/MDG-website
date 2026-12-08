@@ -53,20 +53,20 @@
 
     <section class="paged-gallery" data-paged-gallery data-per-page="7" data-interval="2000" aria-roledescription="carousel" aria-label="Gallery highlights">
       <div class="pg-stage" data-lightbox>
-        <button type="button" class="pg-item"><img src="assets/img/slide-1.jpg" alt="Makeup and hair by MDG, photo 1 of 14" loading="lazy"></button>
-        <button type="button" class="pg-item"><img src="assets/img/slide-2.jpg" alt="Makeup and hair by MDG, photo 2 of 14" loading="lazy"></button>
-        <button type="button" class="pg-item"><img src="assets/img/slide-3.jpg" alt="Makeup and hair by MDG, photo 3 of 14" loading="lazy"></button>
-        <button type="button" class="pg-item"><img src="assets/img/slide-4.jpg" alt="Makeup and hair by MDG, photo 4 of 14" loading="lazy"></button>
-        <button type="button" class="pg-item"><img src="assets/img/slide-5.jpg" alt="Makeup and hair by MDG, photo 5 of 14" loading="lazy"></button>
-        <button type="button" class="pg-item"><img src="assets/img/slide-6.jpg" alt="Makeup and hair by MDG, photo 6 of 14" loading="lazy"></button>
-        <button type="button" class="pg-item"><img src="assets/img/slide-7.jpg" alt="Makeup and hair by MDG, photo 7 of 14" loading="lazy"></button>
-        <button type="button" class="pg-item"><img src="assets/img/slide-8.jpg" alt="Makeup and hair by MDG, photo 8 of 14" loading="lazy"></button>
-        <button type="button" class="pg-item"><img src="assets/img/slide-9.jpg" alt="Makeup and hair by MDG, photo 9 of 14" loading="lazy"></button>
-        <button type="button" class="pg-item"><img src="assets/img/slide-10.jpg" alt="Makeup and hair by MDG, photo 10 of 14" loading="lazy"></button>
-        <button type="button" class="pg-item"><img src="assets/img/slide-11.jpg" alt="Makeup and hair by MDG, photo 11 of 14" loading="lazy"></button>
-        <button type="button" class="pg-item"><img src="assets/img/slide-12.jpg" alt="Makeup and hair by MDG, photo 12 of 14" loading="lazy"></button>
-        <button type="button" class="pg-item"><img src="assets/img/slide-13.jpg" alt="Makeup and hair by MDG, photo 13 of 14" loading="lazy"></button>
-        <button type="button" class="pg-item"><img src="assets/img/slide-14.jpg" alt="Makeup and hair by MDG, photo 14 of 14" loading="lazy"></button>
+        <button type="button" class="pg-item" data-full="assets/img/slide-1.jpg"><img src="assets/img/thumbs/slide-1.jpg" alt="Makeup and hair by MDG, photo 1 of 14" loading="lazy"></button>
+        <button type="button" class="pg-item" data-full="assets/img/slide-2.jpg"><img src="assets/img/thumbs/slide-2.jpg" alt="Makeup and hair by MDG, photo 2 of 14" loading="lazy"></button>
+        <button type="button" class="pg-item" data-full="assets/img/slide-3.jpg"><img src="assets/img/thumbs/slide-3.jpg" alt="Makeup and hair by MDG, photo 3 of 14" loading="lazy"></button>
+        <button type="button" class="pg-item" data-full="assets/img/slide-4.jpg"><img src="assets/img/thumbs/slide-4.jpg" alt="Makeup and hair by MDG, photo 4 of 14" loading="lazy"></button>
+        <button type="button" class="pg-item" data-full="assets/img/slide-5.jpg"><img src="assets/img/thumbs/slide-5.jpg" alt="Makeup and hair by MDG, photo 5 of 14" loading="lazy"></button>
+        <button type="button" class="pg-item" data-full="assets/img/slide-6.jpg"><img src="assets/img/thumbs/slide-6.jpg" alt="Makeup and hair by MDG, photo 6 of 14" loading="lazy"></button>
+        <button type="button" class="pg-item" data-full="assets/img/slide-7.jpg"><img src="assets/img/thumbs/slide-7.jpg" alt="Makeup and hair by MDG, photo 7 of 14" loading="lazy"></button>
+        <button type="button" class="pg-item" data-full="assets/img/slide-8.jpg"><img src="assets/img/thumbs/slide-8.jpg" alt="Makeup and hair by MDG, photo 8 of 14" loading="lazy"></button>
+        <button type="button" class="pg-item" data-full="assets/img/slide-9.jpg"><img src="assets/img/thumbs/slide-9.jpg" alt="Makeup and hair by MDG, photo 9 of 14" loading="lazy"></button>
+        <button type="button" class="pg-item" data-full="assets/img/slide-10.jpg"><img src="assets/img/thumbs/slide-10.jpg" alt="Makeup and hair by MDG, photo 10 of 14" loading="lazy"></button>
+        <button type="button" class="pg-item" data-full="assets/img/slide-11.jpg"><img src="assets/img/thumbs/slide-11.jpg" alt="Makeup and hair by MDG, photo 11 of 14" loading="lazy"></button>
+        <button type="button" class="pg-item" data-full="assets/img/slide-12.jpg"><img src="assets/img/thumbs/slide-12.jpg" alt="Makeup and hair by MDG, photo 12 of 14" loading="lazy"></button>
+        <button type="button" class="pg-item" data-full="assets/img/slide-13.jpg"><img src="assets/img/thumbs/slide-13.jpg" alt="Makeup and hair by MDG, photo 13 of 14" loading="lazy"></button>
+        <button type="button" class="pg-item" data-full="assets/img/slide-14.jpg"><img src="assets/img/thumbs/slide-14.jpg" alt="Makeup and hair by MDG, photo 14 of 14" loading="lazy"></button>
       </div>
       <button class="pg-arrow pg-prev" type="button" aria-label="Previous photos"></button>
       <button class="pg-arrow pg-next" type="button" aria-label="Next photos"></button>
@@ -102,33 +102,63 @@
 
     <section class="testimonials">
       <h2 class="reveal">Your Experience</h2>
-      <figure class="testimonial reveal">
-        <img src="assets/img/testimonial-sarah.jpg" alt="Bride Sarah after her MDG makeup and hair" loading="lazy">
-        <div>
-          <blockquote>“MDG Makeup and Hair exceeded my expectations! They created a stunning look that lasted all day and night. Highly recommended.”</blockquote>
-          <cite>SARAH</cite>
+      <div class="t-show" data-slideshow data-interval="5000" aria-roledescription="carousel" aria-label="Client testimonials">
+        <button class="t-arrow t-prev" type="button" aria-label="Previous testimonial"><svg viewBox="0 0 53 18" aria-hidden="true"><path d="M53 9H2M9 1L1 9l8 8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+        <div class="t-inner">
+          <figure class="t-slide is-active" role="group" aria-roledescription="slide" aria-label="1 of 4">
+            <img src="assets/img/testimonial-sarah.jpg" alt="Sarah, an MDG client" loading="lazy">
+            <div class="t-box">
+              <blockquote>“MDG Makeup and Hair exceeded my expectations! They created a stunning look that lasted all day and night. Highly recommended.”</blockquote>
+              <cite>SARAH</cite>
+            </div>
+          </figure>
+          <figure class="t-slide" role="group" aria-roledescription="slide" aria-label="2 of 4" inert>
+            <img src="assets/img/testimonial-emily.jpg" alt="Emily, an MDG client" loading="lazy">
+            <div class="t-box">
+              <blockquote>“The team at MDG Makeup and Hair made me feel like a princess on my wedding day. Their attention to detail and professionalism were exceptional.”</blockquote>
+              <cite>EMILY</cite>
+            </div>
+          </figure>
+          <figure class="t-slide" role="group" aria-roledescription="slide" aria-label="3 of 4" inert>
+            <img src="assets/img/testimonial-jessica.jpg" alt="Jessica, an MDG client" loading="lazy">
+            <div class="t-box">
+              <blockquote>“I couldn't have been happier with the results. MDG Makeup and Hair truly made me feel beautiful and confident for my special event.”</blockquote>
+              <cite>JESSICA</cite>
+            </div>
+          </figure>
+          <figure class="t-slide" role="group" aria-roledescription="slide" aria-label="4 of 4" inert>
+            <img src="assets/img/testimonial-olivia.jpg" alt="Olivia, an MDG client" loading="lazy">
+            <div class="t-box">
+              <blockquote>“I was amazed by the talent and creativity of the team. They listened to my ideas and brought them to life, making me feel incredible.”</blockquote>
+              <cite>OLIVIA</cite>
+            </div>
+          </figure>
         </div>
-      </figure>
+        <button class="t-arrow t-next" type="button" aria-label="Next testimonial"><svg viewBox="0 0 53 18" aria-hidden="true"><path d="M0 9h51M44 1l8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      </div>
     </section>
 
-    <section class="brands" data-scroller data-loop data-autoplay aria-label="Brands we use">
-      <button class="arrow-btn prev" data-prev aria-label="Previous brands">&#8249;</button>
-      <div class="brand-track" data-track>
-        <img src="assets/img/brand-nars.png" alt="NARS" loading="lazy">
-        <img src="assets/img/brand-paul-mitchell.png" alt="Paul Mitchell" loading="lazy">
-        <img src="assets/img/brand-make-up-for-ever.png" alt="Make Up For Ever" loading="lazy">
-        <img src="assets/img/brand-makeup-by-mario.png" alt="Makeup by Mario" loading="lazy">
-        <img src="assets/img/brand-mac.png" alt="MAC" loading="lazy">
-        <img src="assets/img/brand-kyk-hair.png" alt="KYK Hair" loading="lazy">
-        <img src="assets/img/brand-loreal.png" alt="L&#x27;Oréal" loading="lazy">
-        <img src="assets/img/brand-hourglass.png" alt="Hourglass" loading="lazy">
-        <img src="assets/img/brand-dior.png" alt="Dior" loading="lazy">
-        <img src="assets/img/brand-charlotte-tilbury.png" alt="Charlotte Tilbury" loading="lazy">
-        <img src="assets/img/brand-dyson.png" alt="Dyson" loading="lazy">
-        <img src="assets/img/brand-chanel.png" alt="Chanel" loading="lazy">
+    <section class="brands" data-brand-slider aria-label="Brands we use">
+      <button class="arrow-btn prev" type="button" data-dir="-1" aria-label="Scroll brands left">&#8249;</button>
+      <div class="brand-viewport">
+        <div class="brand-track">
+          <img src="assets/img/brand-nars.png" alt="NARS" loading="lazy">
+          <img src="assets/img/brand-paul-mitchell.png" alt="Paul Mitchell" loading="lazy">
+          <img src="assets/img/brand-make-up-for-ever.png" alt="Make Up For Ever" loading="lazy">
+          <img src="assets/img/brand-makeup-by-mario.png" alt="Makeup by Mario" loading="lazy">
+          <img src="assets/img/brand-mac.png" alt="MAC" loading="lazy">
+          <img src="assets/img/brand-kyk-hair.png" alt="KYK Hair" loading="lazy">
+          <img src="assets/img/brand-loreal.png" alt="L&#x27;Oréal" loading="lazy">
+          <img src="assets/img/brand-hourglass.png" alt="Hourglass" loading="lazy">
+          <img src="assets/img/brand-dior.png" alt="Dior" loading="lazy">
+          <img src="assets/img/brand-charlotte-tilbury.png" alt="Charlotte Tilbury" loading="lazy">
+          <img src="assets/img/brand-dyson.png" alt="Dyson" loading="lazy">
+          <img src="assets/img/brand-chanel.png" alt="Chanel" loading="lazy">
+        </div>
       </div>
-      <button class="arrow-btn next" data-next aria-label="Next brands">&#8250;</button>
+      <button class="arrow-btn next" type="button" data-dir="1" aria-label="Scroll brands right">&#8250;</button>
     </section>
+    <div class="spacer-40" aria-hidden="true"></div>
 
     <section class="quote" id="quote">
       <div class="quote-media">

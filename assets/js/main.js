@@ -27,42 +27,71 @@
     reveals.forEach(function (el) { el.classList.add("in"); });
   }
 
-  /* Horizontal scrollers (home slider + brand logos) */
-  document.querySelectorAll("[data-scroller]").forEach(function (wrap) {
-    var track = wrap.querySelector("[data-track]");
-    var prev = wrap.querySelector("[data-prev]");
-    var next = wrap.querySelector("[data-next]");
-    var counter = wrap.querySelector("[data-counter]");
-    function pageCount() { return Math.max(1, Math.ceil((track.scrollWidth - 4) / track.clientWidth)); }
-    function update() {
-      var max = track.scrollWidth - track.clientWidth - 2;
-      if (prev) prev.disabled = track.scrollLeft <= 2 && !wrap.hasAttribute("data-loop");
-      if (next) next.disabled = track.scrollLeft >= max && !wrap.hasAttribute("data-loop");
-      if (counter) {
-        var page = Math.min(pageCount(), Math.round(track.scrollLeft / track.clientWidth) + 1);
-        if (track.scrollLeft >= max) page = pageCount();
-        counter.textContent = page + "/" + pageCount();
-      }
-    }
-    function go(dir) {
-      var max = track.scrollWidth - track.clientWidth - 2;
-      if (wrap.hasAttribute("data-loop")) {
-        if (dir > 0 && track.scrollLeft >= max) { track.scrollTo({ left: 0 }); return; }
-        if (dir < 0 && track.scrollLeft <= 2) { track.scrollTo({ left: track.scrollWidth }); return; }
-      }
-      track.scrollBy({ left: dir * track.clientWidth * 0.9 });
-    }
-    if (prev) prev.addEventListener("click", function () { go(-1); });
-    if (next) next.addEventListener("click", function () { go(1); });
-    track.addEventListener("scroll", function () { window.requestAnimationFrame(update); }, { passive: true });
-    window.addEventListener("resize", update);
-    update();
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    /* Brand logos auto-advance like the original */
-    if (wrap.hasAttribute("data-autoplay") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      var timer = setInterval(function () { go(1); }, 3500);
-      wrap.addEventListener("mouseenter", function () { clearInterval(timer); });
+  /* Testimonials slideshow, as on the original: crossfades (1s) to the next
+     testimonial every 5s, pauses while the mouse is over it, long arrows. */
+  document.querySelectorAll("[data-slideshow]").forEach(function (show) {
+    var slides = Array.prototype.slice.call(show.querySelectorAll(".t-slide"));
+    var interval = (parseInt(show.getAttribute("data-interval"), 10) || 5000) + 1000;
+    var current = 0, timer = null, hovering = false;
+    function go(i) {
+      current = (i + slides.length) % slides.length;
+      slides.forEach(function (s, k) {
+        s.classList.toggle("is-active", k === current);
+        if (k === current) s.removeAttribute("inert"); else s.setAttribute("inert", "");
+      });
     }
+    function schedule() {
+      clearTimeout(timer);
+      if (reduceMotion || slides.length < 2) return;
+      timer = setTimeout(function () {
+        if (!hovering && !document.hidden) go(current + 1);
+        schedule();
+      }, interval);
+    }
+    show.querySelector(".t-prev").addEventListener("click", function () { go(current - 1); schedule(); });
+    show.querySelector(".t-next").addEventListener("click", function () { go(current + 1); schedule(); });
+    show.addEventListener("mouseenter", function () { hovering = true; });
+    show.addEventListener("mouseleave", function () { hovering = false; });
+    schedule();
+  });
+
+  /* Brand logos: like the original Wix slider gallery, the strip glides
+     continuously in a loop while the mouse is over it, and stops otherwise.
+     Hovering an arrow plays it in that arrow's direction; clicking an arrow
+     moves one logo. On touch screens it plays on its own. */
+  document.querySelectorAll("[data-brand-slider]").forEach(function (slider) {
+    var track = slider.querySelector(".brand-track");
+    var originals = Array.prototype.slice.call(track.children);
+    originals.forEach(function (img) {            /* second copy for a seamless loop */
+      var clone = img.cloneNode(true);
+      clone.alt = ""; clone.setAttribute("aria-hidden", "true");
+      track.appendChild(clone);
+    });
+    var step = 223;                                /* 203px logo + 20px gap */
+    var loopWidth = step * originals.length;
+    var offset = 0, dir = 0, speed = 60, last = null, nudge = 0;
+    var touch = window.matchMedia("(hover: none)").matches;
+    function frame(t) {
+      var dt = last === null ? 0 : Math.min(0.05, (t - last) / 1000);
+      last = t;
+      var move = dir * speed * dt;
+      if (nudge) { var n = Math.sign(nudge) * Math.min(Math.abs(nudge), 600 * dt); nudge -= n; move += n; }
+      offset = ((offset + move) % loopWidth + loopWidth) % loopWidth;
+      track.style.transform = "translateX(" + (-offset) + "px)";
+      requestAnimationFrame(frame);
+    }
+    slider.addEventListener("mouseenter", function () { dir = 1; });
+    slider.addEventListener("mouseleave", function () { dir = 0; });
+    slider.querySelectorAll(".arrow-btn").forEach(function (btn) {
+      var d = parseInt(btn.getAttribute("data-dir"), 10);
+      btn.addEventListener("mouseenter", function () { dir = d; speed = 120; });
+      btn.addEventListener("mouseleave", function () { dir = 1; speed = 60; });
+      btn.addEventListener("click", function () { nudge += d * step; });
+    });
+    if (touch && !reduceMotion) dir = 1;
+    if (!reduceMotion || touch) requestAnimationFrame(frame);
   });
 
   /* Paginated grid gallery (home page), matching the original Wix gallery:
@@ -184,7 +213,7 @@
   function show(i) {
     index = (i + group.length) % group.length;
     var img = group[index].querySelector("img");
-    lbImg.src = img.currentSrc || img.src;
+    lbImg.src = group[index].getAttribute("data-full") || img.currentSrc || img.src;
     lbImg.alt = img.alt;
     lbCount.textContent = (index + 1) + " / " + group.length;
   }
@@ -204,13 +233,12 @@
     });
   });
 
-  /* "Load More" on the photography gallery */
+  /* "Load More" on the galleries: like the original, one click shows the rest */
   document.querySelectorAll("[data-load-more]").forEach(function (btn) {
     var gallery = document.getElementById(btn.getAttribute("data-load-more"));
     btn.addEventListener("click", function () {
-      var hidden = gallery.querySelectorAll(".is-hidden");
-      for (var i = 0; i < Math.min(10, hidden.length); i++) hidden[i].classList.remove("is-hidden");
-      if (!gallery.querySelector(".is-hidden")) btn.parentElement.remove();
+      gallery.querySelectorAll(".is-hidden").forEach(function (b) { b.classList.remove("is-hidden"); });
+      btn.parentElement.remove();
     });
   });
 

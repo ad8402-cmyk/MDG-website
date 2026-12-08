@@ -1,0 +1,53 @@
+# MDG Makeup & Hair: static clone
+
+A self-contained static rebuild of https://www.mdgmakeuphairbrisbane.com.au/ (a Wix site),
+captured 8 December 2026. It has no Wix code and no external requests: every image,
+font and the hero video are stored locally in `assets/`.
+
+## Pages
+
+| File | Original URL |
+|---|---|
+| `index.html` | `/` |
+| `about-us.html` | `/about-us` |
+| `our-services.html` | `/our-services` |
+| `our-pricing.html` | `/our-pricing` |
+| `make-up-hair.html` | `/make-up-hair` (the "Our Work" link) |
+| `photography.html` | `/photography` |
+| `contact.html` | `/contact` |
+
+## View it
+
+Open `index.html` in a browser, or serve the folder:
+
+```bash
+cd mdg-clone && python3 -m http.server 8000
+```
+
+Then go to http://localhost:8000.
+
+## Structure
+
+```
+assets/css/style.css   all styles (colours and fonts are CSS variables at the top)
+assets/js/main.js      mobile menu, sliders, lightbox, "Load More", forms
+assets/img/            logo, banners, services, team, price lists, brand logos
+assets/gallery/        25 make-up & hair photos + 25 photography photos
+assets/video/hero.mp4  homepage hero video
+assets/fonts/          Cinzel + Jost (SIL Open Font License, licences included)
+```
+
+## Differences from the original
+
+- **Fonts:** headings use Cinzel, as on the original. The original body font is Futura/Avenir,
+  which are licensed fonts, so this uses **Jost**, a free font closely modelled on Futura.
+- **Forms:** Wix forms post to Wix's servers. Here, submitting a form opens the visitor's email app
+  with a message to info@mdgmakeuphairbrisbane.com.au already filled in. To receive submissions
+  directly, point the forms at a form service (Formspree, Netlify Forms, etc.).
+- **Homepage slider:** the dark slider band on the original is blank (its gallery does not render).
+  Here it shows the 7 photos assigned to it, with arrows and a lightbox.
+- **Mobile:** the original only scales the desktop layout down. This version is responsive, with a
+  hamburger menu.
+- **Images:** photos are stored at up to 1800px. The three price-list images were reduced from
+  5400px to 1800px wide, which is still sharp at their display size.
+- Not included: Wix's booking, store and analytics apps, cookie banner and chat widgets.

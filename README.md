@@ -51,3 +51,12 @@ assets/fonts/          Cinzel + Jost (SIL Open Font License, licences included)
 - **Images:** photos are stored at up to 1800px. The three price-list images were reduced from
   5400px to 1800px wide, which is still sharp at their display size.
 - Not included: Wix's booking, store and analytics apps, cookie banner and chat widgets.
+
+## Draft mode (remove before going live)
+
+While this is a draft shared on a preview address, search engines are told not to index it,
+so it can't compete with the live Wix site in search results. When the site moves to
+mdgmakeuphairbrisbane.com.au:
+
+1. Delete `robots.txt`.
+2. Remove the `<meta name="robots" content="noindex, nofollow">` line (and the comment above it) from all 7 HTML pages.

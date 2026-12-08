@@ -15,7 +15,7 @@ A = "../../assets"                      # assets as seen from the pages
 SITE = "https://www.mdgmakeuphairbrisbane.com.au/"
 EMAIL = "info@mdgmakeuphairbrisbane.com.au"
 TEL_HREF, TEL = "tel:+61410616408", "0410 616 408"
-INSTA = "https://www.instagram.com/mdg_makeup_hair_photography"
+INSTA = "https://www.instagram.com/mdg_makeup_hair"
 BOOK = "mailto:" + EMAIL + "?subject=MDG%20Makeup%20%26%20Hair%20%7C%20Booking%20Enquiry"
 e = html.escape
 
@@ -431,7 +431,7 @@ def about():
 <p>I'm Marike, founder of MDG Makeup &amp; Hair. With 26 years in the industry, I've built my career through personal connections, word of mouth recommendations and a love for the craft. Long before there were followers, there were clients trusting me with their biggest occasions. That trust still means everything.</p>
 <p>Today, MDG is a Brisbane-based mobile hair and makeup team, working across <a href="our-services#bridal">bridal</a>, <a href="our-services#formals">formals, special occasions, corporate events</a> and <a href="our-services#editorial">editorial shoots</a>.</p>
 <p>Alongside me are Emma, Alyssa and Darlene, each bringing their own skills and care to the experience, whether we're getting one client ready, or looking after a whole bridal party.</p>
-<p>Our signature is refined beauty with an editorial influence: thoughtfully prepared skin, makeup that feels comfortable and looks stunning, with beautifully styled hair. From understated polish to something more striking, every look is personalised to suit you.</p>
+<p>Our signature is refined beauty with an editorial influence: thoughtfully prepared skin, makeup that feels comfortable and looks stunning, with beautifully styled hair. From understanding polish to something more striking, every look is personalised to suit you.</p>
 <p>We bring professional kits, an experienced eye and a calm presence to your preparations, understanding different skin textures, ages and hair types.</p>
 <p>Book us for hair, makeup or both. We'll come to you, bringing the expertise and attention that let you settle into the chair and enjoy getting ready.</p>
 <p class="actions"><a class="btn" href="contact">Enquire</a><a class="btn btn-line" href="our-pricing">See our prices</a></p>
@@ -690,7 +690,7 @@ def contact():
 <li>{ICON["mail"]}<div><span class="lbl">Email</span><a href="{BOOK}">{EMAIL}</a></div></li>
 <li>{ICON["phone"]}<div><span class="lbl">Phone</span><a href="{TEL_HREF}">{TEL}</a></div></li>
 <li>{ICON["pin"]}<div><span class="lbl">Based in</span>Albany Creek, Brisbane, QLD 4035<br><small>Mobile service across Brisbane &amp; beyond</small></div></li>
-<li>{ICON["insta"]}<div><span class="lbl">Instagram</span><a href="{INSTA}" target="_blank" rel="noopener">@mdg_makeup_hair_photography</a></div></li>
+<li>{ICON["insta"]}<div><span class="lbl">Instagram</span><a href="{INSTA}" target="_blank" rel="noopener">@mdg_makeup_hair</a></div></li>
 </ul>
 <p class="links"><a class="tlink" href="our-pricing">Price list {ICON["arrow"]}</a><a class="tlink" href="our-pricing#faq">FAQs {ICON["arrow"]}</a></p>
 </div>

@@ -98,8 +98,9 @@ details on:
 - Wedding directories such as Easy Weddings and Hello May (check current listing fees; these also send
   real enquiries, not just SEO)
 
-**Check your Instagram handle:** the website links to **@mdg_makeup_hair_photography**, but the
-price-list images show **@mdg_makeup_hair**. Use one handle everywhere.
+**Instagram:** the correct handle is **@mdg_makeup_hair** (instagram.com/mdg_makeup_hair). The new
+site links to it everywhere. The live Wix site's footer still links to @mdg_makeup_hair_photography,
+so update that link in Wix too, and use @mdg_makeup_hair on every listing.
 
 ### 4.4 Links from wedding and local websites
 Links from relevant, reputable sites are the strongest signal after reviews.

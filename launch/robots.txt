@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.mdgmakeuphairbrisbane.com.au/sitemap.xml

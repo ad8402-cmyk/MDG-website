@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- DRAFT: internal comparison page, never to be indexed -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Website versions | MDG Makeup &amp; Hair</title>
+  <link rel="icon" href="../assets/img/logo.png">
+  <style>
+    @font-face { font-family: "Cinzel"; src: url("../assets/fonts/cinzel-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "Jost"; src: url("../assets/fonts/jost-latin-300-normal.woff2") format("woff2"); font-weight: 300; font-display: swap; }
+    @font-face { font-family: "Jost"; src: url("../assets/fonts/jost-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+    :root { --bg: #e9e9e6; --ink: #31353d; --blush: #fcbcb2; --cream: #fffbf3; --muted: #5f6267; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 300 16px/1.6 "Jost", system-ui, sans-serif; }
+    header { text-align: center; padding: 56px 20px 32px; }
+    header img { width: 180px; height: auto; margin: 0 auto 18px; display: block; }
+    h1 { font: 400 clamp(30px, 5vw, 48px)/1.2 "Cinzel", Georgia, serif; margin: 0 0 12px; letter-spacing: .02em; }
+    header p { max-width: 640px; margin: 0 auto; color: var(--muted); }
+    main { width: min(1200px, 100% - 40px); margin: 0 auto 64px; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+    .card { background: var(--cream); display: flex; flex-direction: column; text-decoration: none; color: inherit; border: 1px solid rgba(49,53,61,.08); transition: transform .3s ease, box-shadow .3s ease; }
+    .card:hover, .card:focus-visible { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(49,53,61,.12); outline: none; }
+    .card:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .shot { aspect-ratio: 16 / 10; overflow: hidden; background: #d9d9d5; }
+    .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+    .body { padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .tag { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    h2 { font: 400 24px/1.25 "Cinzel", Georgia, serif; margin: 0; }
+    .body p { margin: 0; color: #444; }
+    .rec { align-self: flex-start; background: var(--ink); color: var(--cream); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; }
+    .go { margin-top: auto; padding-top: 10px; font-weight: 400; letter-spacing: .06em; }
+    .go::after { content: " →"; }
+    footer { text-align: center; padding: 0 20px 48px; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="../assets/img/logo.png" alt="MDG Makeup &amp; Hair" width="600" height="300">
+    <h1>Website versions</h1>
+    <p>Five versions of the MDG Makeup &amp; Hair website to compare. Each one opens as a complete, clickable site. Try them on your phone too.</p>
+  </header>
+  <main>
+    <a class="card" href="../">
+      <div class="shot"><img src="previews/current.jpg" alt="Preview of the current site rebuild" width="1440" height="900" loading="lazy"></div>
+      <div class="body"><span class="tag">Version 0 · Current</span><h2>Current site</h2>
+        <p>A faithful copy of today's Wix site, matched section by section. The baseline to compare against.</p><span class="go">Open</span></div>
+    </a>
+    <a class="card" href="concierge/">
+      <div class="shot"><img src="previews/concierge.jpg" alt="Preview of the Bridal Concierge version" width="1440" height="900" loading="lazy"></div>
+      <div class="body"><span class="tag">Version 1</span><h2>Bridal Concierge</h2><span class="rec">Recommended</span>
+        <p>Built to turn visitors into bookings: a "Check your date" enquiry with an instant estimate from your price list, clear steps and an always-visible booking button.</p><span class="go">Open</span></div>
+    </a>
+    <a class="card" href="editorial/">
+      <div class="shot"><img src="previews/editorial.jpg" alt="Preview of the Editorial Luxe version" width="1440" height="900" loading="lazy"></div>
+      <div class="body"><span class="tag">Version 2</span><h2>Editorial Luxe</h2>
+        <p>A fashion-magazine feel that showcases the portfolio: cinematic video, large type, and a portfolio you can filter by bridal, formal, editorial and hair.</p><span class="go">Open</span></div>
+    </a>
+    <a class="card" href="minimal/">
+      <div class="shot"><img src="previews/minimal.jpg" alt="Preview of the Soft Minimal version" width="1440" height="900" loading="lazy"></div>
+      <div class="body"><span class="tag">Version 3</span><h2>Soft Minimal</h2>
+        <p>The lowest-risk upgrade: today's structure and look, made calmer and more refined, and the fastest and most technically polished for search.</p><span class="go">Open</span></div>
+    </a>
+    <a class="card" href="glam/">
+      <div class="shot"><img src="previews/glam.jpg" alt="Preview of the Dark Glam version" width="1440" height="900" loading="lazy"></div>
+      <div class="body"><span class="tag">Version 4</span><h2>Dark Glam</h2>
+        <p>Evening luxury for formals, galas and editorial: a dark charcoal theme with blush and champagne accents, a story-style lookbook and smooth page transitions.</p><span class="go">Open</span></div>
+    </a>
+  </main>
+  <footer>Draft for review · not visible to search engines · MDG Makeup &amp; Hair, Albany Creek, Brisbane</footer>
+</body>
+</html>

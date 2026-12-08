@@ -94,13 +94,25 @@ p { margin: 0 0 1.1em; }
 .intro-panel p { font-size: 14px; letter-spacing: .1em; line-height: 2.25; margin: 0; }
 .intro-panel .text-link { display: inline-block; margin-top: 28px; font-size: 15px; letter-spacing: .08em; color: #fff; }
 
-/* ---------- Home: slider ---------- */
-.slider { position: relative; background: var(--ink); padding: 30px 0 22px; }
-.slider-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 0 60px; }
-.slider-track::-webkit-scrollbar { display: none; }
-.slider-track button { flex: 0 0 calc((100% - 48px) / 5); aspect-ratio: 3 / 4; padding: 0; border: 0; background: none; cursor: zoom-in; scroll-snap-align: start; }
-.slider-track img { width: 100%; height: 100%; object-fit: cover; }
-.slider-nav { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 16px; color: #fff; font-size: 13px; letter-spacing: .1em; }
+/* ---------- Home: paginated grid gallery (Wix "Paginated grid", 7 per page, crossfade, autoplay) ---------- */
+.paged-gallery { position: relative; background: var(--ink); padding: 78px 0 69px; }
+.pg-stage { position: relative; height: 236px; overflow: hidden; }
+.pg-page { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--per-page, 7), 1fr); gap: 5px; opacity: 0; visibility: hidden; transition: opacity 1s ease, visibility 0s linear 1s; }
+.pg-page.is-active { opacity: 1; visibility: visible; z-index: 1; transition: opacity 1s ease, visibility 0s; }
+.pg-stage:not(.is-ready) { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.pg-item { position: relative; padding: 0; border: 0; background: none; cursor: zoom-in; overflow: hidden; height: 236px; min-width: 0; }
+.pg-item img { width: 100%; height: 100%; object-fit: cover; }
+.pg-item::after { content: ""; position: absolute; inset: 0; background: rgba(95, 98, 103, .55); opacity: 0; transition: opacity .3s ease; }
+.pg-item:hover::after, .pg-item:focus-visible::after { opacity: 1; }
+.pg-arrow { position: absolute; top: calc(78px + 118px - 32px); width: 45px; height: 65px; border: 0; background: none; cursor: pointer; z-index: 3; opacity: 0; transition: opacity .3s ease; }
+.pg-arrow::before { content: ""; position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; border: solid #fff; border-width: 0 0 2px 2px; }
+.pg-prev { left: 20px; } .pg-prev::before { transform: translate(-30%, -50%) rotate(45deg); }
+.pg-next { right: 20px; } .pg-next::before { transform: translate(-70%, -50%) rotate(-135deg); }
+.pg-counter { position: absolute; right: 10px; top: calc(78px + 236px - 24px); z-index: 3; color: #fff; font-size: 13px; opacity: 0; transition: opacity .3s ease; text-shadow: 0 0 4px rgba(0,0,0,.5); }
+.paged-gallery:hover .pg-arrow, .paged-gallery:focus-within .pg-arrow { opacity: .6; }
+.pg-arrow:hover, .pg-arrow:focus-visible { opacity: 1 !important; }
+.paged-gallery:hover .pg-counter, .paged-gallery:focus-within .pg-counter { opacity: 1; }
+@media (hover: none) { .pg-arrow { opacity: .6; } .pg-counter { opacity: 1; } }
 .arrow-btn { background: none; border: 0; color: inherit; cursor: pointer; padding: 6px; font-size: 22px; line-height: 1; }
 .arrow-btn:disabled { opacity: .3; cursor: default; }
 
@@ -281,6 +293,9 @@ p { margin: 0 0 1.1em; }
   .footer-contact img.banner { width: min(495px, 100%); }
 }
 @media (max-width: 900px) {
+  .paged-gallery { padding: 50px 0 45px; }
+  .pg-arrow { top: calc(50px + 118px - 32px); }
+  .pg-counter { top: calc(50px + 236px - 24px); }
   .header-inner { height: 96px; padding: 0 18px; }
   .logo img { width: 150px; }
   .nav-toggle { display: block; }
@@ -299,7 +314,6 @@ p { margin: 0 0 1.1em; }
   .cta-box { width: 80%; }
   .cta-col.left { padding-bottom: 60px; }
   .cta-col.right { padding-bottom: 40px; }
-  .slider-track button { flex-basis: calc((100% - 24px) / 3); }
   .testimonial { grid-template-columns: 1fr; justify-items: center; text-align: center; width: min(520px, 100% - 40px); }
   .testimonial blockquote { font-size: 21px; }
   .testimonial blockquote::after { margin-inline: auto; }
@@ -312,8 +326,6 @@ p { margin: 0 0 1.1em; }
 @media (max-width: 560px) {
   .form { grid-template-columns: 1fr; }
   .arch-grid { grid-template-columns: 1fr; width: min(300px, 100% - 40px); }
-  .slider-track { padding: 0 20px; }
-  .slider-track button { flex-basis: 70%; }
   .gallery { grid-template-columns: repeat(2, 1fr); }
   .contact .details span.sep { display: block; height: 0; overflow: hidden; }
   .cta-box h2 { font-size: 30px; }

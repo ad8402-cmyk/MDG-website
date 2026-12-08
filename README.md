@@ -44,8 +44,9 @@ assets/fonts/          Cinzel + Jost (SIL Open Font License, licences included)
 - **Forms:** Wix forms post to Wix's servers. Here, submitting a form opens the visitor's email app
   with a message to info@mdgmakeuphairbrisbane.com.au already filled in. To receive submissions
   directly, point the forms at a form service (Formspree, Netlify Forms, etc.).
-- **Homepage slider:** the dark slider band on the original is blank (its gallery does not render).
-  Here it shows the 7 photos assigned to it, with arrows and a lightbox.
+- **Homepage gallery:** matches the original Wix gallery: 14 photos, 7 per page, crossfading
+  automatically every few seconds, with arrows and a page counter on hover and click-to-zoom. On
+  smaller screens it shows 4 (tablet) or 2 (phone) photos per page so they stay a usable size.
 - **Mobile:** the original only scales the desktop layout down. This version is responsive, with a
   hamburger menu.
 - **Images:** photos are stored at up to 1800px. The three price-list images were reduced from

@@ -82,7 +82,7 @@ mdgmakeuphairbrisbane.com.au:
 | `versions/minimal/` | 3. Soft Minimal: current look refined, fastest |
 | `versions/glam/` | 4. Dark Glam: dark luxury theme, story-style lookbook |
 
-The four new versions are SEO-optimised (see `SEO-GUIDE.md`) and use the same page addresses as the
+The four new versions are SEO-optimised (see `SEO-GUIDE.md`, also as a PDF: `docs/MDG-SEO-Guide.pdf`) and use the same page addresses as the
 Wix site. Each has a `build/build.py` that regenerates its pages from `assets/data/photos.json`;
 edit the build script, not the generated HTML, when changing repeated parts such as the header and
 footer. All drafts carry a `noindex` tag until launch.

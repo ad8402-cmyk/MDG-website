@@ -6,13 +6,11 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var money = function (n) { return '$' + n.toLocaleString('en-AU', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
 
-  /* ---------- header: shadow when scrolled, mobile menu ---------- */
+  /* ---------- header: mobile menu (the condensing sticky state comes from the shared motion kit) ---------- */
   var header = $('[data-header]');
   if (header) {
-    var onScroll = function () { header.classList.toggle('is-stuck', window.scrollY > 8); };
-    onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
     var toggle = $('.nav-toggle', header), nav = $('.site-nav', header);
-    var setNav = function (open) { nav.classList.toggle('is-open', open); toggle.setAttribute('aria-expanded', String(open)); };
+    var setNav = function (open) { nav.classList.toggle('is-open', open); header.classList.toggle('nav-open', open); toggle.setAttribute('aria-expanded', String(open)); };
     toggle.addEventListener('click', function () { setNav(toggle.getAttribute('aria-expanded') !== 'true'); });
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { setNav(false); toggle.focus(); }
@@ -20,15 +18,6 @@
     nav.addEventListener('click', function (ev) { if (ev.target.closest('a')) setNav(false); });
     var closeNav = function () { setNav(false); };
   }
-
-  /* ---------- reveal on scroll ---------- */
-  var reveals = $$('.reveal');
-  if ('IntersectionObserver' in window && !reduce.matches) {
-    var ro = new IntersectionObserver(function (es) {
-      es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); ro.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    reveals.forEach(function (el) { ro.observe(el); });
-  } else reveals.forEach(function (el) { el.classList.add('is-in'); });
 
   /* ---------- showreel video: loads only when it scrolls into view ---------- */
   $$('[data-video]').forEach(function (frame) {
@@ -50,29 +39,6 @@
       if (v.paused) { userPaused = false; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else { userPaused = true; v.pause(); }
     });
     label();
-  });
-
-  /* ---------- testimonials: crossfade ---------- */
-  $$('[data-testimonials]').forEach(function (root) {
-    var slides = $$('.tm-slide', root), count = $('[data-tm-count]', root), pause = $('[data-tm-pause]', root);
-    var i = 0, timer = null, stopped = reduce.matches;
-    var live = document.createElement('p'); live.className = 'sr-only'; live.setAttribute('aria-live', 'polite'); root.appendChild(live);
-    function go(n, announce) {
-      i = (n + slides.length) % slides.length;
-      slides.forEach(function (s, k) { s.classList.toggle('is-active', k === i); if (k === i) s.removeAttribute('inert'); else s.setAttribute('inert', ''); });
-      count.textContent = (i + 1) + ' / ' + slides.length;
-      if (announce) live.textContent = 'Testimonial ' + (i + 1) + ' of ' + slides.length;
-    }
-    function play() { clearInterval(timer); if (!stopped) timer = setInterval(function () { go(i + 1); }, 7000); }
-    function setStopped(s) { stopped = s; pause.textContent = s ? 'Play' : 'Pause'; pause.setAttribute('aria-pressed', String(s)); pause.setAttribute('aria-label', s ? 'Play testimonial rotation' : 'Pause testimonial rotation'); play(); }
-    $('[data-tm-prev]', root).addEventListener('click', function () { go(i - 1, true); setStopped(true); });
-    $('[data-tm-next]', root).addEventListener('click', function () { go(i + 1, true); setStopped(true); });
-    pause.addEventListener('click', function () { setStopped(!stopped); });
-    root.addEventListener('mouseenter', function () { clearInterval(timer); });
-    root.addEventListener('mouseleave', play);
-    root.addEventListener('focusin', function () { clearInterval(timer); });
-    root.addEventListener('focusout', play);
-    go(0); setStopped(stopped);
   });
 
   /* ---------- home photo strip arrows ---------- */

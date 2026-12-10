@@ -170,7 +170,7 @@ def cta(label="Check your date", cls="btn btn-primary", preset="", icon=False):
 def header(key):
     items = "".join(f'<li><a href="{href(k)}"{" aria-current=\"page\"" if k == key else ""}>{p["nav"]}</a></li>' for k, p in PAGES.items())
     return f'''<a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header" data-header>
+<header class="site-header" data-header data-sticky-header>
   <div class="header-inner">
     <a class="logo" href="./" aria-label="MDG Makeup &amp; Hair: home">{pic("img/logo.png", "MDG Makeup & Hair", lazy=False)}</a>
     <nav class="site-nav" id="site-nav" aria-label="Main"><ul>{items}</ul></nav>
@@ -183,17 +183,25 @@ def header(key):
 </header>'''
 
 def footer():
-    items = "".join(f'<li><a href="{href(k)}">{ {"index":"Home","about-us":"About us","our-services":"Our services","our-pricing":"Our pricing","make-up-hair":"Make-up &amp; hair portfolio","photography":"Photography","contact":"Contact us"}[k] }</a></li>' for k in PAGES)
+    names = {"index":"Home","about-us":"About us","our-services":"Our services","our-pricing":"Our pricing","make-up-hair":"Make-up &amp; hair portfolio","photography":"Photography","contact":"Contact us"}
+    items = "".join(f'<li><a href="{href(k)}">{names[k]}</a></li>' for k in PAGES)
+    svc = "".join(f'<li><a href="{l}">{t}</a></li>' for t, l in [("Bridal makeup &amp; hair", "our-services#bridal"), ("Formals &amp; events", "our-services#formals"), ("Editorial", "our-services#editorial"), ("Hairstyling", "our-services#hairstyling"), ("Photography", "photography"), ("2027 price list", "our-pricing")])
     return f'''<footer class="site-footer">
+  <div class="footer-mark" aria-hidden="true"><span class="fm-big" data-reveal="up">MDG</span><span class="fm-script script" data-reveal="fade" data-reveal-delay="350">Makeup &amp; Hair</span></div>
   <div class="wrap footer-grid">
     <div class="footer-brand">
       <a class="footer-logo" href="./" aria-label="MDG Makeup &amp; Hair: home">{pic("img/logo.png", "MDG Makeup & Hair")}</a>
       <p class="footer-tag">Refined beauty. Personalised artistry.</p>
       <p>A mobile makeup and hair team based in Albany Creek, travelling across Brisbane &amp; beyond.</p>
+      {cta(cls="btn btn-blush btn-sm")}
     </div>
     <nav class="footer-nav" aria-label="Footer">
       <p class="footer-h">Explore</p>
       <ul>{items}</ul>
+    </nav>
+    <nav class="footer-nav" aria-label="Services">
+      <p class="footer-h">Services</p>
+      <ul>{svc}</ul>
     </nav>
     <div class="footer-contact">
       <p class="footer-h">Enquiries</p>
@@ -201,9 +209,8 @@ def footer():
         <p>{ICON["phone"]}<a href="{TEL_HREF}">{TEL}</a></p>
         <p>{ICON["mail"]}<a href="mailto:{EMAIL}">{EMAIL}</a></p>
         <p>{ICON["pin"]}<span>Albany Creek, Brisbane, QLD 4035, Australia</span></p>
-        <p>{ICON["insta"]}<a href="{INSTA}" target="_blank" rel="noopener">Instagram<span class="sr-only"> (opens in a new tab)</span></a></p>
+        <p>{ICON["insta"]}<a href="{INSTA}" target="_blank" rel="noopener">@mdg_makeup_hair<span class="sr-only"> on Instagram (opens in a new tab)</span></a></p>
       </address>
-      {cta(cls="btn btn-blush btn-sm")}
     </div>
   </div>
   <div class="wrap footer-base"><p>&copy; 2025 Marike De Groot. All Rights Reserved.</p><p>MDG Makeup &amp; Hair · Mobile makeup &amp; hair, Brisbane</p></div>
@@ -328,13 +335,25 @@ def wizard_dialog():
 </dialog>'''
 
 def trust(brands=True):
-    facts = [("26", "years&rsquo; experience"), ("Mobile", "across Brisbane &amp; beyond"), ("Four", "artists in the team"), ("Luxury", "professional kit")]
-    f = "".join(f'<li><span class="t-big">{a}</span><span class="t-small">{b}</span></li>' for a, b in facts)
+    facts = [('<span class="t-big" data-count-to="26">26</span>', "years in makeup &amp; hair"),
+             ('<span class="t-big" data-count-to="4">4</span>', "artists in the team"),
+             ('<span class="t-big" data-count-to="12">12</span>', "luxury kit brands"),
+             ('<span class="t-big t-word script">Mobile</span>', "across Brisbane &amp; beyond")]
+    f = "".join(f'<li data-reveal="up">{a}<span class="t-small">{b}</span></li>' for a, b in facts)
     b = ""
     if brands:
-        logos = "".join(f'<li>{pic(f"img/brand-{s}.png", n)}</li>' for s, n in BRANDS)
-        b = f'<div class="brands"><p class="brands-label">In our kit</p><ul class="brand-list">{logos}</ul></div>'
-    return f'<section class="trust" aria-label="About MDG at a glance"><div class="wrap"><ul class="trust-facts">{f}</ul>{b}</div></section>'
+        logos = "".join(f'<span class="brand">{pic(f"img/brand-{s}.png", n)}</span>' for s, n in BRANDS)
+        b = f'''<div class="brands"><p class="brands-label">In our kit</p>
+      <div class="mq brand-mq" data-marquee data-speed="34"><div class="mq__track"><div class="mq__group">{logos}</div></div></div></div>'''
+    return f'<section class="trust" aria-label="About MDG at a glance"><div class="wrap"><ul class="trust-facts" data-reveal-stagger="0.1">{f}</ul></div>{b}</section>'
+
+def ticker(dark=False):
+    """Full-width band of MDG's own service words, alternating display caps and script."""
+    words = [("Bridal makeup", 0), ("Hair styling", 1), ("Formals &amp; events", 0), ("Editorial", 1), ("Photography", 0), ("Brisbane &amp; beyond", 1)]
+    items = "".join(f'<span class="tk-word{" script" if sc else ""}">{w}</span><span class="tk-sep" aria-hidden="true"></span>' for w, sc in words)
+    return f'''<div class="ticker{" ticker-dark" if dark else ""}">
+  <div class="mq" data-marquee data-speed="55"><div class="mq__track"><div class="mq__group">{items}</div></div></div>
+</div>'''
 
 def how():
     steps = [
@@ -343,22 +362,26 @@ def how():
      ("Secure your date", "A 50% deposit secures your booking."),
      ("Your day", "We come to you with a luxury professional kit, so you can relax and enjoy getting ready. The wedding balance is due one week prior."),
     ]
-    li = "".join(f'<li class="how-step reveal"><span class="how-n" aria-hidden="true">{i+1:02d}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(steps))
+    li = "".join(f'<li class="how-step" data-reveal="up"><span class="how-n" aria-hidden="true">{i+1:02d}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(steps))
     return f'''<section class="how band-grey" aria-labelledby="how-h">
   <div class="wrap">
-    <div class="sec-head"><p class="eyebrow">From enquiry to aisle</p><h2 id="how-h">How it works</h2></div>
-    <ol class="how-list">{li}</ol>
+    <div class="sec-head" data-reveal="up"><p class="eyebrow">From enquiry to aisle</p><h2 id="how-h">How it <span class="script">works</span></h2></div>
+    <ol class="how-list" data-reveal-stagger="0.1">{li}</ol>
     <p class="center">{cta()}</p>
   </div>
 </section>'''
 
-def closing(h="Is your date available?", p="Tell us about your day and see an instant estimate. We will confirm availability and your final quote.", preset=""):
+def closing(h='Is your date <span class="script">available?</span>', p="Tell us about your day and see an instant estimate. We will confirm availability and your final quote.", preset="", img="img/slide-5.jpg"):
+    alt = next(x["alt"] for x in PHOTOS if x["file"] == img)
     return f'''<section class="closing" aria-labelledby="closing-h">
-  <div class="wrap closing-inner">
-    <p class="eyebrow">Enquire</p>
-    <h2 id="closing-h">{h}</h2>
-    <p>{p}</p>
-    <p class="btn-row center">{cta(preset=preset)}<a class="btn btn-ghost" href="{TEL_HREF}">Call {TEL}</a></p>
+  <div class="wrap closing-grid">
+    <div class="closing-copy">
+      <p class="eyebrow" data-reveal="up">Enquire</p>
+      <h2 id="closing-h" data-reveal="up" data-reveal-delay="80">{h}</h2>
+      <p data-reveal="up" data-reveal-delay="160">{p}</p>
+      <p class="btn-row" data-reveal="up" data-reveal-delay="240">{cta(preset=preset)}<a class="btn btn-ghost" href="{TEL_HREF}">Call {TEL}</a></p>
+    </div>
+    <div class="closing-art" data-parallax="0.07"><div class="arch" data-reveal="zoom">{pic(img, alt, small=800, sizes="(min-width: 1000px) 420px, 70vw")}</div></div>
   </div>
 </section>'''
 
@@ -383,101 +406,137 @@ def gallery(group, initial=24):
     return f'<ul class="g-grid" data-gallery data-initial="{initial}">{"".join(items)}</ul>\n<p class="g-status sr-only" role="status" data-g-status></p>\n<p class="center g-more-wrap"><button type="button" class="btn btn-ghost" data-g-more hidden>Load more</button></p>'
 
 def testimonials():
-    slides = ""
-    for i, (s, name, q) in enumerate(TESTIMONIALS):
-        slides += f'''<figure class="tm-slide{' is-active' if i == 0 else ''}" role="group" aria-roledescription="slide" aria-label="{i+1} of 4">
-        <div class="arch tm-photo">{pic(f"img/testimonial-{s}.jpg", f"{name.title()}, an MDG client", small=480, sizes="(min-width: 800px) 300px, 60vw")}</div>
-        <div class="tm-text"><blockquote><p>&ldquo;{e(q)}&rdquo;</p></blockquote><figcaption>{name}</figcaption></div>
-      </figure>'''
+    heads = {"sarah": "Lasted all day and night", "emily": "Like a princess", "jessica": "Beautiful and confident", "olivia": "Brought my ideas to life"}
+    cards = ""
+    for s, name, q in TESTIMONIALS:
+        cards += f'''<li class="tm-card" data-reveal="up"><figure>
+        <div class="arch tm-photo">{pic(f"img/testimonial-{s}.jpg", f"{name.title()}, an MDG client", small=480, sizes="(min-width: 800px) 170px, 40vw")}</div>
+        <div class="tm-text"><p class="tm-head">{heads[s]}</p><blockquote><p>&ldquo;{e(q)}&rdquo;</p></blockquote><figcaption>{name}</figcaption></div>
+      </figure></li>'''
     return f'''<section class="tm" aria-labelledby="tm-h">
   <div class="wrap">
-    <div class="sec-head"><p class="eyebrow">Kind words</p><h2 id="tm-h">Your experience</h2></div>
-    <div class="tm-show" data-testimonials aria-roledescription="carousel" aria-label="Client testimonials">
-      <div class="tm-stage">{slides}</div>
-      <div class="tm-ctl">
-        <button type="button" class="round-btn" data-tm-prev aria-label="Previous testimonial"><svg viewBox="0 0 28 10" width="28" height="10" aria-hidden="true"><path d="M28 5H2M6.500 1L2 5l4.500 4" fill="none" stroke="currentColor"/></svg></button>
-        <span class="tm-count" data-tm-count aria-hidden="true">1 / 4</span>
-        <button type="button" class="round-btn" data-tm-next aria-label="Next testimonial">{ARROW}</button>
-        <button type="button" class="tm-pause" data-tm-pause aria-pressed="false">Pause</button>
-      </div>
-    </div>
+    <div class="sec-head" data-reveal="up"><p class="eyebrow">Kind words</p><h2 id="tm-h">Your <span class="script">experience</span></h2></div>
+    <ul class="tm-grid" data-reveal-stagger="0.1">{cards}</ul>
   </div>
 </section>'''
 
 # ---------------------------------------------------------------- page bodies
+def flip_cards():
+    """Service flip cards: front = photo + name, back = description, price and booking links."""
+    cards = [
+      ("Bridal", "Bridal makeup &amp; hair", "img/service-bridal.jpg", "Bride with blonde hair looking up beneath a sheer veil in a lace gown",
+       "For brides, the bridal party and mothers. Makeup that lasts all day and night, suited to your features and style.",
+       "Bride from $395 · bridal party $275 pp", "wedding", "Check your date", "our-pricing#bridal", "Bridal prices"),
+      ("Formals &amp; events", "Formals, galas &amp; corporate", "img/service-formals.jpg", "Client with soft bronze makeup, a glossy lip and loose honey-brown waves",
+       "Formals, galas, corporate events and special occasions: polished, long-lasting looks tailored to you.",
+       "From $170", "formal", "Check your date", "our-pricing#formals", "Formal prices"),
+      ("Editorial", "Editorial makeup &amp; hair", "img/service-editorial.jpg", "Model in a red patterned dress posing among tropical palms",
+       "Fashion editorials, campaigns, modelling test shoots and branding shoots.",
+       "Quoted individually", "editorial", "Check your date", "our-services#editorial", "About editorial"),
+      ("Hairstyling", "Hairstyling", "img/service-hair-2.jpg", "Textured low blonde updo seen from behind, above a pink satin robe",
+       "Long and shorter styles. Extensions, padding and fine-hair styling specialists.",
+       "From $170", "", "Check your date", "our-pricing#formals", "Hair prices"),
+      ("Photography", "Photography by Marike", "img/galleries-tile.jpg", "Portrait of a woman in a black knit top with a gold earring, one hand in her hair",
+       "Branding and content shoots, milestone birthdays, formals and family, with makeup and hair as a one-stop shop.",
+       "Quoted individually", "editorial", "Check your date", "photography", "See the gallery"),
+    ]
+    out = ""
+    for n, (short, full, img, alt, d, price, preset, label, link, ltxt) in enumerate(cards):
+        out += f'''<li class="fc" data-reveal="up"><article class="flip" aria-label="{full}">
+      <div class="flip__inner">
+        <div class="flip__front">
+          {pic(img, alt, small=640, sizes="(min-width: 1100px) 230px, (min-width: 700px) 30vw, 74vw")}
+          <div class="fc-name"><span class="fc-n" aria-hidden="true">{n+1:02d}</span><h3>{short}</h3><span class="fc-hint" aria-hidden="true">Details &amp; prices</span></div>
+        </div>
+        <div class="flip__back">
+          <p class="fc-title">{full}</p>
+          <p class="fc-desc">{d}</p>
+          <p class="fc-price">{price}</p>
+          {cta(label, "btn btn-blush btn-sm", preset)}
+          <a class="text-link fc-link" href="{link}">{ltxt}{ARROW}</a>
+        </div>
+      </div>
+    </article></li>'''
+    return out
+
 def home():
     strip = ""
     slides = sorted([p for p in PHOTOS if p["group"] == "home-strip"], key=lambda p: int(p["file"].split("-")[1].split(".")[0]))
     for p in slides:
         w, h = size(p["thumb"]); stem = os.path.splitext(p["thumb"])[0]
         strip += f'<li><a class="g-item strip-item" href="{A}{p["file"]}"><picture><source type="image/webp" srcset="{A}{stem}.webp"><img src="{A}{p["thumb"]}" alt="{e(p["alt"])}" width="{w}" height="{h}" loading="lazy" decoding="async"></picture></a></li>'
-    services = [
-      ("Bridal makeup &amp; hair", "img/service-bridal.jpg", "Bride with blonde hair looking up beneath a sheer veil in a lace gown", "For brides, the bridal party and mothers. Makeup that lasts all day and night, suited to your features and style.", "Bride hair &amp; makeup $395", "our-services#bridal"),
-      ("Formals, galas &amp; corporate", "img/service-formals.jpg", "Client with soft bronze makeup, a glossy lip and loose honey-brown waves", "Formals, end-of-year functions, conferences, glam bars and special occasions: polished, long-lasting looks tailored to you.", "Makeup $170 · hair &amp; makeup from $340", "our-services#formals"),
-      ("Editorial makeup &amp; hair", "img/service-editorial.jpg", "Model in a red patterned dress posing among tropical palms", "Fashion editorials, campaigns, modelling test shoots and branding shoots.", "Quoted individually", "our-services#editorial"),
-      ("Hairstyling", "img/service-hair.jpg", "Half-up hairstyle with long blonde waves and a floral hair comb, seen from behind", "Advanced hairstyling for long and shorter styles. Extensions, padding and fine-hair styling specialists.", "Hairstyling from $170", "our-services#hairstyling"),
-    ]
-    cards = "".join(f'''<li class="svc-card reveal"><a href="{l}"><div class="arch">{pic(img, alt, small=640, sizes="(min-width: 1000px) 280px, (min-width: 600px) 44vw, 80vw")}</div><h3>{t}</h3><p>{d}</p><p class="svc-price">{pr}</p><span class="text-link">Discover{ARROW}</span></a></li>''' for t, img, alt, d, pr, l in services)
     return f'''<section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <p class="eyebrow">Refined beauty. Personalised artistry.</p>
-      <h1>Mobile Bridal Makeup <span class="amp">&amp;</span> Hair in Brisbane</h1>
+      <h1>Mobile Bridal <span class="script">Makeup</span> <span class="amp">&amp;</span> Hair in Brisbane</h1>
       <p class="hero-lead">A mobile makeup and hair team led by Marike de Groot, with 26 years&rsquo; experience. For weddings, formals, events and editorial shoots, we bring the expertise to you, so you can relax and enjoy the experience.</p>
       <p class="btn-row">{cta(preset="wedding")}<a class="btn btn-ghost" href="our-pricing">View the price list</a></p>
       <p class="hero-note"><span>Bride hair &amp; makeup $395</span> <span aria-hidden="true">·</span> <span>Bridal party $275 pp</span> <span aria-hidden="true">·</span> <span>Trials on weekdays in Albany Creek</span></p>
     </div>
     <div class="hero-art">
       <div class="arch hero-main">{pic("img/service-bridal.jpg", "Bride with blonde hair looking up beneath a sheer veil in a lace gown, with a bouquet", lazy=False, hi=True, small=900, sizes="(min-width: 1000px) 440px, 78vw")}</div>
-      <div class="arch hero-side">{pic("img/service-hair.jpg", "Half-up bridal hairstyle with long blonde waves and a floral hair comb, seen from behind", lazy=False, small=640, sizes="(min-width: 1000px) 210px, 36vw")}</div>
+      <div class="hero-side" data-parallax="0.1"><div class="arch">{pic("img/service-hair.jpg", "Half-up bridal hairstyle with long blonde waves and a floral hair comb, seen from behind", lazy=False, small=640, sizes="(min-width: 1000px) 210px, 36vw")}</div></div>
       <p class="hero-badge" aria-hidden="true"><span>26</span>years of<br>artistry</p>
     </div>
   </div>
 </section>
+{ticker()}
 {trust()}
 <section class="intro" aria-labelledby="intro-h">
   <div class="wrap intro-grid">
-    <div class="intro-media reveal">
+    <div class="intro-media" data-reveal="up">
       <div class="video-frame" data-video>
         <video muted loop playsinline preload="metadata" poster="{A}img/hero-poster.jpg" width="1536" height="910" aria-label="Showreel of finished makeup and hair looks by MDG" data-src="{A}video/hero.mp4"></video>
         <button type="button" class="video-toggle" data-video-toggle aria-pressed="false" hidden>Pause video</button>
       </div>
     </div>
-    <div class="intro-copy reveal">
+    <div class="intro-copy" data-reveal="up" data-reveal-delay="120">
       <p class="eyebrow">Makeup artist &amp; hair stylist, Brisbane</p>
-      <h2 id="intro-h">Beautiful makeup and hair that suits you, and lasts</h2>
+      <h2 id="intro-h">Beautiful makeup and hair that <span class="script">suits you,</span> and lasts</h2>
       <p>MDG Makeup &amp; Hair is a mobile team based in Brisbane, led by Marike de Groot. From weddings and formals to corporate events, special occasions and editorial shoots, we create makeup and hair that suits your features, your style and the occasion.</p>
       <p>Polished looks with skin that looks and feels like skin. With a carefully chosen luxury kit and a calm, friendly approach, we come to you.</p>
-      <p><a class="text-link" href="about-us">Meet Marike &amp; the team{ARROW}</a></p>
+      <p><a class="text-link" href="our-services">Explore our services{ARROW}</a></p>
     </div>
   </div>
 </section>
 <section class="svc" aria-labelledby="svc-h">
   <div class="wrap">
-    <div class="sec-head"><p class="eyebrow">What we do</p><h2 id="svc-h">Wedding, formal &amp; editorial makeup and hair</h2></div>
-    <ul class="svc-grid">{cards}</ul>
-    <p class="center svc-foot">Marike is also a photographer. <a class="text-link" href="photography">See her photography{ARROW}</a></p>
+    <div class="sec-head" data-reveal="up"><p class="eyebrow">What we do</p><h2 id="svc-h">Wedding, formal &amp; editorial <span class="script">makeup</span> and hair</h2><p class="lead">Turn a card over for prices, then check your date in a minute.</p></div>
+  </div>
+  <ul class="fc-grid" data-reveal-stagger="0.09" aria-label="Services">{flip_cards()}</ul>
+</section>
+<section class="founder" aria-labelledby="founder-h">
+  <div class="wrap founder-grid">
+    <div class="founder-art" data-parallax="0.07"><div class="arch" data-reveal="zoom">{pic("img/team-marike.jpg", "Marike de Groot holding a makeup palette beside a seated client", small=640, sizes="(min-width: 1000px) 400px, 76vw")}</div></div>
+    <div class="founder-copy">
+      <p class="eyebrow" data-reveal="up">Founder &amp; head artist</p>
+      <h2 id="founder-h" data-reveal="up" data-reveal-delay="80">I&rsquo;m <span class="script">Marike</span></h2>
+      <p data-reveal="up" data-reveal-delay="160">With 26 years in makeup and hair, working in South Africa, Melbourne and now Brisbane, I bring an editorial eye and a calm, personal approach to every booking.</p>
+      <p data-reveal="up" data-reveal-delay="220">Long before there were followers, there were clients trusting me with their biggest occasions. That trust still means everything. Alongside me are Alyssa, Darlene and Emma, each bringing their own skills and care to the experience.</p>
+      <p class="btn-row" data-reveal="up" data-reveal-delay="280"><a class="btn btn-ghost" href="about-us"><span>Meet Marike &amp; the team</span>{ARROW}</a></p>
+    </div>
   </div>
 </section>
 {how()}
 <section class="work" aria-labelledby="work-h">
-  <div class="wrap work-head">
-    <div class="sec-head left"><p class="eyebrow">Portfolio</p><h2 id="work-h">Recent bridal &amp; event looks</h2></div>
+  <div class="wrap work-head" data-reveal="up">
+    <div class="sec-head left"><p class="eyebrow">Portfolio</p><h2 id="work-h">Recent bridal &amp; event <span class="script">looks</span></h2></div>
     <div class="strip-ctl"><button type="button" class="round-btn" data-strip-prev aria-label="Scroll photos back"><svg viewBox="0 0 28 10" width="28" height="10" aria-hidden="true"><path d="M28 5H2M6.500 1L2 5l4.500 4" fill="none" stroke="currentColor"/></svg></button><button type="button" class="round-btn" data-strip-next aria-label="Scroll photos forward">{ARROW}</button></div>
   </div>
-  <ul class="strip" data-gallery data-strip tabindex="0" aria-label="Recent looks, scrollable">{strip}</ul>
+  <ul class="strip" data-gallery data-strip tabindex="0" aria-label="Recent looks, scrollable" data-reveal="fade">{strip}</ul>
   <p class="center"><a class="btn btn-ghost" href="make-up-hair">View the full portfolio</a></p>
 </section>
 {testimonials()}
 <section class="teaser band-dark" aria-labelledby="teaser-h">
   <div class="wrap teaser-grid">
-    <div>
+    <div data-reveal="up">
       <p class="eyebrow">2027 price list</p>
-      <h2 id="teaser-h">Bridal makeup &amp; hair prices, clearly set out</h2>
+      <h2 id="teaser-h">Bridal makeup &amp; hair <span class="script">prices,</span> clearly set out</h2>
       <p>The bridal appointment includes luxury skin prep, premium lashes, hair padding, veil &amp; clip-in placement, body glow and a touch-up kit.</p>
       <p class="btn-row">{cta("Estimate my booking", "btn btn-blush", "wedding")}<a class="btn btn-ghost-light" href="our-pricing">Full price list</a></p>
     </div>
-    <dl class="teaser-prices">
+    <dl class="teaser-prices" data-reveal="up" data-reveal-delay="140">
       <div><dt>Bride · hair &amp; makeup</dt><dd>$395</dd></div>
       <div><dt>Bridal party · hair &amp; makeup</dt><dd>$275 <small>pp</small></dd></div>
       <div><dt>Mother · hair &amp; makeup</dt><dd>$260</dd></div>
@@ -486,7 +545,7 @@ def home():
     </dl>
   </div>
 </section>
-{closing()}'''
+{closing('Ready to feel <span class="script">beautiful</span> on your day?', "Tell us about your day and see an instant estimate. We will confirm availability and your final quote.", "wedding", img="img/slide-10.jpg")}'''
 
 def about():
     team = [
@@ -505,13 +564,13 @@ def about():
        "She&rsquo;s worked alongside Marike on weddings, from 3am wake-up calls to perfecting the final touches.",
        "Her gentle manner brings a reassuring presence to the chair, helping clients feel comfortable and cared for."]),
     ]
-    cards = "".join(f'''<li class="member reveal"><div class="arch">{pic(img, alt, small=640, sizes="(min-width: 1000px) 270px, (min-width: 600px) 44vw, 80vw")}</div><h3>{n}</h3><p class="role">{r}</p>{"".join(f"<p>{x}</p>" for x in ps)}</li>''' for n, r, img, alt, ps in team)
-    return f'''{page_head("about-us", "Our MDG Story", "Beautiful hair and makeup starts with understanding the person in the chair: your style, your features, how you want to feel.", "Makeup artists &amp; hair stylists, Brisbane")}
+    cards = "".join(f'''<li class="member" data-reveal="up"><div class="arch">{pic(img, alt, small=640, sizes="(min-width: 1000px) 270px, (min-width: 600px) 44vw, 80vw")}</div><h3>{n}</h3><p class="role">{r}</p>{"".join(f"<p>{x}</p>" for x in ps)}</li>''' for n, r, img, alt, ps in team)
+    return f'''{page_head("about-us", 'Our MDG <span class="script">Story</span>', "Beautiful hair and makeup starts with understanding the person in the chair: your style, your features, how you want to feel.", "Makeup artists &amp; hair stylists, Brisbane")}
 <section class="story">
   <div class="wrap story-grid">
-    <div class="story-art reveal"><div class="arch">{pic("img/about-story.jpg", "Marike styling a bride's hair behind the scenes on a shoot, in black and white", lazy=False, hi=True, small=800, sizes="(min-width: 1000px) 460px, 80vw")}</div></div>
+    <div class="story-art"><div class="arch">{pic("img/about-story.jpg", "Marike styling a bride's hair behind the scenes on a shoot, in black and white", lazy=False, hi=True, small=800, sizes="(min-width: 1000px) 460px, 80vw")}</div></div>
     <div class="story-copy">
-      <h2>26 years of trust, built one client at a time</h2>
+      <h2>26 years of <span class="script">trust,</span> built one client at a time</h2>
       <p>I&rsquo;m Marike, founder of MDG Makeup &amp; Hair. With 26 years in the industry, I&rsquo;ve built my career through personal connections, word-of-mouth recommendations and a love for the craft. Long before there were followers, there were clients trusting me with their biggest occasions. That trust still means everything.</p>
       <p>Today, MDG is a Brisbane-based mobile hair and makeup team, working across bridal, formals, special occasions, corporate events and editorial shoots.</p>
       <p>Alongside me are Emma, Alyssa and Darlene, each bringing their own skills and care to the experience, whether we&rsquo;re getting one client ready or looking after a whole bridal party.</p>
@@ -524,13 +583,14 @@ def about():
   </div>
 </section>
 {trust(brands=False)}
+{ticker()}
 <section class="team" aria-labelledby="team-h">
   <div class="wrap">
-    <div class="sec-head"><p class="eyebrow">Your makeup &amp; hair styling team</p><h2 id="team-h">Meet the team</h2><p class="lead">Four artists, one calm presence on the day. We travel to your location for convenience.</p></div>
-    <ul class="team-grid">{cards}</ul>
+    <div class="sec-head"><p class="eyebrow">Your makeup &amp; hair styling team</p><h2 id="team-h">Meet the <span class="script">team</span></h2><p class="lead">Four artists, one calm presence on the day. We travel to your location for convenience.</p></div>
+    <ul class="team-grid" data-reveal-stagger="0.1">{cards}</ul>
   </div>
 </section>
-{closing("Let us look after your day", "Tell us your date and who needs hair and makeup. You will see an instant estimate, and we will confirm availability and your final quote.")}'''
+{closing('Let us look after <span class="script">your day</span>', "Tell us your date and who needs hair and makeup. You will see an instant estimate, and we will confirm availability and your final quote.", img="img/slide-9.jpg")}'''
 
 def services():
     rows = [
@@ -562,10 +622,10 @@ def services():
     out = ""
     for i, (id_, ey, t, img, alt, ps, prices, links) in enumerate(rows):
         pl = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in prices)
-        out += f'''<section class="srow{' flip' if i % 2 else ''}" id="{id_}" aria-labelledby="{id_}-h">
+        out += f'''<section class="srow{' srow-alt' if i % 2 else ''}" id="{id_}" aria-labelledby="{id_}-h">
   <div class="wrap srow-grid">
-    <div class="srow-art reveal"><div class="arch">{pic(img, alt, lazy=i > 0, small=800, sizes="(min-width: 1000px) 420px, 80vw")}</div></div>
-    <div class="srow-copy reveal">
+    <div class="srow-art" data-parallax="0.06"><div class="arch" data-reveal="zoom">{pic(img, alt, lazy=i > 0, small=800, sizes="(min-width: 1000px) 420px, 80vw")}</div></div>
+    <div class="srow-copy" data-reveal="up" data-reveal-delay="120">
       <p class="eyebrow">{ey}</p>
       <h2 id="{id_}-h">{t}</h2>
       {"".join(f"<p>{x}</p>" for x in ps)}
@@ -574,8 +634,9 @@ def services():
     </div>
   </div>
 </section>'''
-    return f'''{page_head("our-services", "Makeup &amp; Hair Services in Brisbane", "Wedding makeup and hair, formal hair and makeup, editorial work, hairstyling and photography. We are a mobile team based in Albany Creek, and we come to you.", "What we do")}
+    return f'''{page_head("our-services", 'Makeup &amp; Hair <span class="script">Services</span> in Brisbane', "Wedding makeup and hair, formal hair and makeup, editorial work, hairstyling and photography. We are a mobile team based in Albany Creek, and we come to you.", "What we do")}
 {out}
+{ticker()}
 {how()}
 {closing()}'''
 
@@ -584,11 +645,11 @@ def menu_table(rows):
 
 def pricing():
     faq = "".join(f'<details class="faq-item"><summary><h3>{e(q)}</h3><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-a"><p>{e(a)}</p></div></details>' for q, a in FAQ)
-    return f'''{page_head("our-pricing", "Our Price List", "Bridal makeup and hair prices, formal and event prices, travel and booking details for Brisbane &amp; beyond.", "2027 price list")}
+    return f'''{page_head("our-pricing", 'Our <span class="script">Price</span> List', "Bridal makeup and hair prices, formal and event prices, travel and booking details for Brisbane &amp; beyond.", "2027 price list")}
 <section class="menus">
   <div class="wrap">
     <div class="menu-grid">
-      <article class="menu reveal" id="bridal" aria-labelledby="bridal-h">
+      <article class="menu" data-reveal="up" id="bridal" aria-labelledby="bridal-h">
         <p class="eyebrow">Hair &amp; makeup for your wedding day</p>
         <h2 id="bridal-h">Bridal</h2>
         <table class="menu-table"><caption class="sr-only">Bridal hair and makeup prices</caption><thead class="sr-only"><tr><th scope="col">Service</th><th scope="col">Price</th></tr></thead><tbody>
@@ -598,7 +659,7 @@ def pricing():
         <p class="menu-note"><strong>Minimum booking required.</strong> Hair-only and makeup-only wedding-day services must form part of a group booking (no single-service bookings).</p>
         <p class="menu-note">Trials are held on weekdays in Albany Creek. Mobile trials are available with travel added.</p>
       </article>
-      <article class="menu reveal" id="formals" aria-labelledby="formals-h">
+      <article class="menu" data-reveal="up" id="formals" aria-labelledby="formals-h">
         <p class="eyebrow">Semi-formals, formals &amp; special occasions</p>
         <h2 id="formals-h">Formals &amp; Events</h2>
         <table class="menu-table"><caption class="sr-only">Formal and event hair and makeup prices</caption><thead class="sr-only"><tr><th scope="col">Service</th><th scope="col">Price</th></tr></thead><tbody>
@@ -608,7 +669,7 @@ def pricing():
         <div class="menu-art"><div class="arch">{pic("img/service-events.jpg", "Client with winged liner, a red lip and dark hair tucked behind one ear", small=640, sizes="220px")}</div></div>
       </article>
     </div>
-    <article class="menu menu-wide reveal" id="travel" aria-labelledby="travel-h">
+    <article class="menu menu-wide" data-reveal="up" id="travel" aria-labelledby="travel-h">
       <p class="eyebrow">Brisbane &amp; beyond</p>
       <h2 id="travel-h">Travel &amp; booking details</h2>
       <div class="detail-grid">
@@ -622,13 +683,13 @@ def pricing():
 </section>
 <section class="estimate-cta band-dark" aria-labelledby="est-h">
   <div class="wrap estimate-inner">
-    <div><p class="eyebrow">Instant estimate</p><h2 id="est-h">See what your booking would cost</h2><p>Choose your services, date and location and see an itemised estimate in under a minute. MDG confirms your final quote.</p></div>
+    <div><p class="eyebrow">Instant estimate</p><h2 id="est-h">See what your <span class="script">booking</span> would cost</h2><p>Choose your services, date and location and see an itemised estimate in under a minute. MDG confirms your final quote.</p></div>
     <p class="btn-row">{cta("Estimate my booking", "btn btn-blush")}<a class="btn btn-ghost-light" href="{TEL_HREF}">Call {TEL}</a></p>
   </div>
 </section>
 <section class="faq" aria-labelledby="faq-h">
   <div class="wrap faq-wrap">
-    <div class="sec-head"><p class="eyebrow">Good to know</p><h2 id="faq-h">Frequently asked questions</h2></div>
+    <div class="sec-head"><p class="eyebrow">Good to know</p><h2 id="faq-h">Frequently asked <span class="script">questions</span></h2></div>
     <div class="faq-list">{faq}</div>
   </div>
 </section>
@@ -637,22 +698,22 @@ def pricing():
 def portfolio():
     cats = [("all", "All"), ("bridal", "Bridal"), ("bridal-party", "Bridal party"), ("formal-event", "Formal &amp; event"), ("editorial", "Editorial"), ("hair", "Hair")]
     chips = "".join(f'<button type="button" class="chip" data-filter="{k}" aria-pressed="{"true" if k == "all" else "false"}">{n}</button>' for k, n in cats)
-    return f'''{page_head("make-up-hair", "Make-up &amp; Hair Portfolio", "Bridal makeup, wedding hair, formal and event looks and editorial work by the MDG team in Brisbane.", "Our work")}
+    return f'''{page_head("make-up-hair", 'Make-up &amp; Hair <span class="script">Portfolio</span>', "Bridal makeup, wedding hair, formal and event looks and editorial work by the MDG team in Brisbane.", "Our work")}
 <section class="gal">
   <div class="wrap">
     <div class="chips" role="group" aria-label="Filter the portfolio">{chips}</div>
     {gallery("make-up-hair")}
   </div>
 </section>
-{closing("Love what you see?", "Tell us your date and the looks you have in mind. You will see an instant estimate, and we will confirm availability and your final quote.")}'''
+{closing('Love what you <span class="script">see?</span>', "Tell us your date and the looks you have in mind. You will see an instant estimate, and we will confirm availability and your final quote.")}'''
 
 def photography():
     return f'''{page_head("photography", "Photography", "Portrait, branding and content photography by Marike de Groot, with makeup, hair and creative direction as a one-stop shop.", "By Marike de Groot")}
 <section class="photo-intro">
   <div class="wrap photo-grid">
-    <div class="photo-art reveal"><div class="arch">{pic("img/galleries-tile.jpg", "Portrait of a woman in a black knit top with a gold earring, one hand in her hair", lazy=False, hi=True)}</div></div>
+    <div class="photo-art"><div class="arch">{pic("img/galleries-tile.jpg", "Portrait of a woman in a black knit top with a gold earring, one hand in her hair", lazy=False, hi=True)}</div></div>
     <div class="photo-copy">
-      <h2>A keen eye for striking, impactful images</h2>
+      <h2>A keen eye for <span class="script">striking,</span> impactful images</h2>
       <p>Being surrounded by photographers, working at a photo studio in South Africa for 4 years and on various advertising and fashion campaigns, as well as having a stint in marketing assisting clients with their brand aesthetic, I started developing a keen eye for capturing striking, impactful images.</p>
       <p>This was further developed when I moved to the small coastal town of St Francis Bay to raise my daughter. Being more isolated, I had the need to capture my make-up and hair work, which grew to modelling test shoots, milestone birthday shoots, formals, some family shoots, small weddings and branding photography.</p>
       <p>If you are interested in having your photos taken, and making it a one-stop shop including make-up, hair and creative assistance, for something personal or for your brand, please reach out for a chat, and we can make it happen.</p>
@@ -662,14 +723,14 @@ def photography():
 </section>
 <section class="gal">
   <div class="wrap">
-    <div class="sec-head"><p class="eyebrow">Gallery</p><h2>Portrait &amp; branding photography</h2></div>
+    <div class="sec-head"><p class="eyebrow">Gallery</p><h2>Portrait &amp; branding <span class="script">photography</span></h2></div>
     {gallery("photography")}
   </div>
 </section>
-{closing("Planning a shoot?", "Photography is quoted individually. Tell us about your shoot and Marike will be in touch.", "editorial")}'''
+{closing('Planning a <span class="script">shoot?</span>', "Photography is quoted individually. Tell us about your shoot and Marike will be in touch.", "editorial", img="img/slide-12.jpg")}'''
 
 def contact():
-    return f'''{page_head("contact", "Contact Us", "Check your date and see an instant estimate, or get in touch directly. We are a mobile team based in Albany Creek, travelling across Brisbane &amp; beyond.", "Enquire &amp; book")}
+    return f'''{page_head("contact", 'Contact <span class="script">Us</span>', "Check your date and see an instant estimate, or get in touch directly. We are a mobile team based in Albany Creek, travelling across Brisbane &amp; beyond.", "Enquire &amp; book")}
 <section class="contact">
   <div class="wrap contact-grid">
     <aside class="contact-side" aria-label="Contact details">
@@ -694,7 +755,7 @@ def contact():
 </section>
 <section class="msg band-grey" aria-labelledby="msg-h">
   <div class="wrap msg-wrap">
-    <div class="sec-head"><p class="eyebrow">Just a quick question?</p><h2 id="msg-h">Send us a message</h2></div>
+    <div class="sec-head"><p class="eyebrow">Just a quick question?</p><h2 id="msg-h">Send us a <span class="script">message</span></h2></div>
     <!-- FORM SERVICE: mailto hand-off for now. To use a form service (e.g. Formspree) set
          action="https://formspree.io/f/XXXXXXXX" method="POST" and remove data-mailto. -->
     <form class="msg-form" novalidate data-mailto="MDG Makeup &amp; Hair | Website Message" data-email="{EMAIL}">
@@ -742,8 +803,10 @@ def render(key, body, extra_ld=()):
 <link rel="icon" href="{A}img/logo.png">
 <link rel="preload" href="{A}fonts/cinzel-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{A}fonts/jost-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{A}motion/motion.css">
 <link rel="stylesheet" href="css/site.css">
 <script>document.documentElement.className='js'</script>
+<script src="{A}motion/motion.js" defer></script>
 <script src="js/site.js" defer></script>
 {jsonld(key, extra_ld)}
 </head>

@@ -25,14 +25,16 @@
 <link rel="icon" href="../../assets/img/logo.png">
 <link rel="preload" href="../../assets/fonts/cinzel-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../assets/fonts/jost-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/motion/motion.css">
 <link rel="stylesheet" href="css/site.css">
 <script>document.documentElement.className='js'</script>
+<script src="../../assets/motion/motion.js" defer></script>
 <script src="js/site.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["BeautySalon", "HairSalon"], "@id": "https://www.mdgmakeuphairbrisbane.com.au/#business", "name": "MDG Makeup & Hair", "url": "https://www.mdgmakeuphairbrisbane.com.au/", "telephone": "+61 410 616 408", "email": "info@mdgmakeuphairbrisbane.com.au", "image": "https://www.mdgmakeuphairbrisbane.com.au/assets/img/og-image.jpg", "priceRange": "$$", "address": {"@type": "PostalAddress", "addressLocality": "Albany Creek", "addressRegion": "QLD", "postalCode": "4035", "addressCountry": "AU"}, "areaServed": {"@type": "City", "name": "Brisbane"}, "sameAs": ["https://www.instagram.com/mdg_makeup_hair"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.mdgmakeuphairbrisbane.com.au/"}, {"@type": "ListItem", "position": 2, "name": "Portfolio", "item": "https://www.mdgmakeuphairbrisbane.com.au/make-up-hair"}]}]}</script>
 </head>
 <body class="page-make-up-hair">
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header" data-header>
+<header class="site-header" data-header data-sticky-header>
   <div class="header-inner">
     <a class="logo" href="./" aria-label="MDG Makeup &amp; Hair: home"><picture><source type="image/webp" srcset="../../assets/img/logo.webp"><img src="../../assets/img/logo.png" alt="MDG Makeup &amp; Hair" width="600" height="300" decoding="async"></picture></a>
     <nav class="site-nav" id="site-nav" aria-label="Main"><ul><li><a href="./">Home</a></li><li><a href="about-us">About</a></li><li><a href="our-services">Services</a></li><li><a href="our-pricing">Pricing</a></li><li><a href="make-up-hair" aria-current="page">Portfolio</a></li><li><a href="photography">Photography</a></li><li><a href="contact">Contact</a></li></ul></nav>
@@ -47,7 +49,7 @@
 <section class="page-head">
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="./">Home</a></li><li aria-current="page">Portfolio</li></ol></nav>
-    <p class="eyebrow">Our work</p><h1>Make-up &amp; Hair Portfolio</h1><p class="lead">Bridal makeup, wedding hair, formal and event looks and editorial work by the MDG team in Brisbane.</p>
+    <p class="eyebrow">Our work</p><h1>Make-up &amp; Hair <span class="script">Portfolio</span></h1><p class="lead">Bridal makeup, wedding hair, formal and event looks and editorial work by the MDG team in Brisbane.</p>
   </div>
 </section>
 <section class="gal">
@@ -59,24 +61,33 @@
   </div>
 </section>
 <section class="closing" aria-labelledby="closing-h">
-  <div class="wrap closing-inner">
-    <p class="eyebrow">Enquire</p>
-    <h2 id="closing-h">Love what you see?</h2>
-    <p>Tell us your date and the looks you have in mind. You will see an instant estimate, and we will confirm availability and your final quote.</p>
-    <p class="btn-row center"><a class="btn btn-primary" href="contact#check-your-date" data-open-wizard><span>Check your date</span></a><a class="btn btn-ghost" href="tel:+61410616408">Call 0410 616 408</a></p>
+  <div class="wrap closing-grid">
+    <div class="closing-copy">
+      <p class="eyebrow" data-reveal="up">Enquire</p>
+      <h2 id="closing-h" data-reveal="up" data-reveal-delay="80">Love what you <span class="script">see?</span></h2>
+      <p data-reveal="up" data-reveal-delay="160">Tell us your date and the looks you have in mind. You will see an instant estimate, and we will confirm availability and your final quote.</p>
+      <p class="btn-row" data-reveal="up" data-reveal-delay="240"><a class="btn btn-primary" href="contact#check-your-date" data-open-wizard><span>Check your date</span></a><a class="btn btn-ghost" href="tel:+61410616408">Call 0410 616 408</a></p>
+    </div>
+    <div class="closing-art" data-parallax="0.07"><div class="arch" data-reveal="zoom"><picture><source type="image/webp" srcset="img/slide-5-800.webp 800w, ../../assets/img/slide-5.webp 1350w" sizes="(min-width: 1000px) 420px, 70vw"><img src="../../assets/img/slide-5.jpg" alt="Brisbane bridal makeup with defined eyes, rosy lip and highlighted brunette waves" width="1350" height="1800" loading="lazy" decoding="async"></picture></div></div>
   </div>
 </section>
 </main>
 <footer class="site-footer">
+  <div class="footer-mark" aria-hidden="true"><span class="fm-big" data-reveal="up">MDG</span><span class="fm-script script" data-reveal="fade" data-reveal-delay="350">Makeup &amp; Hair</span></div>
   <div class="wrap footer-grid">
     <div class="footer-brand">
       <a class="footer-logo" href="./" aria-label="MDG Makeup &amp; Hair: home"><picture><source type="image/webp" srcset="../../assets/img/logo.webp"><img src="../../assets/img/logo.png" alt="MDG Makeup &amp; Hair" width="600" height="300" loading="lazy" decoding="async"></picture></a>
       <p class="footer-tag">Refined beauty. Personalised artistry.</p>
       <p>A mobile makeup and hair team based in Albany Creek, travelling across Brisbane &amp; beyond.</p>
+      <a class="btn btn-blush btn-sm" href="contact#check-your-date" data-open-wizard><span>Check your date</span></a>
     </div>
     <nav class="footer-nav" aria-label="Footer">
       <p class="footer-h">Explore</p>
       <ul><li><a href="./">Home</a></li><li><a href="about-us">About us</a></li><li><a href="our-services">Our services</a></li><li><a href="our-pricing">Our pricing</a></li><li><a href="make-up-hair">Make-up &amp; hair portfolio</a></li><li><a href="photography">Photography</a></li><li><a href="contact">Contact us</a></li></ul>
+    </nav>
+    <nav class="footer-nav" aria-label="Services">
+      <p class="footer-h">Services</p>
+      <ul><li><a href="our-services#bridal">Bridal makeup &amp; hair</a></li><li><a href="our-services#formals">Formals &amp; events</a></li><li><a href="our-services#editorial">Editorial</a></li><li><a href="our-services#hairstyling">Hairstyling</a></li><li><a href="photography">Photography</a></li><li><a href="our-pricing">2027 price list</a></li></ul>
     </nav>
     <div class="footer-contact">
       <p class="footer-h">Enquiries</p>
@@ -84,9 +95,8 @@
         <p><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A16.500 16.500 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><a href="tel:+61410616408">0410 616 408</a></p>
         <p><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5.500" width="18" height="13" rx="1.500" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3.500 6.500l8.500 6.500 8.500-6.500" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><a href="mailto:info@mdgmakeuphairbrisbane.com.au">info@mdgmakeuphairbrisbane.com.au</a></p>
         <p><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.500 14.800 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12" cy="9.800" r="2.300" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span>Albany Creek, Brisbane, QLD 4035, Australia</span></p>
-        <p><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="4.500" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="17" cy="7" r=".9" fill="currentColor"/></svg><a href="https://www.instagram.com/mdg_makeup_hair" target="_blank" rel="noopener">Instagram<span class="sr-only"> (opens in a new tab)</span></a></p>
+        <p><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="4.500" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="17" cy="7" r=".9" fill="currentColor"/></svg><a href="https://www.instagram.com/mdg_makeup_hair" target="_blank" rel="noopener">@mdg_makeup_hair<span class="sr-only"> on Instagram (opens in a new tab)</span></a></p>
       </address>
-      <a class="btn btn-blush btn-sm" href="contact#check-your-date" data-open-wizard><span>Check your date</span></a>
     </div>
   </div>
   <div class="wrap footer-base"><p>&copy; 2025 Marike De Groot. All Rights Reserved.</p><p>MDG Makeup &amp; Hair · Mobile makeup &amp; hair, Brisbane</p></div>

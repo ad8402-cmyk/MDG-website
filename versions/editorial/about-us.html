@@ -25,6 +25,8 @@
   <link rel="icon" href="../../assets/img/logo.png">
   <link rel="preload" href="../../assets/fonts/cinzel-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/allura-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/motion/motion.css">
   <link rel="stylesheet" href="css/style.css">
   <script>document.documentElement.className='js'</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":["BeautySalon","HairSalon"],"@id":"https://www.mdgmakeuphairbrisbane.com.au/#business","name":"MDG Makeup & Hair","url":"https://www.mdgmakeuphairbrisbane.com.au/","telephone":"+61 410 616 408","email":"info@mdgmakeuphairbrisbane.com.au","image":"https://www.mdgmakeuphairbrisbane.com.au/assets/img/og-image.jpg","priceRange":"$$","address":{"@type":"PostalAddress","addressLocality":"Albany Creek","addressRegion":"QLD","postalCode":"4035","addressCountry":"AU"}}</script>
@@ -33,7 +35,8 @@
 </head>
 <body class="p-about-us">
   <a class="skip-link" href="#main">Skip to main content</a>
-  <header class="site-header">
+  <header class="site-header" data-sticky-header>
+    <div class="header-bar">
     <div class="header-inner">
       <a class="logo" href="./" aria-label="MDG Makeup &amp; Hair, home"><picture><source srcset="../../assets/img/logo.webp" type="image/webp"><img src="../../assets/img/logo.png" alt="MDG Makeup &amp; Hair" width="600" height="300" decoding="async"></picture></a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nt-label">Menu</span><span class="nt-bars" aria-hidden="true"><i></i><i></i></span></button>
@@ -42,20 +45,21 @@
         <a class="btn btn-sm nav-cta" href="contact">Enquire</a>
       </nav>
     </div>
+    </div>
   </header>
 
   <main id="main">
     <section class="phead">
       <div class="wrap">
         <p class="crumbs"><a href="./">Home</a><span aria-hidden="true">/</span><span>About</span></p>
-        <h1 class="display-1">Our MDG <em>Story</em></h1>
+        <h1 class="display-1">Our MDG <span class="script">Story</span></h1>
         <div class="phead-foot"><p class="phead-lede">Beautiful hair and makeup starts with understanding the person in the chair: your style, your features, how you want to feel.</p><p class="phead-meta"><span>MDG Makeup &amp; Hair</span><span>Brisbane &amp; beyond</span></p></div>
       </div>
     </section>
 
     <section class="story sec-b">
       <div class="wrap story-grid">
-        <figure class="story-fig reveal"><picture><source srcset="../../assets/img/about-story.webp" type="image/webp"><img src="../../assets/img/about-story.jpg" alt="Marike styling a bride&#x27;s hair behind the scenes on a shoot" width="1440" height="1800" decoding="async"></picture><figcaption>Behind the scenes <span aria-hidden="true">&middot;</span> Marike at work</figcaption></figure>
+        <figure class="story-fig" data-reveal="fade"><div class="plx-frame"><div class="plx" data-parallax="0.07"><picture><source srcset="../../assets/img/about-story.webp" type="image/webp"><img src="../../assets/img/about-story.jpg" alt="Marike styling a bride&#x27;s hair behind the scenes on a shoot" width="1440" height="1800" decoding="async"></picture></div></div><figcaption>Behind the scenes <span aria-hidden="true">&middot;</span> Marike at work</figcaption></figure>
         <div class="story-body">
           <p class="sec-num"><span class="n">01</span><span class="sl" aria-hidden="true">/</span><span class="l">The founder</span></p>
           <h2 class="display-3">A Brisbane makeup artist and hair stylist, 26 years in the making</h2>
@@ -68,10 +72,14 @@
       </div>
     </section>
 
+    <section class="count-strip" aria-label="MDG in numbers">
+      <div class="wrap"><dl class="facts facts-row" data-reveal-stagger="0.14"><div data-reveal><dt>Years in makeup &amp; hair</dt><dd><span data-count-to="26">26</span></dd></div><div data-reveal><dt>Artists on the team</dt><dd><span data-count-to="4">4</span></dd></div><div data-reveal><dt>Luxury kit brands</dt><dd><span data-count-to="12">12</span></dd></div></dl></div>
+    </section>
+
     <section class="signature">
       <div class="wrap signature-grid">
-        <blockquote class="sig-quote reveal"><p>Our signature is refined beauty with an <em>editorial influence</em>: thoughtfully prepared skin, makeup that feels comfortable and looks stunning, and beautifully styled hair.</p></blockquote>
-        <div class="sig-body reveal">
+        <blockquote class="sig-quote" data-reveal><p>Our signature is refined beauty with an <em>editorial influence</em>: thoughtfully prepared skin, makeup that feels comfortable and looks stunning, and beautifully styled hair.</p></blockquote>
+        <div class="sig-body" data-reveal>
           <p class="sec-num"><span class="n">02</span><span class="sl" aria-hidden="true">/</span><span class="l">The approach</span></p>
           <p>From understanding polish to something more striking, every look is personalised to suit you.</p>
           <p>We bring professional kits, an experienced eye and a calm presence to your preparations, understanding different skin textures, ages and hair types.</p>
@@ -83,13 +91,13 @@
 
     <section class="team sec" aria-labelledby="team-h">
       <div class="wrap">
-        <div class="team-head reveal">
+        <div class="team-head" data-reveal>
           <p class="sec-num"><span class="n">03</span><span class="sl" aria-hidden="true">/</span><span class="l">The team</span></p>
-          <h2 id="team-h" class="display-2">Meet the <em>team</em></h2>
+          <h2 id="team-h" class="display-2 xl">Meet the <span class="script">team</span></h2>
           <p>Your dedicated MDG make-up and hair styling team. We travel to your location for convenience.</p>
         </div>
-        <div class="spread">
-          <article class="member m1 reveal">
+        <div class="spread" data-reveal-stagger="0.1">
+          <article class="member m1" data-reveal>
             <figure><picture><source srcset="../../assets/img/team-marike.webp" type="image/webp"><img src="../../assets/img/team-marike.jpg" alt="Marike, head make-up artist and hair stylist, holding a makeup palette with a client behind her" width="668" height="807" decoding="async" loading="lazy"></picture></figure>
             <div class="member-body">
               <p class="member-n">01</p>
@@ -98,7 +106,7 @@
               <p>With 26 years in makeup and hair, working in South Africa, Melbourne and now Brisbane, Marike brings an editorial eye and a calm, personal approach to every booking.</p><p>Her signature is soft glam, beautiful skin and hair that feels effortless, with each look tailored to the woman wearing it.</p><p>From bridal mornings to events and shoots, she still loves seeing a beautiful vision come together.</p>
             </div>
           </article>
-          <article class="member m2 reveal">
+          <article class="member m2" data-reveal>
             <figure><picture><source srcset="../../assets/img/team-alyssa.webp" type="image/webp"><img src="../../assets/img/team-alyssa.jpg" alt="Alyssa applying makeup to a client seated in a director&#x27;s chair, in black and white" width="1350" height="1800" decoding="async" loading="lazy"></picture></figure>
             <div class="member-body">
               <p class="member-n">02</p>
@@ -107,7 +115,7 @@
               <p>Alyssa has worked alongside her mum, Marike, since she was 16, developing a keen eye for colour matching, detail and beautiful skin, while keeping up with all the trends.</p><p>Now taking on a growing role within MDG, she brings a fresh perspective and an easygoing presence to bridal and event bookings. Her relaxed, fun nature helps clients feel at ease and enjoy their time in the chair.</p>
             </div>
           </article>
-          <article class="member m3 reveal">
+          <article class="member m3" data-reveal>
             <figure><picture><source srcset="../../assets/img/team-darlene.webp" type="image/webp"><img src="../../assets/img/team-darlene.jpg" alt="Darlene smiling, with long dark hair, in black and white" width="731" height="866" decoding="async" loading="lazy"></picture></figure>
             <div class="member-body">
               <p class="member-n">03</p>
@@ -116,7 +124,7 @@
               <p>Originally from Melbourne, Darlene is the newest addition to MDG. A talented artist with a love of drawing, she brings an eye for detail and beautiful blending to her makeup work.</p><p>Having already assisted Marike and Alyssa on several weddings, she&#x27;s eager to keep learning and develop her skills.</p>
             </div>
           </article>
-          <article class="member m4 reveal">
+          <article class="member m4" data-reveal>
             <figure><picture><source srcset="../../assets/img/team-emma.webp" type="image/webp"><img src="../../assets/img/team-emma.jpg" alt="Emma applying makeup to a bride seated by a window, in black and white" width="1350" height="1800" decoding="async" loading="lazy"></picture></figure>
             <div class="member-body">
               <p class="member-n">04</p>
@@ -130,19 +138,22 @@
     </section>
 
     <section class="cta-band" aria-labelledby="cta-h">
-      <div class="wrap cta-inner reveal">
-        <p class="kicker">Enquire</p>
-        <h2 id="cta-h" class="display-2">Settle into the chair. <em>We come to you.</em></h2>
-        <p class="cta-text">Hair, makeup or both, for one client or a whole bridal party, across Brisbane &amp; beyond.</p>
-        <p class="cta-actions"><a class="btn" href="contact">Enquire &amp; book</a><a class="btn btn-ghost" href="tel:+61410616408">Call 0410 616 408</a></p>
+      <div class="wrap cta-inner">
+        <div class="cta-copy" data-reveal>
+          <p class="kicker">Enquire</p>
+          <h2 id="cta-h" class="display-2">Settle into the chair. <span class="script">We come to you.</span></h2>
+          <p class="cta-text">Hair, makeup or both, for one client or a whole bridal party, across Brisbane &amp; beyond.</p>
+          <p class="cta-actions"><a class="btn" href="contact">Enquire &amp; book</a><a class="btn btn-ghost" href="tel:+61410616408">Call 0410 616 408</a></p>
+        </div>
+        
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <div class="f-top">
-        <p class="f-mark" aria-hidden="true">MDG</p>
+      <div class="f-top" data-reveal>
+        <p class="f-mark" aria-hidden="true"><span class="f-mdg">MDG</span><span class="script f-script">Makeup &amp; Hair</span></p>
         <p class="f-tag">Refined beauty. <em>Personalised artistry.</em></p>
       </div>
       <div class="f-grid">
@@ -165,7 +176,7 @@
           <p><a class="btn btn-blush" href="contact">Enquire &amp; book</a></p>
         </div>
       </div>
-      <p class="copyright">&copy; 2025 Marike De Groot. All Rights Reserved.</p>
+      <p class="copyright"><span>&copy; 2025 Marike De Groot. All Rights Reserved.</span><span>MDG Makeup &amp; Hair <span aria-hidden="true">&middot;</span> Brisbane &amp; beyond</span></p>
     </div>
   </footer>
 
@@ -176,6 +187,7 @@
     <button class="lb-nav lb-next" type="button" aria-label="Next photo"><svg viewBox="0 0 48 18" aria-hidden="true"><path d="M0 9h46M39 1l8 8-8 8"/></svg></button>
   </dialog>
 
+  <script src="../../assets/motion/motion.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>

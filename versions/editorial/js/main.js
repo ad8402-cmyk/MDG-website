@@ -22,15 +22,24 @@
     window.matchMedia('(min-width: 941px)').addEventListener('change', function () { setNav(false); });
   }
 
-  /* ---- scroll reveal (off entirely with reduced motion) ---- */
-  var reveals = $$('.reveal');
-  if (reduce.matches || !('IntersectionObserver' in window)) {
-    reveals.forEach(function (el) { el.classList.add('in'); });
-  } else {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-    reveals.forEach(function (el) { io.observe(el); });
+  /* ---- scroll reveals, parallax, ticker, counters and flip cards come from the shared motion kit
+          (../../assets/motion/motion.js). Here: only make sure the logo strip's lazy images are
+          loaded before the strip starts moving past them. ---- */
+  var strips = $$('.mq img[loading="lazy"]');
+  if (strips.length && 'IntersectionObserver' in window) {
+    var mqIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        $$('img', en.target).forEach(function (img) {
+          // still deferred until the strip is near the viewport; the attribute goes back once the file is in
+          var done = function () { img.loading = 'lazy'; };
+          img.loading = 'eager';
+          if (img.complete) done(); else img.addEventListener('load', done, { once: true });
+        });
+        mqIO.unobserve(en.target);
+      });
+    }, { rootMargin: '600px 0px' });
+    $$('.mq').forEach(function (mq) { mqIO.observe(mq); });
   }
 
   /* ---- hero video: poster first, pause control, reduced motion ---- */

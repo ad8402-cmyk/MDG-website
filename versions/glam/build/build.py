@@ -225,8 +225,11 @@ def head(key, crumb=None, extra_ld=()):
 <link rel="icon" href="{A}img/logo.png">
 <link rel="preload" href="{A}fonts/cinzel-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{A}fonts/jost-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{A}fonts/allura-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{A}motion/motion.css">
 <link rel="stylesheet" href="css/style.css">
 <script>document.documentElement.classList.add("js")</script>
+<script src="{A}motion/motion.js" defer></script>
 <script src="js/main.js" defer></script>
 {ld(key, crumb, extra_ld)}
 </head>
@@ -239,7 +242,7 @@ def head(key, crumb=None, extra_ld=()):
 def header(key):
     items = "".join(
         f'<li><a href="{href(k)}"{" aria-current=\"page\"" if k == key else ""}>{PAGES[k]["nav"]}</a></li>' for k in ORDER)
-    return f'''<header class="site-header" data-header>
+    return f'''<header class="site-header" data-header data-sticky-header>
   <div class="header-inner">
     <a class="logo" href="./" aria-label="MDG Makeup &amp; Hair: home">{pic("img/logo.png", "MDG Makeup & Hair", lazy=False, extra='fetchpriority="low"').replace(' fetchpriority="high"', "")}</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button>
@@ -251,20 +254,30 @@ def header(key):
 </header>'''
 
 def footer(key):
-    nav = "".join(f'<li><a href="{href(k)}">{n}</a></li>' for k, n in [("index", "Home"), ("about-us", "About us"),
-        ("our-services", "Services"), ("our-pricing", "Pricing"), ("make-up-hair", "Make-up &amp; hair portfolio"),
-        ("photography", "Photography"), ("contact", "Contact")])
-    return f'''</main>
+    explore = "".join(f'<li><a href="{href(k)}">{n}</a></li>' for k, n in [("index", "Home"), ("about-us", "About us"),
+        ("our-services", "Services"), ("our-pricing", "Pricing"), ("contact", "Contact")])
+    work = "".join(f'<li><a href="{u}">{n}</a></li>' for u, n in [("make-up-hair", "Make-up &amp; hair portfolio"),
+        ("make-up-hair#bridal", "Bridal looks"), ("make-up-hair#formal-event", "Formals &amp; events"),
+        ("make-up-hair#editorial", "Editorial"), ("photography", "Photography")])
+    return f"""</main>
 <footer class="site-footer">
+  <div class="wrap footer-top" data-reveal="up">
+    <p class="serif-accent">Refined beauty. Personalised artistry.</p>
+    <a class="btn btn-primary" href="contact#enquire"><span>Enquire about your date</span></a>
+  </div>
   <div class="wrap footer-grid">
     <div class="footer-brand">
       <a class="logo" href="./" aria-label="MDG Makeup &amp; Hair: home">{pic("img/logo.png", "MDG Makeup & Hair")}</a>
-      <p class="serif-accent">Refined beauty. Personalised artistry.</p>
       <p class="footer-note">A mobile makeup and hair team based in Albany Creek, travelling across Brisbane &amp; beyond.</p>
+      <a class="insta" href="{INSTA}" rel="noopener">{ICON["insta"]}<span>@mdg_makeup_hair</span></a>
     </div>
     <nav class="footer-nav" aria-label="Footer">
-      <p class="footer-title">Explore</p>
-      <ul>{nav}</ul>
+      <p class="footer-title">Quick links</p>
+      <ul>{explore}</ul>
+    </nav>
+    <nav class="footer-nav" aria-label="Portfolio">
+      <p class="footer-title">The work</p>
+      <ul>{work}</ul>
     </nav>
     <div class="footer-contact">
       <p class="footer-title">Enquiries</p>
@@ -272,25 +285,25 @@ def footer(key):
         <p><strong>MDG Makeup &amp; Hair</strong><br>Albany Creek, Brisbane, QLD 4035, Australia</p>
         <p><a href="{PHONE_HREF}">{PHONE_DISPLAY}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p>
       </address>
-      <a class="insta" href="{INSTA}" rel="noopener">{ICON["insta"]}<span>Follow on Instagram</span></a>
     </div>
   </div>
+  <div class="wordmark" aria-hidden="true"><span class="wordmark-big">MDG</span><span class="script wordmark-script">Makeup &amp; Hair</span></div>
   <div class="wrap footer-base">
     <p>&copy; 2025 Marike De Groot. All Rights Reserved.</p>
-    <p><a href="contact#enquire">Enquire about your date</a></p>
+    <p>MDG Makeup &amp; Hair &middot; Mobile across Brisbane &amp; beyond</p>
   </div>
 </footer>
 {DIALOGS.get(key, "")}
 </body>
 </html>
-'''
+"""
 
 def eyebrow(t): return f'<p class="eyebrow">{t}</p>'
 
 def page_hero(key, crumb, h1, lead, img, alt, pos="50% 30%"):
     return f'''<section class="page-hero">
-  <div class="page-hero-media" aria-hidden="true">{pic(img, "", lazy=False, extra=f'style="object-position:{pos}"')}</div>
-  <div class="wrap page-hero-inner">
+  <div class="page-hero-media" aria-hidden="true" data-hero-media>{pic(img, "", lazy=False, extra=f'style="object-position:{pos}"')}</div>
+  <div class="wrap page-hero-inner" data-hero-inner>
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="./">Home</a></li><li aria-current="page">{crumb}</li></ol></nav>
     <h1>{h1}</h1>
     <p class="lead">{lead}</p>
@@ -298,19 +311,41 @@ def page_hero(key, crumb, h1, lead, img, alt, pos="50% 30%"):
 </section>
 '''
 
-def cta_band(title="Your date, beautifully looked after", text="Tell us about your wedding, formal, event or shoot and we will reply with availability and a personalised quote."):
-    return f'''<section class="cta-band">
-  <div class="wrap cta-inner reveal">
-    {eyebrow("Enquire")}
-    <h2>{title}</h2>
-    <p>{text}</p>
-    <div class="btn-row">
-      <a class="btn btn-primary" href="contact#enquire"><span>Enquire now</span></a>
-      <a class="btn btn-ghost" href="{PHONE_HREF}"><span>Call {PHONE_DISPLAY}</span></a>
+def cta_band(title='Ready to feel <span class="script">beautiful</span> on your day?', text="Tell us about your wedding, formal, event or shoot and we will reply with availability and a personalised quote.",
+             img="img/service-bridal.jpg", alt="Bride with a soft veil and natural glam makeup holding her bouquet", pos="50% 18%", primary=("Enquire now", "contact#enquire")):
+    return f"""<section class="cta-band">
+  <div class="wrap cta-grid">
+    <div class="cta-inner" data-reveal="up">
+      {eyebrow("Enquire")}
+      <h2 class="display">{title}</h2>
+      <p>{text}</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="{primary[1]}"><span>{primary[0]}</span></a>
+        <a class="btn btn-ghost" href="{PHONE_HREF}"><span>Call {PHONE_DISPLAY}</span></a>
+      </div>
+    </div>
+    <div class="cta-media" data-reveal="zoom">
+      <div class="arch"><div class="arch-img" data-parallax="0.08">{pic(img, alt, extra=f'style="object-position:{pos}"')}</div></div>
     </div>
   </div>
 </section>
-'''
+"""
+
+def ticker(cls=""):
+    words = [("Bridal", "makeup"), ("Hair", "styling"), ("Formals", "&amp; events"), ("Editorial", ""), ("Photography", ""), ("Brisbane", "&amp; beyond")]
+    items = "".join(f'<span class="tick">{a}{f" <span class=\"script\">{b}</span>" if b else ""}</span><span class="tick-sep" aria-hidden="true"></span>' for a, b in words)
+    return f"""<div class="ticker{" " + cls if cls else ""}">
+  <div class="mq" data-marquee data-speed="55"><div class="mq__track"><div class="mq__group">{items}</div></div></div>
+</div>
+"""
+
+def counters():
+    rows = [(26, "Years in makeup &amp; hair"), (4, "Artists in the team"), (12, "Luxury kit brands")]
+    items = "".join(f'<li data-reveal="up"><strong class="count-num" data-count-to="{n}">{n}</strong><span class="count-label">{l}</span></li>' for n, l in rows)
+    return f"""<section class="counters" aria-label="MDG in numbers">
+  <ul class="wrap counters-row" role="list" data-reveal-stagger="0.14">{items}</ul>
+</section>
+"""
 
 # ---------------------------------------------------------------- components
 def looks_section(heading_tag="h2", intro=True):
@@ -318,7 +353,7 @@ def looks_section(heading_tag="h2", intro=True):
     for i, (cat, label, line, cover) in enumerate(LOOKS):
         items = by_cat(cat)
         cov = next(p for p in items if p["file"].endswith(f"-{cover}.jpg"))
-        cards.append(f'''<li class="look reveal" style="--d:{i}">
+        cards.append(f'''<li class="look" data-reveal="up">
         <button type="button" class="look-card" data-look="{cat}" aria-haspopup="dialog" aria-label="Play the {e(label)} look: {len(items)} photos">
           <span class="look-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
           {pic(cov["thumb"], "", cls="look-cover")}
@@ -328,15 +363,15 @@ def looks_section(heading_tag="h2", intro=True):
         <a class="text-link look-link" href="make-up-hair#{cat}">{e(label)} portfolio {ICON["arrow"]}</a>
       </li>''')
     data = {cat: {"label": label, "items": [[p["file"], p["alt"]] for p in by_cat(cat)]} for cat, label, _, _ in LOOKS}
-    head_html = f'''<div class="section-head reveal">
+    head_html = f'''<div class="section-head" data-reveal="up">
       {eyebrow("The lookbook")}
-      <{heading_tag}>The Looks</{heading_tag}>
+      <{heading_tag} class="display">The <span class="script">Looks</span></{heading_tag}>
       <p>Five stories from our chair. Tap a look to play it, hold to pause, swipe or use the arrow keys to move through.</p>
     </div>''' if intro else ""
     return f'''<section class="section looks" id="looks" aria-label="The Looks lookbook">
   <div class="wrap">
     {head_html}
-    <ul class="looks-rail" role="list">
+    <ul class="looks-rail" role="list" data-reveal-stagger="0.1">
       {"".join(cards)}
     </ul>
   </div>
@@ -384,23 +419,28 @@ def gallery(photos, label, eager=0):
         out.append(f'<li class="pf-item" data-cat="{p["category"]}"><a href="{A}{p["file"]}" data-lb aria-label="View larger: {e(p["alt"])}">{pic(p["thumb"], p["alt"], lazy=i >= eager).replace(" fetchpriority=\"high\"", "")}</a></li>')
     return f'<ul class="pf-grid" role="list" data-gallery aria-label="{e(label)}">\n' + "\n".join(out) + "\n</ul>"
 
-def testimonials():
+T_HEADS = {"sarah": "Lasted all day and night", "emily": "Like a princess", "jessica": "Beautiful and confident", "olivia": "Brought my ideas to life"}
+
+def testimonials(grid=False):
+    """Spotlight slider. With grid=True the same slides sit side by side as a card grid on wide screens
+    (the slider behaviour and its controls only apply below 1000px)."""
     slides = []
     for i, (slug, name, quote) in enumerate(TESTIMONIALS):
-        slides.append(f'''<li class="t-slide{" is-active" if i == 0 else ""}" data-slide>
+        slides.append(f"""<li class="t-slide{" is-active" if i == 0 else ""}" data-slide>
         <figure>
           {pic(f"img/testimonial-{slug}.jpg", "", cls="t-photo")}
+          <h3 class="t-head">{T_HEADS[slug]}</h3>
           <blockquote><p>&ldquo;{e(quote)}&rdquo;</p></blockquote>
           <figcaption>{name}</figcaption>
         </figure>
-      </li>''')
-    return f'''<section class="section spotlight" aria-labelledby="exp-title">
+      </li>""")
+    return f"""<section class="section spotlight{" spotlight-grid" if grid else ""}" aria-labelledby="exp-title">
   <div class="wrap">
-    <div class="section-head reveal">
+    <div class="section-head" data-reveal="up">
       {eyebrow("Kind words")}
-      <h2 id="exp-title">Your Experience</h2>
+      <h2 class="display" id="exp-title">Your <span class="script">Experience</span></h2>
     </div>
-    <div class="t-slider reveal" data-slider role="group" aria-roledescription="carousel" aria-label="Client testimonials">
+    <div class="t-slider" data-reveal="up" data-slider{' data-slider-grid="(min-width: 1000px)"' if grid else ""} role="group" aria-roledescription="carousel" aria-label="Client testimonials">
       <ul class="t-track" role="list">
       {"".join(slides)}
       </ul>
@@ -413,21 +453,21 @@ def testimonials():
     </div>
   </div>
 </section>
-'''
+"""
 
 def brands():
-    items = "".join(f'<li>{pic(f"img/brand-{s}.png", n)}</li>' for s, n in BRANDS)
-    return f'''<section class="section brands" aria-labelledby="kit-title">
+    items = "".join(f'<span class="brand">{pic(f"img/brand-{s}.png", n)}</span>' for s, n in BRANDS)
+    return f"""<section class="section brands" aria-labelledby="kit-title">
   <div class="wrap">
-    <div class="section-head reveal">
+    <div class="section-head" data-reveal="up">
       {eyebrow("The kit")}
-      <h2 id="kit-title">A carefully chosen luxury kit</h2>
+      <h2 class="display" id="kit-title">A carefully chosen luxury <span class="script">kit</span></h2>
       <p>Professional products we trust for skin that looks like skin and looks that last.</p>
     </div>
-    <ul class="brand-strip reveal" role="list">{items}</ul>
   </div>
+  <div class="mq brand-mq" data-marquee data-speed="45" data-reveal="fade"><div class="mq__track"><div class="mq__group">{items}</div></div></div>
 </section>
-'''
+"""
 
 def quote_form(fid="quote", title="Request a Quote", contact=False):
     services = "" if contact else '''
@@ -466,9 +506,9 @@ def quote_form(fid="quote", title="Request a Quote", contact=False):
 def quote_section(fid="quote"):
     return f'''<section class="section quote" id="quote" aria-labelledby="{fid}-title">
   <div class="wrap quote-grid">
-    <div class="quote-intro reveal">
+    <div class="quote-intro" data-reveal="up">
       {eyebrow("Bookings")}
-      <h2 id="{fid}-title">Request a Quote</h2>
+      <h2 class="display" id="{fid}-title">Request a <span class="script">Quote</span></h2>
       <p>Please take a moment to fill out the form. Tell us the date, the location and who we are looking after, and we will come back to you with a personalised quote.</p>
       <ul class="contact-list" role="list">
         <li>{ICON["phone"]}<a href="{PHONE_HREF}">{PHONE_DISPLAY}</a></li>
@@ -477,7 +517,7 @@ def quote_section(fid="quote"):
       </ul>
       <p class="fineprint">A 50% deposit secures your booking. See the <a href="our-pricing">price list</a> for travel and booking details.</p>
     </div>
-    <div class="form-card reveal">
+    <div class="form-card" data-reveal="up">
     {quote_form(fid)}
     </div>
   </div>
@@ -495,42 +535,64 @@ def menu(rows):
     return '<dl class="menu-list">' + "".join(out) + "</dl>"
 
 # ---------------------------------------------------------------- pages
+FLIPS = [  # image, alt, name (front), kicker, back line, price, links
+    ("img/service-bridal.jpg", "Bride with a soft veil and natural glam makeup holding her bouquet", "Bridal", "Makeup &amp; hair",
+     "For brides, the bridal party and mothers, with trials available. Makeup that lasts all day and night.",
+     "Bride from $395 &middot; bridal party $275 pp", [("Bridal prices", "our-pricing#bridal"), ("Enquire", "contact#enquire")]),
+    ("img/service-events.jpg", "Formal makeup with winged liner and red lips on a client with a sleek dark ponytail", "Formals &amp; events", "Galas &amp; corporate",
+     "Formals, galas, conferences and special occasions: polished, long-lasting looks tailored to you.",
+     "From $170", [("Formal prices", "our-pricing#formals"), ("Enquire", "contact#enquire")]),
+    ("img/service-editorial.jpg", "Editorial shoot of a model in a red dress posing among tropical palms", "Editorial", "Campaigns &amp; shoots",
+     "Fashion editorials, campaigns, modelling test shoots and branding shoots.",
+     "Quoted individually", [("Editorial portfolio", "make-up-hair#editorial"), ("Enquire", "contact#enquire")]),
+    ("img/service-hair.jpg", "Half-up bridal hairstyle with soft blonde waves and a floral hair piece, seen from behind", "Hairstyling", "Waves, updos &amp; extensions",
+     "Long and shorter styles. Extensions, padding and fine-hair styling specialists.",
+     "From $170", [("Hair prices", "our-pricing#formals"), ("Hair portfolio", "make-up-hair#hair")]),
+    ("img/galleries-tile.jpg", "Portrait of a woman with smoky eye makeup and gold earrings at golden hour", "Photography", "By Marike",
+     "Branding, milestone, formal and family shoots, with makeup and hair as a one-stop shop.",
+     "Quoted individually", [("Photography portfolio", "photography"), ("Enquire", "contact#enquire")]),
+]
+
+def flip_cards():
+    out = []
+    for i, (img, alt, name, kicker, line, price, links) in enumerate(FLIPS):
+        out.append(f"""<li data-reveal="up">
+        <article class="flip svc-flip" tabindex="0" aria-label="{name.replace("&amp;", "and")}: service details">
+          <div class="flip__inner">
+            <div class="flip__front">
+              {pic(img, alt, cls="svc-flip-img")}
+              <div class="svc-flip-cap">
+                <p class="svc-num" aria-hidden="true">0{i+1}</p>
+                <h3>{name}</h3>
+                <p class="svc-kicker">{kicker}</p>
+              </div>
+              <span class="svc-flip-hint" aria-hidden="true">{ICON["plus"]}</span>
+            </div>
+            <div class="flip__back">
+              <p class="svc-num" aria-hidden="true">0{i+1}</p>
+              <p class="svc-back-name">{name}</p>
+              <p class="svc-back-line">{line}</p>
+              <p class="svc-back-price">{price}</p>
+              <p class="svc-links">{" ".join(f'<a class="text-link" href="{u}">{n} {ICON["arrow"]}</a>' for n, u in links)}</p>
+            </div>
+          </div>
+        </article>
+      </li>""")
+    return f'<ul class="flip-grid" role="list" data-reveal-stagger="0.1">\n      {"".join(out)}\n    </ul>'
+
 def page_index():
-    services = [
-        ("img/service-bridal.jpg", "Bride with a soft veil and natural glam makeup holding her bouquet", "Bridal makeup &amp; hair",
-         "For brides, the bridal party and mothers. Makeup that lasts all day and night, suited to your features and style, with trials available.",
-         [("Bridal prices", "our-pricing#bridal"), ("Bridal portfolio", "make-up-hair#bridal")]),
-        ("img/service-events.jpg", "Formal makeup with winged liner and red lips on a client with a sleek dark ponytail", "Formals, galas &amp; corporate",
-         "Formals, semi-formals, end-of-year functions, conferences, glam bars, special occasions and birthdays: polished, long-lasting looks tailored to you.",
-         [("Formal prices", "our-pricing#formals"), ("Formals &amp; events portfolio", "make-up-hair#formal-event")]),
-        ("img/service-editorial.jpg", "Editorial shoot of a model in a red dress posing among tropical palms", "Editorial makeup &amp; hair",
-         "Fashion editorials, campaigns, modelling test shoots and branding shoots, with an editorial eye built over 26 years.",
-         [("Editorial portfolio", "make-up-hair#editorial"), ("Photography", "photography")]),
-        ("img/service-hair.jpg", "Half-up bridal hairstyle with soft blonde waves and a floral hair piece, seen from behind", "Hairstyling",
-         "Advanced hairstyling for long and shorter styles. Extensions, padding and fine-hair styling specialists.",
-         [("Hair portfolio", "make-up-hair#hair"), ("All services", "our-services")]),
-    ]
-    cards = "".join(f'''<li class="svc reveal" style="--d:{i}">
-        <div class="svc-media sweep">{pic(img, alt)}</div>
-        <div class="svc-body">
-          <p class="svc-num" aria-hidden="true">0{i+1}</p>
-          <h3>{t}</h3>
-          <p>{d}</p>
-          <p class="svc-links">{" ".join(f'<a class="text-link" href="{u}">{n} {ICON["arrow"]}</a>' for n, u in links)}</p>
-        </div>
-      </li>''' for i, (img, alt, t, d, links) in enumerate(services))
     strip = "".join(f'<li><a href="{A}{p["file"]}" data-lb aria-label="View larger: {e(p["alt"])}">{pic(p["thumb"], p["alt"])}</a></li>' for p in STRIP)
-    return head("index") + f'''<section class="hero" aria-label="Introduction">
-  <div class="hero-media">
+    return head("index") + f"""<section class="hero" aria-label="Introduction">
+  <div class="hero-media" data-hero-media>
     {pic("img/hero-poster.jpg", "", lazy=False, cls="hero-poster")}
     <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="{A}img/hero-poster.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture>
       <source src="{A}video/hero.mp4" type="video/mp4">
     </video>
   </div>
   <div class="hero-shade" aria-hidden="true"></div>
-  <div class="wrap hero-inner">
+  <div class="wrap hero-inner" data-hero-inner>
     <p class="eyebrow">MDG Makeup &amp; Hair &middot; Albany Creek, Brisbane</p>
-    <h1><span class="h1-small">Mobile</span> Bridal Makeup <span class="amp">&amp;</span> Hair <span class="h1-small">in Brisbane</span></h1>
+    <h1><span class="h1-small">Mobile</span> <span class="h1-line">Bridal <span class="script">Makeup</span></span> <span class="h1-line"><span class="amp">&amp;</span> Hair</span> <span class="h1-small">in Brisbane</span></h1>
     <p class="hero-lead serif-accent">Refined beauty. Personalised artistry.</p>
     <p class="hero-sub">Weddings, formals, galas, events and editorial shoots: a calm, experienced team that comes to you.</p>
     <div class="btn-row">
@@ -542,15 +604,15 @@ def page_index():
   <a class="hero-scroll" href="#intro" aria-label="Scroll to introduction"><span aria-hidden="true"></span></a>
 </section>
 
+{ticker()}
 <section class="section intro" id="intro" aria-labelledby="intro-title">
   <div class="wrap intro-grid">
-    <div class="intro-media reveal">
-      <div class="frame sweep">{pic("img/about-story.jpg", "Marike styling a bride in a full tulle gown on location, in black and white")}</div>
-      <p class="intro-stat"><strong>26</strong><span>years of makeup<br>&amp; hair artistry</span></p>
+    <div class="intro-media" data-reveal="zoom">
+      <div class="frame sweep" data-parallax="0.07">{pic("img/about-story.jpg", "Marike styling a bride in a full tulle gown on location, in black and white")}</div>
     </div>
-    <div class="intro-copy reveal">
+    <div class="intro-copy" data-reveal="up">
       {eyebrow("Mobile makeup artist &amp; hair stylist, Brisbane")}
-      <h2 id="intro-title">Refined beauty. Personalised artistry.</h2>
+      <h2 class="display" id="intro-title">Refined beauty. Personalised <span class="script">artistry.</span></h2>
       <p>MDG Makeup &amp; Hair is a mobile team based in Brisbane, Australia, led by Marike de Groot, with 26 years' experience in the industry. From weddings and formals to corporate events, special occasions and editorial shoots.</p>
       <p>We create beautiful makeup and hair that suits your features, your style and the occasion, and that lasts.</p>
       <p>Polished looks with skin that looks and feels like skin, and elevated makeup and hair. With a carefully chosen luxury kit and a calm, friendly approach, we bring the expertise to you, so you can relax and enjoy the experience.</p>
@@ -562,40 +624,60 @@ def page_index():
   </div>
 </section>
 
+{counters()}
 {looks_section()}
 <section class="section services" aria-labelledby="svc-title">
   <div class="wrap">
-    <div class="section-head reveal">
+    <div class="section-head section-head-wide" data-reveal="up">
       {eyebrow("What we do")}
-      <h2 id="svc-title">Wedding hair and makeup in Brisbane, and every occasion after</h2>
+      <h2 class="display" id="svc-title">Wedding hair and makeup in Brisbane, and every <span class="script">occasion</span> after</h2>
       <p>Book us for hair, makeup or both. We travel to your location across Brisbane &amp; beyond.</p>
+      <p class="hint js-only">Hover, focus or tap a card to turn it over.</p>
     </div>
-    <ul class="svc-grid" role="list">
-      {cards}
-    </ul>
-    <p class="center reveal"><a class="btn btn-ghost" href="our-services"><span>All services</span></a></p>
+    {flip_cards()}
+    <p class="center" data-reveal="up"><a class="btn btn-ghost" href="our-services"><span>All services</span></a></p>
+  </div>
+</section>
+
+<section class="section founder" aria-labelledby="founder-title">
+  <div class="wrap founder-grid">
+    <div class="founder-media" data-reveal="zoom">
+      <div class="arch"><div class="arch-img" data-parallax="0.08">{pic("img/team-marike.jpg", "Marike de Groot, head makeup artist and hair stylist at MDG, holding a palette beside a client", extra='style="object-position:50% 20%"')}</div></div>
+      <p class="founder-tag" aria-hidden="true"><span class="script">Marike</span><span>Founder &amp; head artist</span></p>
+    </div>
+    <div class="founder-copy" data-reveal="up">
+      {eyebrow("Meet the founder")}
+      <h2 class="display display-xl" id="founder-title">I'm <span class="script">Marike</span></h2>
+      <p class="serif-accent">Founder of MDG Makeup &amp; Hair, head make-up artist and hair stylist.</p>
+      <p>With 26 years in the industry, I've built my career through personal connections, word of mouth recommendations and a love for the craft. Long before there were followers, there were clients trusting me with their biggest occasions.</p>
+      <p>My signature is soft glam, beautiful skin, and hair that feels effortless, with each look tailored to the woman wearing it.</p>
+      <div class="btn-row">
+        <a class="btn btn-ghost" href="about-us"><span>About Marike &amp; the team</span></a>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="section filmstrip" aria-labelledby="strip-title">
-  <div class="wrap section-head reveal">
+  <div class="wrap section-head" data-reveal="up">
     {eyebrow("From the chair")}
-    <h2 id="strip-title">Recent looks</h2>
+    <h2 class="display" id="strip-title">Recent <span class="script">looks</span></h2>
   </div>
-  <ul class="strip" role="list" tabindex="0" aria-label="Recent looks, scrollable" data-gallery-plain>
+  <ul class="strip" role="list" tabindex="0" aria-label="Recent looks, scrollable" data-gallery-plain data-reveal="fade">
     {strip}
   </ul>
-  <p class="center reveal"><a class="text-link" href="make-up-hair">See the full makeup &amp; hair portfolio {ICON["arrow"]}</a></p>
+  <p class="center" data-reveal="up"><a class="text-link" href="make-up-hair">See the full makeup &amp; hair portfolio {ICON["arrow"]}</a></p>
 </section>
 
-{testimonials()}
+{testimonials(grid=True)}
 {brands()}
-{quote_section()}''' + footer("index")
+{cta_band(primary=("Request a quote", "#quote"))}
+{quote_section()}""" + footer("index")
 
 def page_about():
     cards = []
     for slug, name, role, full, alt, bio in TEAM:
-        cards.append(f'''<li class="reveal">
+        cards.append(f'''<li data-reveal="up">
         <article class="member" data-member>
           {pic(f"img/team-{slug}.jpg", alt, cls="member-photo")}
           <div class="member-panel">
@@ -608,17 +690,16 @@ def page_about():
         </article>
       </li>''')
     people = [{"@type": "Person", "name": full, "jobTitle": role, "worksFor": {"@id": BIZ_ID}} for _, _, role, full, _, _ in TEAM]
-    return head("about-us", "About us", people) + page_hero("about-us", "About us", "Our MDG Story",
+    return head("about-us", "About us", people) + page_hero("about-us", "About us", 'Our MDG <span class="script">Story</span>',
         "Beautiful hair and makeup starts with understanding the person in the chair. Your style, your features, how you want to feel.",
         "img/slide-10.jpg", "", "50% 25%") + f'''<section class="section story-copy" aria-labelledby="story-h">
   <div class="wrap intro-grid">
-    <div class="intro-media reveal">
-      <div class="frame sweep">{pic("img/about-story.jpg", "Marike styling a bride in a full tulle gown on location, in black and white")}</div>
-      <p class="intro-stat"><strong>26</strong><span>years in<br>the industry</span></p>
+    <div class="intro-media" data-reveal="zoom">
+      <div class="frame sweep" data-parallax="0.07">{pic("img/about-story.jpg", "Marike styling a bride in a full tulle gown on location, in black and white")}</div>
     </div>
-    <div class="intro-copy reveal">
+    <div class="intro-copy" data-reveal="up">
       {eyebrow("Makeup artist &amp; hair stylist, Brisbane")}
-      <h2 id="story-h">Built on trust, long before there were followers</h2>
+      <h2 class="display" id="story-h">Built on <span class="script">trust,</span> long before there were followers</h2>
       <p>I'm Marike, founder of MDG Makeup &amp; Hair. With 26 years in the industry, I've built my career through personal connections, word of mouth recommendations and a love for the craft. Long before there were followers, there were clients trusting me with their biggest occasions. That trust still means everything.</p>
       <p>Today, MDG is a Brisbane-based mobile hair and makeup team, working across bridal, formals, special occasions, corporate events and editorial shoots.</p>
       <p>Alongside me are Emma, Alyssa and Darlene, each bringing their own skills and care to the experience, whether we're getting one client ready, or looking after a whole bridal party.</p>
@@ -626,35 +707,36 @@ def page_about():
   </div>
 </section>
 
+{counters()}
 <section class="section signature" aria-labelledby="sig-h">
   <div class="wrap">
-    <div class="section-head reveal">
+    <div class="section-head" data-reveal="up">
       {eyebrow("Our signature")}
-      <h2 id="sig-h">Refined beauty with an editorial influence</h2>
+      <h2 class="display" id="sig-h">Refined beauty with an <span class="script">editorial</span> influence</h2>
     </div>
-    <ul class="pillars" role="list">
-      <li class="reveal" style="--d:0"><h3>Skin &amp; makeup</h3><p>Thoughtfully prepared skin, makeup that feels comfortable and looks stunning, with beautifully styled hair. From understanding polish to something more striking, every look is personalised to suit you.</p></li>
-      <li class="reveal" style="--d:1"><h3>An experienced eye</h3><p>We bring professional kits, an experienced eye and a calm presence to your preparations, understanding different skin textures, ages and hair types.</p></li>
-      <li class="reveal" style="--d:2"><h3>We come to you</h3><p>Book us for hair, makeup or both. We'll come to you, bringing the expertise and attention that let you settle into the chair and enjoy getting ready.</p></li>
+    <ul class="pillars" role="list" data-reveal-stagger="0.12">
+      <li data-reveal="up"><h3>Skin &amp; makeup</h3><p>Thoughtfully prepared skin, makeup that feels comfortable and looks stunning, with beautifully styled hair. From understanding polish to something more striking, every look is personalised to suit you.</p></li>
+      <li data-reveal="up"><h3>An experienced eye</h3><p>We bring professional kits, an experienced eye and a calm presence to your preparations, understanding different skin textures, ages and hair types.</p></li>
+      <li data-reveal="up"><h3>We come to you</h3><p>Book us for hair, makeup or both. We'll come to you, bringing the expertise and attention that let you settle into the chair and enjoy getting ready.</p></li>
     </ul>
-    <p class="center reveal"><a class="text-link" href="our-services">Explore our services {ICON["arrow"]}</a> <a class="text-link" href="make-up-hair">View the portfolio {ICON["arrow"]}</a></p>
+    <p class="center" data-reveal="up"><a class="text-link" href="our-services">Explore our services {ICON["arrow"]}</a> <a class="text-link" href="make-up-hair">View the portfolio {ICON["arrow"]}</a></p>
   </div>
 </section>
 
 <section class="section team" id="team" aria-labelledby="team-h">
   <div class="wrap">
-    <div class="section-head reveal">
+    <div class="section-head" data-reveal="up">
       {eyebrow("The artists")}
-      <h2 id="team-h">Meet the Team</h2>
+      <h2 class="display" id="team-h">Meet the <span class="script">Team</span></h2>
       <p>Your dedicated MDG make-up &amp; hair styling team. We travel to your location for convenience.</p>
       <p class="hint js-only">Hover, focus or tap a card to read each bio.</p>
     </div>
-    <ul class="team-grid" role="list">
+    <ul class="team-grid" role="list" data-reveal-stagger="0.1">
       {"".join(cards)}
     </ul>
   </div>
 </section>
-''' + cta_band("Meet us in the chair", "Whether it is one client or a whole bridal party, we would love to hear about your day.") + footer("about-us")
+''' + ticker() + testimonials() + cta_band('Meet us in the <span class="script">chair</span>', "Whether it is one client or a whole bridal party, we would love to hear about your day.", img="img/slide-5.jpg", alt="Soft glam makeup with pink lips and loose brunette waves on a client in a white robe", pos="50% 25%") + footer("about-us")
 
 def page_services():
     rows = [
@@ -679,7 +761,7 @@ def page_services():
        "Combine your shoot with makeup, hair and creative direction as a one-stop shop."],
       "Quoted to your shoot", [("Photography portfolio", "photography"), ("Enquire", "contact#enquire")]),
     ]
-    body = "".join(f'''<article class="feature reveal" id="{sid}">
+    body = "".join(f'''<article class="feature" data-reveal="up" id="{sid}">
       <div class="feature-media"><div class="frame sweep">{pic(img, alt)}</div></div>
       <div class="feature-body">
         <p class="svc-num" aria-hidden="true">0{i+1}</p>
@@ -689,14 +771,14 @@ def page_services():
         <p class="svc-links">{" ".join(f'<a class="text-link" href="{u}">{n} {ICON["arrow"]}</a>' for n, u in links)}</p>
       </div>
     </article>''' for i, (sid, img, alt, t, ps, price, links) in enumerate(rows))
-    return head("our-services", "Services") + page_hero("our-services", "Services", "Makeup &amp; Hair Services in Brisbane",
+    return head("our-services", "Services") + page_hero("our-services", "Services", 'Makeup &amp; Hair <span class="script">Services</span> in Brisbane',
         "Wedding makeup, formal hair and makeup, editorial work, hairstyling and photography. A mobile team from Albany Creek that travels to you.",
         "img/service-bridal.jpg", "", "50% 22%") + f'''<section class="section features">
   <div class="wrap">
     {body}
   </div>
 </section>
-{quote_section()}''' + footer("our-services")
+{ticker()}{quote_section()}''' + footer("our-services")
 
 def page_pricing():
     faq_html = "".join(f'''<details class="faq-item" name="faq">
@@ -704,11 +786,11 @@ def page_pricing():
         <div class="faq-a"><p>{e(a)}</p></div>
       </details>''' for q, a in FAQ)
     faq_ld = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
-    return head("our-pricing", "Pricing", [faq_ld]) + page_hero("our-pricing", "Pricing", "Our Price List",
+    return head("our-pricing", "Pricing", [faq_ld]) + page_hero("our-pricing", "Pricing", 'Our Price <span class="script">List</span>',
         "2027 bridal makeup prices and formal hair and makeup prices for Brisbane &amp; beyond. Every booking is quoted personally.",
         "img/banner-kit.jpg", "", "50% 50%") + f'''<section class="section menus" aria-label="Price list">
-  <div class="wrap menus-grid">
-    <article class="menu-card reveal" id="bridal" aria-labelledby="m-bridal">
+  <div class="wrap menus-grid" data-reveal-stagger="0.12">
+    <article class="menu-card" data-reveal="up" id="bridal" aria-labelledby="m-bridal">
       <header><p class="eyebrow">2027 &middot; Brisbane &amp; beyond</p><h2 id="m-bridal">Bridal</h2><p class="serif-accent">Hair &amp; makeup for your wedding day.</p></header>
       {menu(BRIDAL_PRICES)}
       <div class="menu-incl"><h3>The bridal appointment includes</h3>
@@ -720,7 +802,7 @@ def page_pricing():
       <p class="menu-links"><a class="text-link" href="make-up-hair#bridal">Bridal portfolio {ICON["arrow"]}</a></p>
     </article>
 
-    <article class="menu-card reveal" id="formals" aria-labelledby="m-formals">
+    <article class="menu-card" data-reveal="up" id="formals" aria-labelledby="m-formals">
       <header><p class="eyebrow">2027 &middot; Brisbane &amp; beyond</p><h2 id="m-formals">Formals &amp; Events</h2><p class="serif-accent">Semi-formals, formals &amp; special occasions.</p></header>
       {menu(FORMAL_PRICES)}
       <div class="menu-incl"><h3>Your appointment includes</h3>
@@ -728,7 +810,7 @@ def page_pricing():
       <p class="menu-links"><a class="text-link" href="make-up-hair#formal-event">Formals &amp; events portfolio {ICON["arrow"]}</a></p>
     </article>
 
-    <article class="menu-card menu-wide reveal" id="travel" aria-labelledby="m-travel">
+    <article class="menu-card menu-wide" data-reveal="up" id="travel" aria-labelledby="m-travel">
       <header><p class="eyebrow">Good to know</p><h2 id="m-travel">Travel &amp; Booking Details</h2></header>
       <div class="detail-grid">
         <div><h3>Mobile travel</h3><dl class="menu-list"><div class="menu-row"><dt>Travel, quoted by location</dt><dd><span class="menu-note">from</span> <span class="price">$55</span></dd></div></dl><p>Parking and tolls are additional.</p></div>
@@ -742,28 +824,28 @@ def page_pricing():
 
 <section class="section faq" aria-labelledby="faq-h">
   <div class="wrap faq-wrap">
-    <div class="section-head reveal">
+    <div class="section-head" data-reveal="up">
       {eyebrow("Questions")}
-      <h2 id="faq-h">Frequently asked questions</h2>
+      <h2 class="display" id="faq-h">Frequently asked <span class="script">questions</span></h2>
       <p>Wedding hair and makeup costs, trials, travel and booking, answered.</p>
     </div>
-    <div class="faq-list reveal">
+    <div class="faq-list" data-reveal="up">
       {faq_html}
     </div>
   </div>
 </section>
-''' + cta_band("Ready for a personalised quote?", "Send us your date, location and the number of people, and we will confirm availability and pricing.") + footer("our-pricing")
+''' + cta_band('Ready for a personalised <span class="script">quote?</span>', img="img/service-formals.jpg", alt="Soft glam event makeup with glossy lips and loose waves on a client at home", pos="50% 20%", text= "Send us your date, location and the number of people, and we will confirm availability and pricing.") + footer("our-pricing")
 
 def page_portfolio():
     chips = '<button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All <span>' + str(len(PORTFOLIO)) + '</span></button>' + "".join(
         f'<button type="button" class="chip" data-filter="{c}" aria-pressed="false">{e(l)} <span>{len(by_cat(c))}</span></button>' for c, l, _, _ in LOOKS)
-    return head("make-up-hair", "Make-up & hair portfolio") + page_hero("make-up-hair", "Portfolio", "Make-up &amp; Hair Portfolio",
+    return head("make-up-hair", "Make-up & hair portfolio") + page_hero("make-up-hair", "Portfolio", 'Make-up &amp; Hair <span class="script">Portfolio</span>',
         "Bridal makeup, wedding hair, formal and event glam and editorial work from our Brisbane chair.",
         "img/slide-9.jpg", "", "50% 25%") + looks_section() + f'''<section class="section portfolio" id="gallery" aria-labelledby="pf-h">
   <div class="wrap">
-    <div class="section-head reveal">
+    <div class="section-head" data-reveal="up">
       {eyebrow("The full collection")}
-      <h2 id="pf-h">Bridal, formal, event &amp; editorial work</h2>
+      <h2 class="display" id="pf-h">Bridal, formal, event &amp; editorial <span class="script">work</span></h2>
     </div>
     <div class="filters js-only" role="group" aria-label="Filter the portfolio by category">{chips}</div>
     <p class="pf-status" data-status role="status" aria-live="polite"></p>
@@ -771,16 +853,16 @@ def page_portfolio():
     <p class="center"><button type="button" class="btn btn-ghost" data-more hidden><span>Load more</span></button></p>
   </div>
 </section>
-''' + cta_band("Love a look?", "Tell us which looks caught your eye and we will tailor one to your features, your style and the occasion.") + footer("make-up-hair")
+''' + cta_band('Love a <span class="script">look?</span>', img="img/slide-14.jpg", alt="Close-up of winged liner and soft bronze eye makeup on a client with blonde waves, in profile", pos="50% 30%", text= "Tell us which looks caught your eye and we will tailor one to your features, your style and the occasion.") + footer("make-up-hair")
 
 def page_photography():
-    return head("photography", "Photography") + page_hero("photography", "Photography", "Photography",
+    return head("photography", "Photography") + page_hero("photography", "Photography", '<span class="script">Photography</span>',
         "Portrait and branding photography in Brisbane by Marike de Groot, with makeup and hair as a one-stop shop.",
         "img/galleries-tile.jpg", "", "50% 28%") + f'''<section class="section photo-intro" aria-labelledby="ph-h">
   <div class="wrap narrow">
-    <div class="reveal">
+    <div data-reveal="up">
       {eyebrow("Behind the lens")}
-      <h2 id="ph-h">An eye for striking, impactful images</h2>
+      <h2 class="display" id="ph-h">An eye for <span class="script">striking,</span> impactful images</h2>
       <p>Being surrounded by photographers, working at a photo studio in South Africa for 4 years, and on various advertising and fashion campaigns, as well as having a stint in marketing, assisting clients with their brand aesthetic, I started developing a keen eye for capturing striking, impactful images.</p>
       <p>This was further developed when I moved to the small coastal town of St Francis Bay to raise my daughter. Being more isolated, I had the need to capture my make-up and hair work, which grew to modelling test shoots, milestone birthday shoots, formals, some family shoots, small weddings and branding photography.</p>
       <p>If you are interested in having your photos taken, and making it a one-stop shop including make-up, hair and creative assistance, for something personal or for your brand, please reach out for a chat, and we can make it happen.</p>
@@ -792,25 +874,25 @@ def page_photography():
 
 <section class="section portfolio" id="gallery" aria-labelledby="pg-h">
   <div class="wrap">
-    <div class="section-head reveal">
+    <div class="section-head" data-reveal="up">
       {eyebrow("Portfolio")}
-      <h2 id="pg-h">Portraits, branding &amp; editorial photography</h2>
+      <h2 class="display" id="pg-h">Portraits, branding &amp; editorial <span class="script">photography</span></h2>
     </div>
     <p class="pf-status" data-status role="status" aria-live="polite"></p>
     {gallery(PHOTOGRAPHY, "Photography portfolio")}
     <p class="center"><button type="button" class="btn btn-ghost" data-more hidden><span>Load more</span></button></p>
   </div>
 </section>
-''' + cta_band("One shoot, one team", "Photography, makeup, hair and creative direction together, for something personal or for your brand.") + footer("photography")
+''' + cta_band('One shoot, one <span class="script">team</span>', img="img/galleries-tile.jpg", alt="Portrait of a woman with smoky eye makeup and gold earrings at golden hour", pos="50% 25%", text= "Photography, makeup, hair and creative direction together, for something personal or for your brand.") + footer("photography")
 
 def page_contact():
-    return head("contact", "Contact") + page_hero("contact", "Contact", "Contact Us",
+    return head("contact", "Contact") + page_hero("contact", "Contact", 'Contact <span class="script">Us</span>',
         "Book a makeup artist and hair stylist in Brisbane. Feel free to call, email or send us a message below.",
         "img/service-hair.jpg", "", "50% 30%") + f'''<section class="section quote contact-section" id="enquire" aria-labelledby="contact-title">
   <div class="wrap quote-grid">
-    <div class="quote-intro reveal">
+    <div class="quote-intro" data-reveal="up">
       {eyebrow("Enquiries &amp; bookings")}
-      <h2 id="contact-title">Send us a message</h2>
+      <h2 class="display" id="contact-title">Send us a <span class="script">message</span></h2>
       <p>Tell us about your wedding, formal, event or shoot: the date, the location and who we are looking after. We are a mobile team, so we come to you.</p>
       <ul class="contact-cards" role="list">
         <li><a href="{PHONE_HREF}">{ICON["phone"]}<span><small>Call</small>{PHONE_DISPLAY}</span></a></li>
@@ -820,7 +902,7 @@ def page_contact():
       </ul>
       <p class="fineprint">Looking for prices first? See the <a href="our-pricing">price list and FAQs</a>, or browse <a href="make-up-hair">the portfolio</a>.</p>
     </div>
-    <div class="form-card reveal">
+    <div class="form-card" data-reveal="up">
     {quote_form("contact", contact=True)}
     </div>
   </div>

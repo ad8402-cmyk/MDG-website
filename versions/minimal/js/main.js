@@ -43,17 +43,14 @@
     }
   }
 
-  /* ---- fade-ins ---- */
-  var rev = $$(".reveal");
-  if (rev.length) {
-    if (calm || !("IntersectionObserver" in window)) rev.forEach(function (el) { el.classList.add("in"); });
-    else {
-      var io = new IntersectionObserver(function (es) {
-        es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
-      }, { rootMargin: "0px 0px -8% 0px" });
-      rev.forEach(function (el) { io.observe(el); });
-    }
-  }
+  /* ---- flip cards: a second tap turns the card back even where the tap left focus inside it ---- */
+  $$(".flip").forEach(function (card) {
+    card.addEventListener("click", function (e) {
+      if (e.detail && !e.target.closest("a")) setTimeout(function () {
+        if (!card.classList.contains("is-flipped") && card.contains(d.activeElement)) d.activeElement.blur();
+      });
+    });
+  });
 
   /* ---- home gallery strip arrows ---- */
   var strip = $(".strip");
@@ -65,13 +62,14 @@
 
   /* ---- testimonials crossfade ---- */
   $$("[data-slides]").forEach(function (root) {
-    var s = $$(".t-slide", root), n = s.length, i = 0, timer, count = $(".t-count", root), pause = $(".t-pause", root), auto = !calm, hold = false;
+    var s = $$(".t-slide", root), n = s.length, i = 0, timer, count = $(".t-count", root), pause = $(".t-pause", root), auto = !calm, hold = false,
+      grid = matchMedia("(min-width:760px)");   // from tablet up the four quotes sit side by side (CSS)
     function show(k) {
       i = (k + n) % n;
-      s.forEach(function (el, j) { el.classList.toggle("is-active", j === i); el.inert = j !== i; });
+      s.forEach(function (el, j) { el.classList.toggle("is-active", j === i); el.inert = !grid.matches && j !== i; });
       count.textContent = (i + 1) + " / " + n;
     }
-    function tick() { clearInterval(timer); if (auto && !hold) timer = setInterval(function () { show(i + 1); }, 7000); }
+    function tick() { clearInterval(timer); if (auto && !hold && !grid.matches) timer = setInterval(function () { show(i + 1); }, 7000); }
     $$("[data-t]", root).forEach(function (b) {
       b.addEventListener("click", function () { show(i + +b.getAttribute("data-t")); root.setAttribute("aria-live", "polite"); tick(); });
     });
@@ -81,6 +79,7 @@
       ["mouseenter", "focusin"].forEach(function (ev) { root.addEventListener(ev, function () { hold = true; tick(); }); });
       ["mouseleave", "focusout"].forEach(function (ev) { root.addEventListener(ev, function () { hold = false; tick(); }); });
     }
+    grid.addEventListener("change", function () { show(i); tick(); });
     show(0); tick();
   });
 

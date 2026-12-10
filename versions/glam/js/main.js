@@ -9,8 +9,7 @@
 
   /* ---------- header + mobile navigation ---------- */
   var header = $("[data-header]"), toggle = $(".nav-toggle"), nav = $("#site-nav");
-  function onScroll() { if (header) header.classList.toggle("is-solid", window.scrollY > 24); }
-  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  /* the condensed .is-scrolled state is set by the shared motion kit ([data-sticky-header]) */
   function setNav(open) {
     root.classList.toggle("nav-open", open);
     toggle.setAttribute("aria-expanded", String(open));
@@ -25,15 +24,21 @@
     window.matchMedia("(min-width: 1100px)").addEventListener("change", function () { setNav(false); });
   }
 
-  /* ---------- reveal on scroll ---------- */
-  var reveals = $$(".reveal");
-  if (!("IntersectionObserver" in window) || reduceMotion.matches) {
-    reveals.forEach(function (el) { el.classList.add("is-in"); });
-  } else {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-    reveals.forEach(function (el) { io.observe(el); });
+  /* ---------- hero: cinematic drift while scrolling away (reveals, parallax, ticker, counters and flip cards
+     come from the shared motion kit in assets/motion/) ---------- */
+  var heroMedia = $("[data-hero-media]"), heroInner = $("[data-hero-inner]");
+  if (heroMedia && heroInner && !reduceMotion.matches) {
+    var heroTick = false, heroBox = heroMedia.parentNode;
+    var heroDrift = function () {
+      heroTick = false;
+      var y = Math.max(0, window.scrollY), h = heroBox.offsetHeight;
+      if (y > h) return;
+      heroMedia.style.transform = y ? "translate3d(0," + (y * 0.2).toFixed(1) + "px,0)" : "";
+      heroInner.style.transform = y ? "translate3d(0," + (y * -0.08).toFixed(1) + "px,0)" : "";
+      heroInner.style.opacity = y ? Math.max(0, 1 - y / (h * 0.8)).toFixed(3) : "";
+    };
+    window.addEventListener("scroll", function () { if (!heroTick) { heroTick = true; requestAnimationFrame(heroDrift); } }, { passive: true });
+    heroDrift();
   }
 
   /* ---------- hero video pause control ---------- */
@@ -252,11 +257,14 @@
   $$("[data-slider]").forEach(function (sl) {
     var slides = $$("[data-slide]", sl), count = $("[data-count]", sl), pauseBtn = $("[data-pause]", sl);
     var i = 0, timer = null, paused = reduceMotion.matches, hover = false;
+    /* data-slider-grid="(media query)": while it matches, every slide is shown side by side as a card grid */
+    var gridQuery = sl.getAttribute("data-slider-grid"), gridMq = gridQuery ? window.matchMedia(gridQuery) : null;
+    var isGrid = function () { return !!gridMq && gridMq.matches; };
     var go = function (n, user) {
       i = (n + slides.length) % slides.length;
       slides.forEach(function (s, k) {
         s.classList.toggle("is-active", k === i);
-        if (k === i) { s.removeAttribute("aria-hidden"); } else { s.setAttribute("aria-hidden", "true"); }
+        if (k === i || isGrid()) { s.removeAttribute("aria-hidden"); } else { s.setAttribute("aria-hidden", "true"); }
       });
       count.textContent = (i + 1) + " / " + slides.length;
       count.setAttribute("aria-live", user ? "polite" : "off");
@@ -264,7 +272,7 @@
     };
     var schedule = function () {
       clearTimeout(timer);
-      if (!paused && !hover) timer = setTimeout(function () { go(i + 1, false); }, 7000);
+      if (!paused && !hover && !isGrid()) timer = setTimeout(function () { go(i + 1, false); }, 7000);
     };
     var setPaused = function (p) {
       paused = p; pauseBtn.setAttribute("aria-pressed", String(p));
@@ -281,6 +289,7 @@
       if (e.key === "ArrowRight") go(i + 1, true); else if (e.key === "ArrowLeft") go(i - 1, true);
     });
     swipe($(".t-track", sl), { swipe: function (d) { if (d === "next") go(i + 1, true); else if (d === "prev") go(i - 1, true); } });
+    if (gridMq) gridMq.addEventListener("change", function () { go(i, false); });
     setPaused(paused); go(0, false);
   });
 

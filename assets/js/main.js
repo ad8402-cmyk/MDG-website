@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var EMAIL = "info@mdgmakeuphairbrisbane.com.au";
+  document.documentElement.classList.add("js");
 
   /* Mobile navigation */
   var toggle = document.querySelector(".nav-toggle");
@@ -14,26 +15,18 @@
     });
   }
 
-  /* Reveal-on-scroll (mirrors the Wix entrance animations) */
-  var reveals = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-      });
-    }, { threshold: 0.12 });
-    reveals.forEach(function (el) { io.observe(el); });
-  } else {
-    reveals.forEach(function (el) { el.classList.add("in"); });
-  }
+  /* Reveal-on-scroll, parallax, ticker, counters, flip cards and the sticky
+     header state come from the shared kit: assets/motion/motion.js */
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* Testimonials slideshow, as on the original: crossfades (1s) to the next
+  /* Testimonials: a grid of four on wide screens. On smaller screens they
+     become the slideshow from the original site: crossfades (1s) to the next
      testimonial every 5s, pauses while the mouse is over it, long arrows. */
   document.querySelectorAll("[data-slideshow]").forEach(function (show) {
     var slides = Array.prototype.slice.call(show.querySelectorAll(".t-slide"));
     var interval = (parseInt(show.getAttribute("data-interval"), 10) || 5000) + 1000;
+    var small = window.matchMedia("(max-width: 900px)");
     var current = 0, timer = null, hovering = false;
     function go(i) {
       current = (i + slides.length) % slides.length;
@@ -44,55 +37,27 @@
     }
     function schedule() {
       clearTimeout(timer);
-      if (reduceMotion || slides.length < 2) return;
+      if (!small.matches || reduceMotion || slides.length < 2) return;
       timer = setTimeout(function () {
         if (!hovering && !document.hidden) go(current + 1);
         schedule();
       }, interval);
     }
+    function mode() {
+      show.classList.toggle("is-carousel", small.matches);
+      if (small.matches) { show.setAttribute("aria-roledescription", "carousel"); go(current); }
+      else { show.removeAttribute("aria-roledescription"); slides.forEach(function (s) { s.removeAttribute("inert"); }); }
+      schedule();
+    }
     show.querySelector(".t-prev").addEventListener("click", function () { go(current - 1); schedule(); });
     show.querySelector(".t-next").addEventListener("click", function () { go(current + 1); schedule(); });
     show.addEventListener("mouseenter", function () { hovering = true; });
     show.addEventListener("mouseleave", function () { hovering = false; });
-    schedule();
+    if (small.addEventListener) small.addEventListener("change", mode); else small.addListener(mode);
+    mode();
   });
 
-  /* Brand logos: like the original Wix slider gallery, the strip glides
-     continuously in a loop while the mouse is over it, and stops otherwise.
-     Hovering an arrow plays it in that arrow's direction; clicking an arrow
-     moves one logo. On touch screens it plays on its own. */
-  document.querySelectorAll("[data-brand-slider]").forEach(function (slider) {
-    var track = slider.querySelector(".brand-track");
-    var originals = Array.prototype.slice.call(track.children);
-    originals.forEach(function (img) {            /* second copy for a seamless loop */
-      var clone = img.cloneNode(true);
-      clone.alt = ""; clone.setAttribute("aria-hidden", "true");
-      track.appendChild(clone);
-    });
-    var step = 223;                                /* 203px logo + 20px gap */
-    var loopWidth = step * originals.length;
-    var offset = 0, dir = 0, speed = 60, last = null, nudge = 0;
-    var touch = window.matchMedia("(hover: none)").matches;
-    function frame(t) {
-      var dt = last === null ? 0 : Math.min(0.05, (t - last) / 1000);
-      last = t;
-      var move = dir * speed * dt;
-      if (nudge) { var n = Math.sign(nudge) * Math.min(Math.abs(nudge), 600 * dt); nudge -= n; move += n; }
-      offset = ((offset + move) % loopWidth + loopWidth) % loopWidth;
-      track.style.transform = "translateX(" + (-offset) + "px)";
-      requestAnimationFrame(frame);
-    }
-    slider.addEventListener("mouseenter", function () { dir = 1; });
-    slider.addEventListener("mouseleave", function () { dir = 0; });
-    slider.querySelectorAll(".arrow-btn").forEach(function (btn) {
-      var d = parseInt(btn.getAttribute("data-dir"), 10);
-      btn.addEventListener("mouseenter", function () { dir = d; speed = 120; });
-      btn.addEventListener("mouseleave", function () { dir = 1; speed = 60; });
-      btn.addEventListener("click", function () { nudge += d * step; });
-    });
-    if (touch && !reduceMotion) dir = 1;
-    if (!reduceMotion || touch) requestAnimationFrame(frame);
-  });
+  /* Brand logos: continuous strip, handled by the shared motion kit (pauses on hover/focus). */
 
   /* Paginated grid gallery (home page), matching the original Wix gallery:
      7 photos per page on desktop, 1s crossfade, advances automatically

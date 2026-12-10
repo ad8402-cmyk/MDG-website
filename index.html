@@ -10,49 +10,80 @@
   <link rel="icon" href="assets/img/logo.png">
   <link rel="preload" href="assets/fonts/cinzel-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jost-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/allura-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/motion/motion.css">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to Main Content</a>
 
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="logo" href="index.html"><img src="assets/img/logo.png" alt="MDG Makeup &amp; Hair" width="225" height="113"></a>
-      <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
-      <nav class="main-nav" id="main-nav" aria-label="Main">
-        <ul>
-        <li><a href="index.html" aria-current="page">Home</a></li>
-        <li><a href="about-us.html">About Us</a></li>
-        <li><a href="our-services.html">Services</a></li>
-        <li><a href="our-pricing.html">Pricing</a></li>
-        <li><a href="make-up-hair.html">Our Work</a></li>
-        <li><a href="contact.html">Contact Us</a></li>
-        </ul>
-      </nav>
+  <header class="site-header" data-sticky-header>
+    <div class="header-bar">
+      <div class="header-inner">
+        <a class="logo" href="index.html"><img src="assets/img/logo.png" alt="MDG Makeup &amp; Hair" width="225" height="113"></a>
+        <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
+        <nav class="main-nav" id="main-nav" aria-label="Main">
+          <ul>
+          <li><a href="index.html" aria-current="page">Home</a></li>
+          <li><a href="about-us.html">About Us</a></li>
+          <li><a href="our-services.html">Services</a></li>
+          <li><a href="our-pricing.html">Pricing</a></li>
+          <li><a href="make-up-hair.html">Our Work</a></li>
+          <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </nav>
+        <a class="btn btn-dark header-cta" href="mailto:info@mdgmakeuphairbrisbane.com.au?subject=MDG%20Makeup%20%26%20Hair%20%7C%20Booking%20Enquiry">Enquire</a>
+      </div>
     </div>
   </header>
 
   <main id="main">
     <section class="hero" aria-label="Showreel">
-      <img class="hero-poster" src="assets/img/hero-poster.jpg" alt="">
-      <video autoplay muted loop playsinline poster="assets/img/hero-poster.jpg" aria-hidden="true">
-        <source src="assets/video/hero.mp4" type="video/mp4">
-      </video>
-      <a class="btn btn-dark" href="mailto:info@mdgmakeuphairbrisbane.com.au?subject=MDG%20Makeup%20%26%20Hair%20%7C%20Booking%20Enquiry">Enquire</a>
+      <div class="hero-media" data-parallax="0.08">
+        <img class="hero-poster" src="assets/img/hero-poster.jpg" alt="">
+        <video autoplay muted loop playsinline poster="assets/img/hero-poster.jpg" aria-hidden="true">
+          <source src="assets/video/hero.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow">Bridal &middot; Formals &middot; Events &middot; Editorial</p>
+        <h1>Mobile <span class="script">makeup</span> &amp; hair in Brisbane</h1>
+        <div class="hero-actions">
+          <a class="btn btn-blush" href="mailto:info@mdgmakeuphairbrisbane.com.au?subject=MDG%20Makeup%20%26%20Hair%20%7C%20Booking%20Enquiry">Enquire</a>
+          <a class="btn btn-ghost" href="#quote">Request a quote</a>
+        </div>
+      </div>
     </section>
 
+    <div class="ticker mq" data-marquee data-speed="55" role="group" aria-label="What we do">
+      <div class="mq__track">
+        <div class="mq__group">
+          <span>Bridal makeup</span><span class="sep" aria-hidden="true">/</span>
+          <span class="script">Hair styling</span><span class="sep" aria-hidden="true">/</span>
+          <span>Formals &amp; events</span><span class="sep" aria-hidden="true">/</span>
+          <span class="script">Editorial</span><span class="sep" aria-hidden="true">/</span>
+          <span>Photography</span><span class="sep" aria-hidden="true">/</span>
+        </div>
+      </div>
+    </div>
+
     <section class="intro">
-      <div class="intro-panel reveal">
+      <div class="intro-panel on-dark" data-reveal>
         <h2>REFINED BEAUTY. PERSONALISED ARTISTRY</h2>
         <p>MDG Makeup &amp; Hair is a mobile team based in Brisbane, Australia, led by Marike de Groot, with 26 years experience in the industry.&nbsp; From weddings and formals, to corporate events, special occasions, and editorial shoots.</p>
         <p>We create beautiful makeup and hair that suits your features, your style, the occasion, and that lasts.</p>
         <p>Polished looks with skin that looks and feels like skin and elevated makeup and hair.&nbsp; With a carefully chosen luxury kit and a calm, friendly approach, we bring the expertise to you, so you can relax and enjoy the experience.</p>
         <a class="text-link" href="about-us.html">ABOUT US</a>
       </div>
+      <ul class="stats" data-reveal-stagger>
+        <li data-reveal><span class="stat-num" data-count-to="26">26</span><span class="stat-label">years in makeup &amp; hair</span></li>
+        <li data-reveal><span class="stat-num" data-count-to="4">4</span><span class="stat-label">artists in the team</span></li>
+        <li data-reveal><span class="stat-num" data-count-to="12">12</span><span class="stat-label">luxury kit brands</span></li>
+      </ul>
     </section>
 
     <section class="paged-gallery" data-paged-gallery data-per-page="7" data-interval="2000" aria-roledescription="carousel" aria-label="Gallery highlights">
-      <div class="pg-stage" data-lightbox>
+      <div class="pg-stage" data-lightbox data-reveal="fade">
         <button type="button" class="pg-item" data-full="assets/img/slide-1.jpg"><img src="assets/img/thumbs/slide-1.jpg" alt="Makeup and hair by MDG, photo 1 of 14" loading="lazy"></button>
         <button type="button" class="pg-item" data-full="assets/img/slide-2.jpg"><img src="assets/img/thumbs/slide-2.jpg" alt="Makeup and hair by MDG, photo 2 of 14" loading="lazy"></button>
         <button type="button" class="pg-item" data-full="assets/img/slide-3.jpg"><img src="assets/img/thumbs/slide-3.jpg" alt="Makeup and hair by MDG, photo 3 of 14" loading="lazy"></button>
@@ -74,63 +105,124 @@
     </section>
 
     <section class="services">
-      <h2 class="section-title reveal">Our Services</h2>
-      <div class="arch-grid">
-        <article class="arch-card reveal"><img src="assets/img/service-editorial.jpg" alt="" loading="lazy"><h3>Editorial Makeup &amp; Hair</h3><p>Fashion editorials, campaigns, modelling test shoots, branding shoots.</p></article>
-        <article class="arch-card reveal"><img src="assets/img/service-bridal.jpg" alt="" loading="lazy"><h3>BRIDAL MAKEUP</h3><p>Beautifully applied make-up to last all day &amp; night, suiting your features &amp; style.</p></article>
-        <article class="arch-card reveal"><img src="assets/img/service-hair.jpg" alt="" loading="lazy"><h3>HAIRSTYLING</h3><p>Advanced hairstyling for long &amp; shorter styles. Extensions, padding &amp; fine hair styling specialists.</p></article>
-        <article class="arch-card reveal"><img src="assets/img/service-formals.jpg" alt="" loading="lazy"><h3>Formals, Gala’s &amp; Corporate</h3><p>Professional, high end makeup &amp; hair for formals, end of year functions, conferences, glam bars, creating polished long lasting looks, tailored to you.</p></article>
+      <div class="section-head">
+        <div data-reveal>
+          <p class="eyebrow">What we do</p>
+          <h2 class="display">Our <span class="script">Services</span></h2>
+        </div>
+        <a class="btn btn-outline" href="our-pricing.html" data-reveal>See our price list</a>
+      </div>
+      <div class="flip-grid" data-reveal-stagger="0.1">
+        <article class="svc flip" tabindex="0" data-reveal>
+          <div class="flip__inner">
+            <div class="flip__front"><img src="assets/img/service-bridal.jpg" alt="" width="1439" height="1800" loading="lazy"><span class="svc-more" aria-hidden="true">+</span><h3>BRIDAL MAKEUP</h3></div>
+            <div class="flip__back on-dark"><p class="svc-name" aria-hidden="true">Bridal</p><p class="svc-desc">Beautifully applied make-up to last all day &amp; night, suiting your features &amp; style.</p><p class="svc-price">Bride hair &amp; makeup $395<br>Bridal party $275 pp</p><p class="svc-links"><a href="our-pricing.html">See prices</a><a href="contact.html">Enquire</a></p></div>
+          </div>
+        </article>
+        <article class="svc flip" tabindex="0" data-reveal>
+          <div class="flip__inner">
+            <div class="flip__front"><img src="assets/img/service-formals.jpg" alt="" width="1200" height="1600" loading="lazy"><span class="svc-more" aria-hidden="true">+</span><h3>Formals, Gala’s &amp; Corporate</h3></div>
+            <div class="flip__back on-dark"><p class="svc-name" aria-hidden="true">Formals &amp; events</p><p class="svc-desc">Polished, long lasting looks for formals, end of year functions, conferences and glam bars, tailored to you.</p><p class="svc-price">From $170</p><p class="svc-links"><a href="our-pricing.html">See prices</a><a href="contact.html">Enquire</a></p></div>
+          </div>
+        </article>
+        <article class="svc flip" tabindex="0" data-reveal>
+          <div class="flip__inner">
+            <div class="flip__front"><img src="assets/img/service-editorial.jpg" alt="" width="737" height="933" loading="lazy"><span class="svc-more" aria-hidden="true">+</span><h3>Editorial Makeup &amp; Hair</h3></div>
+            <div class="flip__back on-dark"><p class="svc-name" aria-hidden="true">Editorial</p><p class="svc-desc">Fashion editorials, campaigns, modelling test shoots, branding shoots.</p><p class="svc-price">Quoted individually</p><p class="svc-links"><a href="make-up-hair.html">See our work</a><a href="contact.html">Enquire</a></p></div>
+          </div>
+        </article>
+        <article class="svc flip" tabindex="0" data-reveal>
+          <div class="flip__inner">
+            <div class="flip__front"><img src="assets/img/service-hair.jpg" alt="" width="1200" height="1600" loading="lazy"><span class="svc-more" aria-hidden="true">+</span><h3>HAIRSTYLING</h3></div>
+            <div class="flip__back on-dark"><p class="svc-name" aria-hidden="true">Hairstyling</p><p class="svc-desc">Advanced hairstyling for long &amp; shorter styles. Extensions, padding &amp; fine hair styling specialists.</p><p class="svc-price">From $170</p><p class="svc-links"><a href="our-pricing.html">See prices</a><a href="contact.html">Enquire</a></p></div>
+          </div>
+        </article>
+        <article class="svc flip" tabindex="0" data-reveal>
+          <div class="flip__inner">
+            <div class="flip__front"><img src="assets/gallery/thumbs/photography-020.jpg" alt="" width="520" height="520" loading="lazy"><span class="svc-more" aria-hidden="true">+</span><h3>Photography</h3></div>
+            <div class="flip__back on-dark"><p class="svc-name" aria-hidden="true">Photography</p><p class="svc-desc">Branding shoots, content shoots, milestone birthdays, family, boudoir shoots.</p><p class="svc-price">Quoted individually</p><p class="svc-links"><a href="photography.html">See photography</a><a href="contact.html">Enquire</a></p></div>
+          </div>
+        </article>
       </div>
     </section>
 
     <section class="cta-tiles">
       <div class="cta-col left">
         <div class="band" role="img" aria-label="Bridal bouquet detail"></div>
-        <div class="cta-box">
-          <h2>Our Services</h2>
-          <a class="btn btn-cream" href="our-services.html">CLICK HERE</a>
+        <div class="cta-box on-dark">
+          <h2 data-reveal>Our Services</h2>
+          <a class="btn btn-cream" href="our-services.html" data-reveal>CLICK HERE</a>
         </div>
       </div>
       <div class="cta-col right">
         <div class="band" role="img" aria-label="Editorial gallery detail"></div>
         <div class="cta-box">
-          <h2>See Galleries</h2>
-          <a class="btn btn-dark" href="make-up-hair.html">SEE MORE</a>
+          <h2 data-reveal>See Galleries</h2>
+          <a class="btn btn-dark" href="make-up-hair.html" data-reveal>SEE MORE</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="founder">
+      <div class="founder-grid">
+        <div class="founder-photo" data-reveal="left">
+          <img src="assets/img/team-marike.jpg" alt="Marike applying a client's makeup" width="668" height="807" loading="lazy" data-parallax="0.07">
+        </div>
+        <div class="founder-text" data-reveal-stagger>
+          <p class="eyebrow" data-reveal>Founder &amp; head artist</p>
+          <h2 data-reveal>I'm <span class="script">Marike</span></h2>
+          <p data-reveal>Founder of MDG Makeup &amp; Hair, with 26 years in makeup and hair, working in South Africa, Melbourne, and now Brisbane.</p>
+          <p data-reveal>I've built my career through personal connections, word of mouth recommendations and a love for the craft.&nbsp; Beautiful hair and makeup starts with understanding the person in the chair.&nbsp; Your style, your features, how you want to feel.</p>
+          <p data-reveal>Alongside me are Emma, Alyssa and Darlene, each bringing their own skills and care to the experience.</p>
+          <a class="btn btn-dark" href="about-us.html" data-reveal>Meet the team</a>
         </div>
       </div>
     </section>
 
     <section class="testimonials">
-      <h2 class="reveal">Your Experience</h2>
-      <div class="t-show" data-slideshow data-interval="5000" aria-roledescription="carousel" aria-label="Client testimonials">
+      <p class="eyebrow" data-reveal>In our clients' words</p>
+      <h2 class="display" data-reveal>Your <span class="script">Experience</span></h2>
+      <div class="t-show" data-slideshow data-interval="5000" aria-label="Client testimonials">
         <button class="t-arrow t-prev" type="button" aria-label="Previous testimonial"><svg viewBox="0 0 53 18" aria-hidden="true"><path d="M53 9H2M9 1L1 9l8 8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
-        <div class="t-inner">
-          <figure class="t-slide is-active" role="group" aria-roledescription="slide" aria-label="1 of 4">
-            <img src="assets/img/testimonial-sarah.jpg" alt="Sarah, an MDG client" loading="lazy">
-            <div class="t-box">
-              <blockquote>“MDG Makeup and Hair exceeded my expectations! They created a stunning look that lasted all day and night. Highly recommended.”</blockquote>
-              <cite>SARAH</cite>
+        <div class="t-inner" data-reveal-stagger>
+          <figure class="t-slide is-active" role="group" aria-label="1 of 4">
+            <div class="t-card" data-reveal>
+              <img src="assets/img/testimonial-sarah.jpg" alt="Sarah, an MDG client" width="694" height="874" loading="lazy">
+              <div class="t-box">
+                <p class="t-head">Lasted all day and night</p>
+                <blockquote>“MDG Makeup and Hair exceeded my expectations! They created a stunning look that lasted all day and night. Highly recommended.”</blockquote>
+                <cite>SARAH</cite>
+              </div>
             </div>
           </figure>
-          <figure class="t-slide" role="group" aria-roledescription="slide" aria-label="2 of 4" inert>
-            <img src="assets/img/testimonial-emily.jpg" alt="Emily, an MDG client" loading="lazy">
-            <div class="t-box">
-              <blockquote>“The team at MDG Makeup and Hair made me feel like a princess on my wedding day. Their attention to detail and professionalism were exceptional.”</blockquote>
-              <cite>EMILY</cite>
+          <figure class="t-slide" role="group" aria-label="2 of 4">
+            <div class="t-card" data-reveal>
+              <img src="assets/img/testimonial-emily.jpg" alt="Emily, an MDG client" width="694" height="874" loading="lazy">
+              <div class="t-box">
+                <p class="t-head">Like a princess</p>
+                <blockquote>“The team at MDG Makeup and Hair made me feel like a princess on my wedding day. Their attention to detail and professionalism were exceptional.”</blockquote>
+                <cite>EMILY</cite>
+              </div>
             </div>
           </figure>
-          <figure class="t-slide" role="group" aria-roledescription="slide" aria-label="3 of 4" inert>
-            <img src="assets/img/testimonial-jessica.jpg" alt="Jessica, an MDG client" loading="lazy">
-            <div class="t-box">
-              <blockquote>“I couldn't have been happier with the results. MDG Makeup and Hair truly made me feel beautiful and confident for my special event.”</blockquote>
-              <cite>JESSICA</cite>
+          <figure class="t-slide" role="group" aria-label="3 of 4">
+            <div class="t-card" data-reveal>
+              <img src="assets/img/testimonial-jessica.jpg" alt="Jessica, an MDG client" width="694" height="874" loading="lazy">
+              <div class="t-box">
+                <p class="t-head">Beautiful and confident</p>
+                <blockquote>“I couldn't have been happier with the results. MDG Makeup and Hair truly made me feel beautiful and confident for my special event.”</blockquote>
+                <cite>JESSICA</cite>
+              </div>
             </div>
           </figure>
-          <figure class="t-slide" role="group" aria-roledescription="slide" aria-label="4 of 4" inert>
-            <img src="assets/img/testimonial-olivia.jpg" alt="Olivia, an MDG client" loading="lazy">
-            <div class="t-box">
-              <blockquote>“I was amazed by the talent and creativity of the team. They listened to my ideas and brought them to life, making me feel incredible.”</blockquote>
-              <cite>OLIVIA</cite>
+          <figure class="t-slide" role="group" aria-label="4 of 4">
+            <div class="t-card" data-reveal>
+              <img src="assets/img/testimonial-olivia.jpg" alt="Olivia, an MDG client" width="694" height="874" loading="lazy">
+              <div class="t-box">
+                <p class="t-head">Brought my ideas to life</p>
+                <blockquote>“I was amazed by the talent and creativity of the team. They listened to my ideas and brought them to life, making me feel incredible.”</blockquote>
+                <cite>OLIVIA</cite>
+              </div>
             </div>
           </figure>
         </div>
@@ -138,35 +230,40 @@
       </div>
     </section>
 
-    <section class="brands" data-brand-slider aria-label="Brands we use">
-      <button class="arrow-btn prev" type="button" data-dir="-1" aria-label="Scroll brands left">&#8249;</button>
-      <div class="brand-viewport">
-        <div class="brand-track">
-          <img src="assets/img/brand-nars.png" alt="NARS" loading="lazy">
-          <img src="assets/img/brand-paul-mitchell.png" alt="Paul Mitchell" loading="lazy">
-          <img src="assets/img/brand-make-up-for-ever.png" alt="Make Up For Ever" loading="lazy">
-          <img src="assets/img/brand-makeup-by-mario.png" alt="Makeup by Mario" loading="lazy">
-          <img src="assets/img/brand-mac.png" alt="MAC" loading="lazy">
-          <img src="assets/img/brand-kyk-hair.png" alt="KYK Hair" loading="lazy">
-          <img src="assets/img/brand-loreal.png" alt="L&#x27;Oréal" loading="lazy">
-          <img src="assets/img/brand-hourglass.png" alt="Hourglass" loading="lazy">
-          <img src="assets/img/brand-dior.png" alt="Dior" loading="lazy">
-          <img src="assets/img/brand-charlotte-tilbury.png" alt="Charlotte Tilbury" loading="lazy">
-          <img src="assets/img/brand-dyson.png" alt="Dyson" loading="lazy">
-          <img src="assets/img/brand-chanel.png" alt="Chanel" loading="lazy">
+    <section class="brands" aria-label="Brands we use">
+      <p class="eyebrow" data-reveal>Our luxury kit</p>
+      <div class="mq" data-marquee data-speed="45">
+        <div class="mq__track">
+          <div class="mq__group">
+            <img src="assets/img/brand-nars.png" alt="NARS" width="203" height="116" loading="lazy">
+            <img src="assets/img/brand-paul-mitchell.png" alt="Paul Mitchell" width="203" height="116" loading="lazy">
+            <img src="assets/img/brand-make-up-for-ever.png" alt="Make Up For Ever" width="203" height="116" loading="lazy">
+            <img src="assets/img/brand-makeup-by-mario.png" alt="Makeup by Mario" width="203" height="116" loading="lazy">
+            <img src="assets/img/brand-mac.png" alt="MAC" width="203" height="116" loading="lazy">
+            <img src="assets/img/brand-kyk-hair.png" alt="KYK Hair" width="203" height="116" loading="lazy">
+            <img src="assets/img/brand-loreal.png" alt="L&#x27;Oréal" width="203" height="116" loading="lazy">
+            <img src="assets/img/brand-hourglass.png" alt="Hourglass" width="203" height="116" loading="lazy">
+            <img src="assets/img/brand-dior.png" alt="Dior" width="203" height="116" loading="lazy">
+            <img src="assets/img/brand-charlotte-tilbury.png" alt="Charlotte Tilbury" width="203" height="116" loading="lazy">
+            <img src="assets/img/brand-dyson.png" alt="Dyson" width="203" height="116" loading="lazy">
+            <img src="assets/img/brand-chanel.png" alt="Chanel" width="203" height="116" loading="lazy">
+          </div>
         </div>
       </div>
-      <button class="arrow-btn next" type="button" data-dir="1" aria-label="Scroll brands right">&#8250;</button>
     </section>
-    <div class="spacer-40" aria-hidden="true"></div>
 
-    <section class="quote" id="quote">
-      <div class="quote-media">
-        <img src="assets/img/quote-collage.jpg" alt="MDG portfolio collage" loading="lazy">
+    <section class="closing" id="quote">
+      <div class="closing-head on-dark">
+        <p class="eyebrow" data-reveal>Bookings &amp; enquiries</p>
+        <h2 data-reveal>Ready to feel <span class="script">beautiful</span> on your day?</h2>
       </div>
-      <div class="quote-form-wrap">
-        <h2>Request a Quote</h2>
-        <p class="lead">Please take a moment to fill out the form.</p>
+      <div class="quote">
+        <div class="quote-media">
+          <img src="assets/img/quote-collage.jpg" alt="MDG portfolio collage" width="1012" height="1800" loading="lazy" data-parallax="0.06">
+        </div>
+        <div class="quote-form-wrap" data-reveal>
+          <h3>Request a Quote</h3>
+          <p class="lead">Please take a moment to fill out the form.</p>
         <form class="form" data-mailto="MDG Makeup &amp; Hair | Quote Request">
           <div class="field"><label for="q-first">First Name</label><input id="q-first" name="q-first" type="text"></div>
           <div class="field"><label for="q-last">Last Name</label><input id="q-last" name="q-last" type="text"></div>
@@ -188,37 +285,48 @@
           <div class="actions"><button class="btn btn-dark" type="submit">Submit</button></div>
           <p class="form-status" role="status"></p>
         </form>
+        </div>
       </div>
     </section>
 
   </main>
 
   <footer class="site-footer">
-    <div class="footer-inner">
+    <div class="footer-inner" data-reveal-stagger>
       <nav class="footer-nav" aria-label="Footer">
-        <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="about-us.html">About Us</a></li>
-          <li><a href="our-pricing.html">Our Pricing</a></li>
-          <li><a href="our-services.html">Our Services</a></li>
-          <li><a href="make-up-hair.html">Make-up &amp; Hair</a></li>
-          <li><a href="photography.html">Photography</a></li>
-          <li><a href="contact.html">Contact Us</a></li>
-        </ul>
+        <div data-reveal>
+          <p class="footer-title">Quick links</p>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about-us.html">About Us</a></li>
+            <li><a href="our-services.html">Our Services</a></li>
+            <li><a href="our-pricing.html">Our Pricing</a></li>
+          </ul>
+        </div>
+        <div data-reveal>
+          <p class="footer-title">Our work</p>
+          <ul>
+            <li><a href="make-up-hair.html">Make-up &amp; Hair</a></li>
+            <li><a href="photography.html">Photography</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
       </nav>
-      <div class="footer-contact">
-        <img class="banner" src="assets/img/banner-kit.jpg" alt="" loading="lazy">
+      <div class="footer-contact" data-reveal>
+        <p class="footer-title">Get in touch</p>
         <ul>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>Albany Creek, Brisbane</span></li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><a href="tel:0410616408">0410-616-408</a></li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg><a href="mailto:info@mdgmakeuphairbrisbane.com.au">info@mdgmakeuphairbrisbane.com.au</a></li>
         </ul>
-        <div class="follow">Please follow us: <a href="https://www.instagram.com/mdg_makeup_hair" target="_blank" rel="noopener"><img src="assets/img/instagram.png" alt="Instagram"></a></div>
+        <div class="follow">Please follow us: <a href="https://www.instagram.com/mdg_makeup_hair" target="_blank" rel="noopener"><img src="assets/img/instagram.png" alt="Instagram" width="30" height="30" loading="lazy"></a></div>
       </div>
     </div>
+    <p class="wordmark" aria-hidden="true" data-reveal><span class="wordmark-mdg">MDG</span><span class="script">Makeup &amp; Hair</span></p>
     <p class="copyright">&copy; 2025 Marike De Groot.All Rights Reserved.</p>
   </footer>
 
-  <script src="assets/js/main.js"></script>
+  <script src="assets/motion/motion.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
 </body>
 </html>

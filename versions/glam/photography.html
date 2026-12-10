@@ -26,8 +26,11 @@
 <link rel="icon" href="../../assets/img/logo.png">
 <link rel="preload" href="../../assets/fonts/cinzel-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../assets/fonts/jost-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/allura-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/motion/motion.css">
 <link rel="stylesheet" href="css/style.css">
 <script>document.documentElement.classList.add("js")</script>
+<script src="../../assets/motion/motion.js" defer></script>
 <script src="js/main.js" defer></script>
 <script type="application/ld+json">
 {
@@ -74,7 +77,7 @@
 </head>
 <body class="page-photography">
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header" data-header>
+<header class="site-header" data-header data-sticky-header>
   <div class="header-inner">
     <a class="logo" href="./" aria-label="MDG Makeup &amp; Hair: home"><picture><source srcset="../../assets/img/logo.webp" type="image/webp"><img src="../../assets/img/logo.png" alt="MDG Makeup &amp; Hair" width="600" height="300" decoding="async" fetchpriority="low"></picture></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button>
@@ -86,18 +89,18 @@
 </header>
 <main id="main">
 <section class="page-hero">
-  <div class="page-hero-media" aria-hidden="true"><picture><source srcset="../../assets/img/galleries-tile.webp" type="image/webp"><img src="../../assets/img/galleries-tile.jpg" alt="" width="638" height="792" decoding="async" fetchpriority="high" style="object-position:50% 28%"></picture></div>
-  <div class="wrap page-hero-inner">
+  <div class="page-hero-media" aria-hidden="true" data-hero-media><picture><source srcset="../../assets/img/galleries-tile.webp" type="image/webp"><img src="../../assets/img/galleries-tile.jpg" alt="" width="638" height="792" decoding="async" fetchpriority="high" style="object-position:50% 28%"></picture></div>
+  <div class="wrap page-hero-inner" data-hero-inner>
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="./">Home</a></li><li aria-current="page">Photography</li></ol></nav>
-    <h1>Photography</h1>
+    <h1><span class="script">Photography</span></h1>
     <p class="lead">Portrait and branding photography in Brisbane by Marike de Groot, with makeup and hair as a one-stop shop.</p>
   </div>
 </section>
 <section class="section photo-intro" aria-labelledby="ph-h">
   <div class="wrap narrow">
-    <div class="reveal">
+    <div data-reveal="up">
       <p class="eyebrow">Behind the lens</p>
-      <h2 id="ph-h">An eye for striking, impactful images</h2>
+      <h2 class="display" id="ph-h">An eye for <span class="script">striking,</span> impactful images</h2>
       <p>Being surrounded by photographers, working at a photo studio in South Africa for 4 years, and on various advertising and fashion campaigns, as well as having a stint in marketing, assisting clients with their brand aesthetic, I started developing a keen eye for capturing striking, impactful images.</p>
       <p>This was further developed when I moved to the small coastal town of St Francis Bay to raise my daughter. Being more isolated, I had the need to capture my make-up and hair work, which grew to modelling test shoots, milestone birthday shoots, formals, some family shoots, small weddings and branding photography.</p>
       <p>If you are interested in having your photos taken, and making it a one-stop shop including make-up, hair and creative assistance, for something personal or for your brand, please reach out for a chat, and we can make it happen.</p>
@@ -109,9 +112,9 @@
 
 <section class="section portfolio" id="gallery" aria-labelledby="pg-h">
   <div class="wrap">
-    <div class="section-head reveal">
+    <div class="section-head" data-reveal="up">
       <p class="eyebrow">Portfolio</p>
-      <h2 id="pg-h">Portraits, branding &amp; editorial photography</h2>
+      <h2 class="display" id="pg-h">Portraits, branding &amp; editorial <span class="script">photography</span></h2>
     </div>
     <p class="pf-status" data-status role="status" aria-live="polite"></p>
     <ul class="pf-grid" role="list" data-gallery aria-label="Photography portfolio">
@@ -182,27 +185,40 @@
   </div>
 </section>
 <section class="cta-band">
-  <div class="wrap cta-inner reveal">
-    <p class="eyebrow">Enquire</p>
-    <h2>One shoot, one team</h2>
-    <p>Photography, makeup, hair and creative direction together, for something personal or for your brand.</p>
-    <div class="btn-row">
-      <a class="btn btn-primary" href="contact#enquire"><span>Enquire now</span></a>
-      <a class="btn btn-ghost" href="tel:+61410616408"><span>Call 0410 616 408</span></a>
+  <div class="wrap cta-grid">
+    <div class="cta-inner" data-reveal="up">
+      <p class="eyebrow">Enquire</p>
+      <h2 class="display">One shoot, one <span class="script">team</span></h2>
+      <p>Photography, makeup, hair and creative direction together, for something personal or for your brand.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="contact#enquire"><span>Enquire now</span></a>
+        <a class="btn btn-ghost" href="tel:+61410616408"><span>Call 0410 616 408</span></a>
+      </div>
+    </div>
+    <div class="cta-media" data-reveal="zoom">
+      <div class="arch"><div class="arch-img" data-parallax="0.08"><picture><source srcset="../../assets/img/galleries-tile.webp" type="image/webp"><img src="../../assets/img/galleries-tile.jpg" alt="Portrait of a woman with smoky eye makeup and gold earrings at golden hour" width="638" height="792" decoding="async" loading="lazy" style="object-position:50% 25%"></picture></div></div>
     </div>
   </div>
 </section>
 </main>
 <footer class="site-footer">
+  <div class="wrap footer-top" data-reveal="up">
+    <p class="serif-accent">Refined beauty. Personalised artistry.</p>
+    <a class="btn btn-primary" href="contact#enquire"><span>Enquire about your date</span></a>
+  </div>
   <div class="wrap footer-grid">
     <div class="footer-brand">
       <a class="logo" href="./" aria-label="MDG Makeup &amp; Hair: home"><picture><source srcset="../../assets/img/logo.webp" type="image/webp"><img src="../../assets/img/logo.png" alt="MDG Makeup &amp; Hair" width="600" height="300" decoding="async" loading="lazy"></picture></a>
-      <p class="serif-accent">Refined beauty. Personalised artistry.</p>
       <p class="footer-note">A mobile makeup and hair team based in Albany Creek, travelling across Brisbane &amp; beyond.</p>
+      <a class="insta" href="https://www.instagram.com/mdg_makeup_hair" rel="noopener"><svg class="i" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="17" cy="7" r="1" fill="currentColor"/></svg><span>@mdg_makeup_hair</span></a>
     </div>
     <nav class="footer-nav" aria-label="Footer">
-      <p class="footer-title">Explore</p>
-      <ul><li><a href="./">Home</a></li><li><a href="about-us">About us</a></li><li><a href="our-services">Services</a></li><li><a href="our-pricing">Pricing</a></li><li><a href="make-up-hair">Make-up &amp; hair portfolio</a></li><li><a href="photography">Photography</a></li><li><a href="contact">Contact</a></li></ul>
+      <p class="footer-title">Quick links</p>
+      <ul><li><a href="./">Home</a></li><li><a href="about-us">About us</a></li><li><a href="our-services">Services</a></li><li><a href="our-pricing">Pricing</a></li><li><a href="contact">Contact</a></li></ul>
+    </nav>
+    <nav class="footer-nav" aria-label="Portfolio">
+      <p class="footer-title">The work</p>
+      <ul><li><a href="make-up-hair">Make-up &amp; hair portfolio</a></li><li><a href="make-up-hair#bridal">Bridal looks</a></li><li><a href="make-up-hair#formal-event">Formals &amp; events</a></li><li><a href="make-up-hair#editorial">Editorial</a></li><li><a href="photography">Photography</a></li></ul>
     </nav>
     <div class="footer-contact">
       <p class="footer-title">Enquiries</p>
@@ -210,12 +226,12 @@
         <p><strong>MDG Makeup &amp; Hair</strong><br>Albany Creek, Brisbane, QLD 4035, Australia</p>
         <p><a href="tel:+61410616408">0410 616 408</a><br><a href="mailto:info@mdgmakeuphairbrisbane.com.au">info@mdgmakeuphairbrisbane.com.au</a></p>
       </address>
-      <a class="insta" href="https://www.instagram.com/mdg_makeup_hair" rel="noopener"><svg class="i" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="17" cy="7" r="1" fill="currentColor"/></svg><span>Follow on Instagram</span></a>
     </div>
   </div>
+  <div class="wordmark" aria-hidden="true"><span class="wordmark-big">MDG</span><span class="script wordmark-script">Makeup &amp; Hair</span></div>
   <div class="wrap footer-base">
     <p>&copy; 2025 Marike De Groot. All Rights Reserved.</p>
-    <p><a href="contact#enquire">Enquire about your date</a></p>
+    <p>MDG Makeup &amp; Hair &middot; Mobile across Brisbane &amp; beyond</p>
   </div>
 </footer>
 <dialog class="lightbox" id="lightbox" aria-label="Photo viewer">

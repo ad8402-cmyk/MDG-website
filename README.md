@@ -72,7 +72,7 @@ mdgmakeuphairbrisbane.com.au:
 
 ## Website versions (drafts for review)
 
-`versions/index.html` compares five versions; each is a complete 7-page site:
+`versions/index.html` compares six versions; each is a complete 7-page site:
 
 | Folder | Version |
 |---|---|
@@ -81,6 +81,7 @@ mdgmakeuphairbrisbane.com.au:
 | `versions/editorial/` | 2. Editorial Luxe: magazine-style, filterable portfolio |
 | `versions/minimal/` | 3. Soft Minimal: current look refined, fastest |
 | `versions/glam/` | 4. Dark Glam: dark luxury theme, story-style lookbook |
+| `versions/signature/` | 5. Signature: built on the reference site's full structure; adds `/bridal`, `/formals-events` and `/privacy-policy` (draft) pages |
 
 The four new versions are SEO-optimised (see `SEO-GUIDE.md`, also as a PDF: `docs/MDG-SEO-Guide.pdf`) and use the same page addresses as the
 Wix site. Each has a `build/build.py` that regenerates its pages from `assets/data/photos.json`;

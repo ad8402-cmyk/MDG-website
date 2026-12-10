@@ -25,7 +25,9 @@
   <link rel="icon" href="../../assets/img/logo.png">
   <link rel="preload" href="../../assets/fonts/cinzel-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/allura-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="../../assets/img/hero-poster.webp" type="image/webp" fetchpriority="high">
+  <link rel="stylesheet" href="../../assets/motion/motion.css">
   <link rel="stylesheet" href="css/style.css">
   <script>document.documentElement.className='js'</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":["BeautySalon","HairSalon"],"@id":"https://www.mdgmakeuphairbrisbane.com.au/#business","name":"MDG Makeup & Hair","url":"https://www.mdgmakeuphairbrisbane.com.au/","telephone":"+61 410 616 408","email":"info@mdgmakeuphairbrisbane.com.au","slogan":"Refined beauty. Personalised artistry.","description":"Mobile makeup and hair team based in Albany Creek, Brisbane, led by Marike de Groot: bridal, formals, events, editorial, hairstyling and photography.","image":"https://www.mdgmakeuphairbrisbane.com.au/assets/img/og-image.jpg","logo":"https://www.mdgmakeuphairbrisbane.com.au/assets/img/logo.png","priceRange":"$$","address":{"@type":"PostalAddress","addressLocality":"Albany Creek","addressRegion":"QLD","postalCode":"4035","addressCountry":"AU"},"areaServed":{"@type":"City","name":"Brisbane"},"founder":{"@type":"Person","name":"Marike de Groot","jobTitle":"Head Make-up Artist and Hair Stylist"},"sameAs":["https://www.instagram.com/mdg_makeup_hair"],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Makeup, hair and photography services","itemListElement":[{"@type":"OfferCatalog","name":"Bridal makeup & hair","itemListElement":[{"@type":"Offer","price":"395","priceCurrency":"AUD","itemOffered":{"@type":"Service","name":"Bride hair & makeup"}},{"@type":"Offer","price":"275","priceCurrency":"AUD","itemOffered":{"@type":"Service","name":"Bridal party hair & makeup"},"description":"Per person"},{"@type":"Offer","price":"260","priceCurrency":"AUD","itemOffered":{"@type":"Service","name":"Mother hair & makeup"}},{"@type":"Offer","price":"200","priceCurrency":"AUD","itemOffered":{"@type":"Service","name":"Bride makeup only"},"description":"As part of a group booking"},{"@type":"Offer","price":"200","priceCurrency":"AUD","itemOffered":{"@type":"Service","name":"Bride hair only"},"description":"As part of a group booking"},{"@type":"Offer","price":"300","priceCurrency":"AUD","itemOffered":{"@type":"Service","name":"Bridal hair & makeup trial"}},{"@type":"Offer","price":"95","priceCurrency":"AUD","itemOffered":{"@type":"Service","name":"Flower girl"}}]},{"@type":"OfferCatalog","name":"Formals, galas & corporate makeup and hair","itemListElement":[{"@type":"Offer","price":"170","priceCurrency":"AUD","itemOffered":{"@type":"Service","name":"Formal & event makeup"}},{"@type":"Offer","price":"170","priceCurrency":"AUD","itemOffered":{"@type":"Service","name":"Formal & event hairstyling"},"description":"From $170"},{"@type":"Offer","price":"340","priceCurrency":"AUD","itemOffered":{"@type":"Service","name":"Formal & event hair & makeup"},"description":"From $340"}]},{"@type":"OfferCatalog","name":"Other services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Editorial makeup & hair"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Hairstyling, extensions, padding and fine-hair styling"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Photography by Marike de Groot"}},{"@type":"Offer","price":"55","priceCurrency":"AUD","itemOffered":{"@type":"Service","name":"Mobile travel"},"description":"From $55, quoted by location"}]}]}}</script>
@@ -33,7 +35,8 @@
 </head>
 <body class="p-index">
   <a class="skip-link" href="#main">Skip to main content</a>
-  <header class="site-header">
+  <header class="site-header" data-sticky-header>
+    <div class="header-bar">
     <div class="header-inner">
       <a class="logo" href="./" aria-current="page" aria-label="MDG Makeup &amp; Hair, home"><picture><source srcset="../../assets/img/logo.webp" type="image/webp"><img src="../../assets/img/logo.png" alt="MDG Makeup &amp; Hair" width="600" height="300" decoding="async"></picture></a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nt-label">Menu</span><span class="nt-bars" aria-hidden="true"><i></i><i></i></span></button>
@@ -41,6 +44,7 @@
         <ul><li><a href="about-us"><span class="i" aria-hidden="true">01</span>About</a></li><li><a href="our-services"><span class="i" aria-hidden="true">02</span>Services</a></li><li><a href="our-pricing"><span class="i" aria-hidden="true">03</span>Pricing</a></li><li><a href="make-up-hair"><span class="i" aria-hidden="true">04</span>Portfolio</a></li><li><a href="photography"><span class="i" aria-hidden="true">05</span>Photography</a></li><li><a href="contact"><span class="i" aria-hidden="true">06</span>Contact</a></li></ul>
         <a class="btn btn-sm nav-cta" href="contact">Enquire</a>
       </nav>
+    </div>
     </div>
   </header>
 
@@ -54,8 +58,8 @@
       </div>
       <div class="hero-scrim" aria-hidden="true"></div>
       <div class="wrap hero-content">
-        <p class="hero-kicker">MDG Makeup &amp; Hair <span aria-hidden="true">&mdash;</span> Refined beauty. Personalised artistry.</p>
-        <h1 class="hero-title"><span class="ht-sm">Mobile</span> <span class="ht-lg">Bridal Makeup</span> <span class="ht-lg">&amp; Hair</span> <span class="ht-it">in Brisbane</span></h1>
+        <p class="hero-kicker"><span>MDG Makeup &amp; Hair</span><span aria-hidden="true" class="hk-rule"></span><span>Refined beauty. Personalised artistry.</span></p>
+        <h1 class="hero-title"><span class="ht-sm">Mobile</span> <span class="ht-lg">Bridal <span class="script">Makeup</span></span> <span class="ht-lg">&amp; Hair <span class="ht-it">in Brisbane</span></span></h1>
         <div class="hero-foot">
           <p class="hero-lede">A mobile makeup and hair team led by Marike de Groot, with 26 years in the industry. Weddings, formals, events and editorial: we come to you.</p>
           <p class="hero-actions"><a class="btn btn-cream" href="contact">Enquire &amp; book</a><a class="more more-light" href="make-up-hair">View the portfolio<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></a></p>
@@ -64,30 +68,30 @@
       <button class="hero-toggle" type="button" aria-pressed="false" hidden><span class="ht-icon" aria-hidden="true"></span><span class="ht-text">Pause video</span></button>
     </section>
 
+    <div class="ticker ">
+      <div class="mq" data-marquee data-speed="60"><div class="mq__track"><ul class="mq__group" aria-label="What we do"><li class="tk-d">Bridal makeup</li><li class="tk-sep" aria-hidden="true">/</li><li class="tk-s">Hair styling</li><li class="tk-sep" aria-hidden="true">/</li><li class="tk-d">Formals &amp; events</li><li class="tk-sep" aria-hidden="true">/</li><li class="tk-s">Editorial</li><li class="tk-sep" aria-hidden="true">/</li><li class="tk-d">Photography</li><li class="tk-sep" aria-hidden="true">/</li></ul></div></div>
+    </div>
+
     <section class="intro sec">
       <div class="wrap intro-grid">
-        <div class="intro-head reveal">
+        <div class="intro-head" data-reveal>
           <p class="sec-num"><span class="n">01</span><span class="sl" aria-hidden="true">/</span><span class="l">Introduction</span></p>
-          <h2 class="display-2">Refined beauty.<br><em>Personalised artistry.</em></h2>
+          <h2 class="display-2 xl">Refined beauty.<br><span class="script">Personalised</span> artistry.</h2>
         </div>
-        <div class="intro-body reveal">
+        <div class="intro-body" data-reveal>
           <p class="lede">MDG Makeup &amp; Hair is a mobile team based in Brisbane, led by Marike de Groot, with 26 years' experience in the industry.</p>
           <p>From weddings and formals to corporate events, special occasions and editorial shoots, we create beautiful makeup and hair that suits your features, your style and the occasion, and that lasts.</p>
           <p>Polished looks, skin that looks and feels like skin, and elevated hair. With a carefully chosen luxury kit and a calm, friendly approach, we bring the expertise to you, so you can relax and enjoy the experience.</p>
           <p><a class="more " href="about-us">Our MDG story<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></a></p>
         </div>
-        <figure class="intro-fig a reveal"><picture><source srcset="img/m/make-up-hair-006.webp" type="image/webp"><img src="img/m/make-up-hair-006.jpg" alt="Black-and-white behind-the-scenes shot of a makeup artist applying eye makeup to a model with dark curls" width="750" height="1117" decoding="async" loading="lazy"></picture><figcaption>On set <span aria-hidden="true">&middot;</span> editorial makeup</figcaption></figure>
-        <figure class="intro-fig b reveal"><picture><source srcset="../../assets/img/service-hair-2.webp" type="image/webp"><img src="../../assets/img/service-hair-2.jpg" alt="Soft textured blonde updo with loose face-framing strands, seen from behind" width="1200" height="1440" decoding="async" loading="lazy"></picture><figcaption>Hairstyling <span aria-hidden="true">&middot;</span> Brisbane</figcaption></figure>
-        <dl class="facts reveal">
-          <div><dt>Years in makeup &amp; hair</dt><dd>26</dd></div>
-          <div><dt>Artists on the team</dt><dd>4</dd></div>
-          <div><dt>Based in Albany Creek</dt><dd>Mobile</dd></div>
-        </dl>
+        <figure class="intro-fig a" data-reveal><picture><source srcset="img/m/make-up-hair-006.webp" type="image/webp"><img src="img/m/make-up-hair-006.jpg" alt="Black-and-white behind-the-scenes shot of a makeup artist applying eye makeup to a model with dark curls" width="750" height="1117" decoding="async" loading="lazy"></picture><figcaption>On set <span aria-hidden="true">&middot;</span> editorial makeup</figcaption></figure>
+        <div class="intro-fig b" data-parallax="0.08"><figure data-reveal><picture><source srcset="../../assets/img/service-hair-2.webp" type="image/webp"><img src="../../assets/img/service-hair-2.jpg" alt="Soft textured blonde updo with loose face-framing strands, seen from behind" width="1200" height="1440" decoding="async" loading="lazy"></picture><figcaption>Hairstyling <span aria-hidden="true">&middot;</span> Brisbane</figcaption></figure></div>
+        <dl class="facts" data-reveal-stagger="0.14"><div data-reveal><dt>Years in makeup &amp; hair</dt><dd><span data-count-to="26">26</span></dd></div><div data-reveal><dt>Artists on the team</dt><dd><span data-count-to="4">4</span></dd></div><div data-reveal><dt>Luxury kit brands</dt><dd><span data-count-to="12">12</span></dd></div></dl>
       </div>
     </section>
 
     <section class="work sec" aria-labelledby="work-h">
-      <div class="wrap work-head reveal">
+      <div class="wrap work-head" data-reveal>
         <div>
           <p class="sec-num"><span class="n">02</span><span class="sl" aria-hidden="true">/</span><span class="l">Selected work</span></p>
           <h2 id="work-h" class="display-2">Bridal, formal <em>&amp;</em> editorial makeup and hair</h2>
@@ -106,41 +110,151 @@
 
     <section class="chapters sec" aria-labelledby="serv-h">
       <div class="wrap">
-        <div class="chapters-head reveal">
+        <div class="chapters-head" data-reveal>
           <p class="sec-num"><span class="n">03</span><span class="sl" aria-hidden="true">/</span><span class="l">Services</span></p>
           <h2 id="serv-h" class="display-2">Wedding, formal <em>and</em> event makeup and hair in Brisbane</h2>
+          <p class="chapters-lede">Five chapters, one team. Turn a card over for the details and a starting price.</p>
         </div>
-        <ol class="ch-list"><li class="ch-row reveal"><a href="our-services#bridal"><span class="ch-n">01</span><span class="ch-t">Bridal</span><span class="ch-d">Brides, bridal parties and mothers. Makeup that lasts all day and night, with trials before the day.</span><span class="ch-img" aria-hidden="true"><picture><source srcset="../../assets/img/service-bridal.webp" type="image/webp"><img src="../../assets/img/service-bridal.jpg" alt="" width="1439" height="1800" decoding="async" loading="lazy"></picture></span><span class="ch-go"><svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></span></a></li><li class="ch-row reveal"><a href="our-services#formals-events"><span class="ch-n">02</span><span class="ch-t">Formals &amp; events</span><span class="ch-d">Formals, galas, corporate functions and special occasions: polished, long-lasting looks tailored to you.</span><span class="ch-img" aria-hidden="true"><picture><source srcset="../../assets/img/service-formals.webp" type="image/webp"><img src="../../assets/img/service-formals.jpg" alt="" width="1200" height="1600" decoding="async" loading="lazy"></picture></span><span class="ch-go"><svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></span></a></li><li class="ch-row reveal"><a href="our-services#editorial"><span class="ch-n">03</span><span class="ch-t">Editorial</span><span class="ch-d">Fashion editorials, campaigns, modelling test shoots and branding shoots.</span><span class="ch-img" aria-hidden="true"><picture><source srcset="../../assets/img/service-editorial.webp" type="image/webp"><img src="../../assets/img/service-editorial.jpg" alt="" width="737" height="933" decoding="async" loading="lazy"></picture></span><span class="ch-go"><svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></span></a></li><li class="ch-row reveal"><a href="our-services#hairstyling"><span class="ch-n">04</span><span class="ch-t">Hairstyling</span><span class="ch-d">Long and shorter styles, with extensions, padding and fine-hair styling as specialities.</span><span class="ch-img" aria-hidden="true"><picture><source srcset="../../assets/img/service-hair.webp" type="image/webp"><img src="../../assets/img/service-hair.jpg" alt="" width="1200" height="1600" decoding="async" loading="lazy"></picture></span><span class="ch-go"><svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></span></a></li><li class="ch-row reveal"><a href="our-services#photography"><span class="ch-n">05</span><span class="ch-t">Photography</span><span class="ch-d">Branding, content, milestone and family shoots by Marike, with makeup and hair in one booking.</span><span class="ch-img" aria-hidden="true"><picture><source srcset="img/m/photography-006.webp" type="image/webp"><img src="img/m/photography-006.jpg" alt="" width="760" height="950" decoding="async" loading="lazy"></picture></span><span class="ch-go"><svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></span></a></li></ol>
-        <p class="chapters-foot reveal"><a class="more " href="our-services">All services<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></a><a class="more " href="our-pricing">The price list<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></a></p>
+        <ol class="svc-grid" data-reveal-stagger="0.1">
+          <li data-reveal>
+            <div class="svc flip" tabindex="0" role="group" aria-label="Bridal: details and prices">
+              <div class="flip__inner">
+                <div class="flip__front">
+                  <picture><source srcset="../../assets/img/service-bridal.webp" type="image/webp"><img src="../../assets/img/service-bridal.jpg" alt="Bride beneath a soft tulle veil with glowing bridal makeup and a lace gown" width="1439" height="1800" decoding="async" loading="lazy"></picture>
+                  <p class="svc-n">Chapter 01</p>
+                  <h3 class="svc-t">Bridal</h3>
+                  <p class="svc-hint" aria-hidden="true"><span>Turn over</span></p>
+                </div>
+                <div class="flip__back">
+                  <p class="svc-n">Chapter 01 <span aria-hidden="true">/</span> Bridal</p>
+                  <p class="svc-d">Brides, bridal parties and mothers. Makeup that lasts all day and night, suited to your features and style.</p>
+                  <p class="svc-p">From $395<small>Bridal party $275 pp</small></p>
+                  <p class="svc-l"><a class="more more-light" href="our-pricing#bridal">Bridal prices<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></a><a class="more more-light" href="contact?service=bridal">Enquire<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></a><a class="svc-more" href="our-services#bridal">Read the chapter</a></p>
+                </div>
+              </div>
+            </div>
+          </li>
+          <li data-reveal>
+            <div class="svc flip" tabindex="0" role="group" aria-label="Formals &amp; events: details and prices">
+              <div class="flip__inner">
+                <div class="flip__front">
+                  <picture><source srcset="../../assets/img/service-formals.webp" type="image/webp"><img src="../../assets/img/service-formals.jpg" alt="Soft glam formal makeup with a glossy pink lip and soft waves on a smiling client" width="1200" height="1600" decoding="async" loading="lazy"></picture>
+                  <p class="svc-n">Chapter 02</p>
+                  <h3 class="svc-t">Formals &amp; events</h3>
+                  <p class="svc-hint" aria-hidden="true"><span>Turn over</span></p>
+                </div>
+                <div class="flip__back">
+                  <p class="svc-n">Chapter 02 <span aria-hidden="true">/</span> Formals &amp; events</p>
+                  <p class="svc-d">Formals, galas, corporate functions and special occasions: polished, long-lasting looks tailored to you.</p>
+                  <p class="svc-p">From $170<small>Hair &amp; makeup from $340</small></p>
+                  <p class="svc-l"><a class="more more-light" href="our-pricing#formals-events">Event prices<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></a><a class="more more-light" href="contact?service=formals-events">Enquire<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></a><a class="svc-more" href="our-services#formals-events">Read the chapter</a></p>
+                </div>
+              </div>
+            </div>
+          </li>
+          <li data-reveal>
+            <div class="svc flip" tabindex="0" role="group" aria-label="Editorial: details and prices">
+              <div class="flip__inner">
+                <div class="flip__front">
+                  <picture><source srcset="../../assets/img/service-editorial.webp" type="image/webp"><img src="../../assets/img/service-editorial.jpg" alt="Editorial look with a bold red lip and a red printed dress among tropical leaves" width="737" height="933" decoding="async" loading="lazy"></picture>
+                  <p class="svc-n">Chapter 03</p>
+                  <h3 class="svc-t">Editorial</h3>
+                  <p class="svc-hint" aria-hidden="true"><span>Turn over</span></p>
+                </div>
+                <div class="flip__back">
+                  <p class="svc-n">Chapter 03 <span aria-hidden="true">/</span> Editorial</p>
+                  <p class="svc-d">Fashion editorials, campaigns, modelling test shoots and branding shoots.</p>
+                  <p class="svc-p">Quoted individually<small>Tell us about the shoot</small></p>
+                  <p class="svc-l"><a class="more more-light" href="make-up-hair#editorial">Editorial portfolio<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></a><a class="more more-light" href="contact?service=editorial">Enquire<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></a><a class="svc-more" href="our-services#editorial">Read the chapter</a></p>
+                </div>
+              </div>
+            </div>
+          </li>
+          <li data-reveal>
+            <div class="svc flip" tabindex="0" role="group" aria-label="Hairstyling: details and prices">
+              <div class="flip__inner">
+                <div class="flip__front">
+                  <picture><source srcset="../../assets/img/service-hair.webp" type="image/webp"><img src="../../assets/img/service-hair.jpg" alt="Half-up hairstyle with long blonde waves and a floral hair piece, seen from behind" width="1200" height="1600" decoding="async" loading="lazy"></picture>
+                  <p class="svc-n">Chapter 04</p>
+                  <h3 class="svc-t">Hairstyling</h3>
+                  <p class="svc-hint" aria-hidden="true"><span>Turn over</span></p>
+                </div>
+                <div class="flip__back">
+                  <p class="svc-n">Chapter 04 <span aria-hidden="true">/</span> Hairstyling</p>
+                  <p class="svc-d">Long and shorter styles. Extensions, padding and fine-hair styling specialists.</p>
+                  <p class="svc-p">From $170<small>On its own or with makeup</small></p>
+                  <p class="svc-l"><a class="more more-light" href="our-pricing#formals-events">Hairstyling prices<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></a><a class="more more-light" href="contact?service=hair">Enquire<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></a><a class="svc-more" href="our-services#hairstyling">Read the chapter</a></p>
+                </div>
+              </div>
+            </div>
+          </li>
+          <li data-reveal>
+            <div class="svc flip" tabindex="0" role="group" aria-label="Photography: details and prices">
+              <div class="flip__inner">
+                <div class="flip__front">
+                  <picture><source srcset="img/m/photography-006.webp" type="image/webp"><img src="img/m/photography-006.jpg" alt="Black-and-white portrait with soft natural makeup and long waves, chin resting on a knitted sleeve" width="760" height="950" decoding="async" loading="lazy"></picture>
+                  <p class="svc-n">Chapter 05</p>
+                  <h3 class="svc-t">Photography</h3>
+                  <p class="svc-hint" aria-hidden="true"><span>Turn over</span></p>
+                </div>
+                <div class="flip__back">
+                  <p class="svc-n">Chapter 05 <span aria-hidden="true">/</span> Photography</p>
+                  <p class="svc-d">Branding, content, milestone and family shoots by Marike, with makeup and hair in one booking.</p>
+                  <p class="svc-p">Quoted individually<small>A one-stop shop</small></p>
+                  <p class="svc-l"><a class="more more-light" href="photography">Photography portfolio<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></a><a class="more more-light" href="contact?service=photography">Enquire<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></a><a class="svc-more" href="our-services#photography">Read the chapter</a></p>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ol>
+        <p class="chapters-foot" data-reveal><a class="more " href="our-services">All services<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></a><a class="more " href="our-pricing">The price list<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></a></p>
       </div>
     </section>
 
     <section class="band" aria-label="Bridal party">
-      <picture><source srcset="img/l/make-up-hair-078.webp" type="image/webp"><img src="img/l/make-up-hair-078.jpg" alt="Bride and groom walking with their bridal party in blush dresses through a tree-lined garden" width="1800" height="1200" decoding="async" loading="lazy"></picture>
+      <div class="plx-frame"><div class="plx" data-parallax="0.1"><picture><source srcset="img/l/make-up-hair-078.webp" type="image/webp"><img src="img/l/make-up-hair-078.jpg" alt="Bride and groom walking with their bridal party in blush dresses through a tree-lined garden" width="1800" height="1200" decoding="async" loading="lazy"></picture></div></div>
       <p class="band-cap"><span>Bridal party</span><span>Hair &amp; makeup by MDG</span></p>
+    </section>
+
+    <section class="founder sec" aria-labelledby="founder-h">
+      <div class="wrap founder-grid">
+        <figure class="founder-fig" data-reveal="fade"><div class="plx-frame"><div class="plx" data-parallax="0.07"><picture><source srcset="../../assets/img/team-marike.webp" type="image/webp"><img src="../../assets/img/team-marike.jpg" alt="Marike, head make-up artist and hair stylist, holding a makeup palette with a client behind her" width="668" height="807" decoding="async" loading="lazy"></picture></div></div><figcaption>Marike de Groot <span aria-hidden="true">&middot;</span> Founder &amp; head artist</figcaption></figure>
+        <div class="founder-body" data-reveal>
+          <p class="sec-num"><span class="n">04</span><span class="sl" aria-hidden="true">/</span><span class="l">The founder</span></p>
+          <h2 id="founder-h" class="display-2 xl founder-h">I'm <span class="script">Marike</span></h2>
+          <p class="lede">Founder of MDG Makeup &amp; Hair, and head make-up artist and hair stylist.</p>
+          <p>With 26 years in makeup and hair, working in South Africa, Melbourne and now Brisbane, I've built my career through personal connections, word-of-mouth recommendations and a love for the craft.</p>
+          <p>Alongside me are Alyssa, Darlene and Emma. Whether we're getting one client ready or looking after a whole bridal party, we come to you.</p>
+          <p class="founder-actions"><a class="btn btn-ghost" href="about-us">Meet Marike &amp; the team</a></p>
+        </div>
+      </div>
     </section>
 
     <section class="quotes sec" aria-labelledby="exp-h">
       <div class="wrap">
-        <div class="quotes-head reveal">
-          <p class="sec-num"><span class="n">04</span><span class="sl" aria-hidden="true">/</span><span class="l">Your experience</span></p>
-          <h2 id="exp-h" class="display-2">In their <em>words</em></h2>
+        <div class="quotes-head" data-reveal>
+          <p class="sec-num"><span class="n">05</span><span class="sl" aria-hidden="true">/</span><span class="l">Your experience</span></p>
+          <h2 id="exp-h" class="display-2 xl">In their <span class="script">words</span></h2>
         </div>
-        <div class="pq-grid">
-          <figure class="pq reveal">
-            <blockquote><p>&ldquo;MDG Makeup and Hair exceeded my expectations! They created a stunning look that lasted all day and night. Highly recommended.&rdquo;</p></blockquote>
+        <div class="pq-grid" data-reveal-stagger="0.12">
+          <figure class="pq" data-reveal>
+            <p class="pq-n" aria-hidden="true">01</p>
+            <blockquote><p class="pq-h">Lasted all day and night</p><p class="pq-t">&ldquo;MDG Makeup and Hair exceeded my expectations! They created a stunning look that lasted all day and night. Highly recommended.&rdquo;</p></blockquote>
             <figcaption><picture><source srcset="../../assets/img/testimonial-sarah.webp" type="image/webp"><img src="../../assets/img/testimonial-sarah.jpg" alt="Sarah, an MDG client" width="694" height="874" decoding="async" loading="lazy"></picture><span>Sarah</span></figcaption>
           </figure>
-          <figure class="pq reveal">
-            <blockquote><p>&ldquo;The team at MDG Makeup and Hair made me feel like a princess on my wedding day. Their attention to detail and professionalism were exceptional.&rdquo;</p></blockquote>
+          <figure class="pq" data-reveal>
+            <p class="pq-n" aria-hidden="true">02</p>
+            <blockquote><p class="pq-h">Like a princess</p><p class="pq-t">&ldquo;The team at MDG Makeup and Hair made me feel like a princess on my wedding day. Their attention to detail and professionalism were exceptional.&rdquo;</p></blockquote>
             <figcaption><picture><source srcset="../../assets/img/testimonial-emily.webp" type="image/webp"><img src="../../assets/img/testimonial-emily.jpg" alt="Emily, an MDG client" width="694" height="874" decoding="async" loading="lazy"></picture><span>Emily</span></figcaption>
           </figure>
-          <figure class="pq reveal">
-            <blockquote><p>&ldquo;I couldn&#x27;t have been happier with the results. MDG Makeup and Hair truly made me feel beautiful and confident for my special event.&rdquo;</p></blockquote>
+          <figure class="pq" data-reveal>
+            <p class="pq-n" aria-hidden="true">03</p>
+            <blockquote><p class="pq-h">Beautiful and confident</p><p class="pq-t">&ldquo;I couldn&#x27;t have been happier with the results. MDG Makeup and Hair truly made me feel beautiful and confident for my special event.&rdquo;</p></blockquote>
             <figcaption><picture><source srcset="../../assets/img/testimonial-jessica.webp" type="image/webp"><img src="../../assets/img/testimonial-jessica.jpg" alt="Jessica, an MDG client" width="694" height="874" decoding="async" loading="lazy"></picture><span>Jessica</span></figcaption>
           </figure>
-          <figure class="pq reveal">
-            <blockquote><p>&ldquo;I was amazed by the talent and creativity of the team. They listened to my ideas and brought them to life, making me feel incredible.&rdquo;</p></blockquote>
+          <figure class="pq" data-reveal>
+            <p class="pq-n" aria-hidden="true">04</p>
+            <blockquote><p class="pq-h">Brought them to life</p><p class="pq-t">&ldquo;I was amazed by the talent and creativity of the team. They listened to my ideas and brought them to life, making me feel incredible.&rdquo;</p></blockquote>
             <figcaption><picture><source srcset="../../assets/img/testimonial-olivia.webp" type="image/webp"><img src="../../assets/img/testimonial-olivia.jpg" alt="Olivia, an MDG client" width="694" height="874" decoding="async" loading="lazy"></picture><span>Olivia</span></figcaption>
           </figure>
         </div>
@@ -148,25 +262,25 @@
     </section>
 
     <section class="kit sec" aria-labelledby="kit-h">
-      <div class="wrap kit-grid">
-        <div class="kit-head reveal">
-          <p class="sec-num"><span class="n">05</span><span class="sl" aria-hidden="true">/</span><span class="l">The kit</span></p>
+      <div class="wrap">
+        <div class="kit-head" data-reveal>
+          <p class="sec-num"><span class="n">06</span><span class="sl" aria-hidden="true">/</span><span class="l">The kit</span></p>
           <h2 id="kit-h" class="display-3">A carefully chosen luxury kit</h2>
           <p>Professional products chosen for beautiful skin, long wear and every skin texture, age and hair type.</p>
         </div>
-        <ul class="brands reveal" aria-label="Brands in our kit"><li><picture><source srcset="../../assets/img/brand-nars.webp" type="image/webp"><img src="../../assets/img/brand-nars.png" alt="NARS" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-paul-mitchell.webp" type="image/webp"><img src="../../assets/img/brand-paul-mitchell.png" alt="Paul Mitchell" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-make-up-for-ever.webp" type="image/webp"><img src="../../assets/img/brand-make-up-for-ever.png" alt="Make Up For Ever" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-makeup-by-mario.webp" type="image/webp"><img src="../../assets/img/brand-makeup-by-mario.png" alt="Makeup by Mario" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-mac.webp" type="image/webp"><img src="../../assets/img/brand-mac.png" alt="MAC" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-kyk-hair.webp" type="image/webp"><img src="../../assets/img/brand-kyk-hair.png" alt="KYK Hair" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-loreal.webp" type="image/webp"><img src="../../assets/img/brand-loreal.png" alt="L&#x27;Oréal" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-hourglass.webp" type="image/webp"><img src="../../assets/img/brand-hourglass.png" alt="Hourglass" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-dior.webp" type="image/webp"><img src="../../assets/img/brand-dior.png" alt="Dior" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-charlotte-tilbury.webp" type="image/webp"><img src="../../assets/img/brand-charlotte-tilbury.png" alt="Charlotte Tilbury" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-dyson.webp" type="image/webp"><img src="../../assets/img/brand-dyson.png" alt="Dyson" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-chanel.webp" type="image/webp"><img src="../../assets/img/brand-chanel.png" alt="Chanel" width="350" height="200" decoding="async" loading="lazy"></picture></li></ul>
       </div>
+      <div class="mq brands-mq" data-marquee data-speed="42" data-reveal="fade"><div class="mq__track"><ul class="mq__group brands" aria-label="Brands in our kit"><li><picture><source srcset="../../assets/img/brand-nars.webp" type="image/webp"><img src="../../assets/img/brand-nars.png" alt="NARS" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-paul-mitchell.webp" type="image/webp"><img src="../../assets/img/brand-paul-mitchell.png" alt="Paul Mitchell" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-make-up-for-ever.webp" type="image/webp"><img src="../../assets/img/brand-make-up-for-ever.png" alt="Make Up For Ever" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-makeup-by-mario.webp" type="image/webp"><img src="../../assets/img/brand-makeup-by-mario.png" alt="Makeup by Mario" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-mac.webp" type="image/webp"><img src="../../assets/img/brand-mac.png" alt="MAC" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-kyk-hair.webp" type="image/webp"><img src="../../assets/img/brand-kyk-hair.png" alt="KYK Hair" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-loreal.webp" type="image/webp"><img src="../../assets/img/brand-loreal.png" alt="L&#x27;Oréal" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-hourglass.webp" type="image/webp"><img src="../../assets/img/brand-hourglass.png" alt="Hourglass" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-dior.webp" type="image/webp"><img src="../../assets/img/brand-dior.png" alt="Dior" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-charlotte-tilbury.webp" type="image/webp"><img src="../../assets/img/brand-charlotte-tilbury.png" alt="Charlotte Tilbury" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-dyson.webp" type="image/webp"><img src="../../assets/img/brand-dyson.png" alt="Dyson" width="350" height="200" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/img/brand-chanel.webp" type="image/webp"><img src="../../assets/img/brand-chanel.png" alt="Chanel" width="350" height="200" decoding="async" loading="lazy"></picture></li></ul></div></div>
     </section>
 
     <section class="insta" aria-labelledby="insta-h">
       <div class="wrap">
-        <div class="insta-head reveal">
-          <p class="sec-num"><span class="n">06</span><span class="sl" aria-hidden="true">/</span><span class="l">Instagram</span></p>
+        <div class="insta-head" data-reveal>
+          <p class="sec-num"><span class="n">07</span><span class="sl" aria-hidden="true">/</span><span class="l">Instagram</span></p>
           <h2 id="insta-h" class="display-2">Follow the work</h2>
           <p class="insta-handle"><a href="https://www.instagram.com/mdg_makeup_hair" target="_blank" rel="noopener">@mdg_makeup_hair</a></p>
           <p class="insta-text">Recent brides, formals, shoots and behind-the-scenes moments live on Instagram. A few favourites from the portfolio, below.</p>
         </div>
-        <a class="insta-link reveal" href="https://www.instagram.com/mdg_makeup_hair" target="_blank" rel="noopener" aria-label="Follow MDG Makeup &amp; Hair on Instagram, @mdg_makeup_hair (opens in a new tab)">
+        <a class="insta-link" data-reveal href="https://www.instagram.com/mdg_makeup_hair" target="_blank" rel="noopener" aria-label="Follow MDG Makeup &amp; Hair on Instagram, @mdg_makeup_hair (opens in a new tab)">
           <ul class="insta-grid"><li><picture><source srcset="../../assets/gallery/thumbs/make-up-hair-080.webp" type="image/webp"><img src="../../assets/gallery/thumbs/make-up-hair-080.jpg" alt="" width="520" height="520" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/gallery/thumbs/make-up-hair-044.webp" type="image/webp"><img src="../../assets/gallery/thumbs/make-up-hair-044.jpg" alt="" width="520" height="520" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/gallery/thumbs/make-up-hair-131.webp" type="image/webp"><img src="../../assets/gallery/thumbs/make-up-hair-131.jpg" alt="" width="520" height="520" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/gallery/thumbs/make-up-hair-089.webp" type="image/webp"><img src="../../assets/gallery/thumbs/make-up-hair-089.jpg" alt="" width="520" height="520" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/gallery/thumbs/make-up-hair-122.webp" type="image/webp"><img src="../../assets/gallery/thumbs/make-up-hair-122.jpg" alt="" width="520" height="520" decoding="async" loading="lazy"></picture></li><li><picture><source srcset="../../assets/gallery/thumbs/make-up-hair-132.webp" type="image/webp"><img src="../../assets/gallery/thumbs/make-up-hair-132.jpg" alt="" width="520" height="520" decoding="async" loading="lazy"></picture></li></ul>
           <span class="insta-cta">Follow on Instagram<svg class="arr" viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5"/></svg></span>
         </a>
@@ -174,12 +288,24 @@
       </div>
     </section>
 
+    <section class="cta-band has-fig" aria-labelledby="cta-h">
+      <div class="wrap cta-inner">
+        <div class="cta-copy" data-reveal>
+          <p class="kicker">Brisbane &amp; beyond</p>
+          <h2 id="cta-h" class="display-2">Ready to feel <span class="script">beautiful</span> on your day?</h2>
+          <p class="cta-text">Hair, makeup or both, for one client or a whole bridal party. Tell us your date and where you will be getting ready, and we will come to you.</p>
+          <p class="cta-actions"><a class="btn" href="contact">Enquire &amp; book</a><a class="btn btn-ghost" href="tel:+61410616408">Call 0410 616 408</a></p>
+        </div>
+        <figure class="cta-fig" data-reveal="fade"><div class="plx-frame"><div class="plx" data-parallax="0.08"><picture><source srcset="../../assets/img/slide-1.webp" type="image/webp"><img src="../../assets/img/slide-1.jpg" alt="Soft glam makeup with defined brows, long lashes and a glossy rose lip, hair swept back from the face" width="1259" height="1800" decoding="async" loading="lazy"></picture></div></div></figure>
+      </div>
+    </section>
+
     <section class="enquire sec" id="enquire" aria-labelledby="enq-h">
       <div class="wrap enquire-grid">
-        <figure class="enquire-fig reveal"><picture><source srcset="../../assets/img/service-events.webp" type="image/webp"><img src="../../assets/img/service-events.jpg" alt="Formal makeup with winged liner, soft blush and a red lip, with long dark hair" width="1350" height="1800" decoding="async" loading="lazy"></picture><figcaption>Formal makeup <span aria-hidden="true">&middot;</span> we come to you</figcaption></figure>
-        <div class="enquire-body reveal">
-          <p class="sec-num"><span class="n">07</span><span class="sl" aria-hidden="true">/</span><span class="l">Enquire</span></p>
-          <h2 id="enq-h" class="display-2">Request a <em>quote</em></h2>
+        <figure class="enquire-fig" data-reveal><picture><source srcset="../../assets/img/service-events.webp" type="image/webp"><img src="../../assets/img/service-events.jpg" alt="Formal makeup with winged liner, soft blush and a red lip, with long dark hair" width="1350" height="1800" decoding="async" loading="lazy"></picture><figcaption>Formal makeup <span aria-hidden="true">&middot;</span> we come to you</figcaption></figure>
+        <div class="enquire-body" data-reveal>
+          <p class="sec-num"><span class="n">08</span><span class="sl" aria-hidden="true">/</span><span class="l">Enquire</span></p>
+          <h2 id="enq-h" class="display-2">Request a <span class="script">quote</span></h2>
           <p>Tell us your date, where you'll be getting ready and who needs makeup and hair. Prefer to talk? Call <a href="tel:+61410616408">0410 616 408</a> or email <a href="mailto:info@mdgmakeuphairbrisbane.com.au">info@mdgmakeuphairbrisbane.com.au</a>.</p>
           <!-- FORM SERVICE: there is no backend yet, so js/main.js opens the visitor's email app (mailto).
              To use a form service (e.g. Formspree), add action="https://formspree.io/f/XXXXXXXX" method="post"
@@ -204,8 +330,8 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <div class="f-top">
-        <p class="f-mark" aria-hidden="true">MDG</p>
+      <div class="f-top" data-reveal>
+        <p class="f-mark" aria-hidden="true"><span class="f-mdg">MDG</span><span class="script f-script">Makeup &amp; Hair</span></p>
         <p class="f-tag">Refined beauty. <em>Personalised artistry.</em></p>
       </div>
       <div class="f-grid">
@@ -228,7 +354,7 @@
           <p><a class="btn btn-blush" href="contact">Enquire &amp; book</a></p>
         </div>
       </div>
-      <p class="copyright">&copy; 2025 Marike De Groot. All Rights Reserved.</p>
+      <p class="copyright"><span>&copy; 2025 Marike De Groot. All Rights Reserved.</span><span>MDG Makeup &amp; Hair <span aria-hidden="true">&middot;</span> Brisbane &amp; beyond</span></p>
     </div>
   </footer>
 
@@ -239,6 +365,7 @@
     <button class="lb-nav lb-next" type="button" aria-label="Next photo"><svg viewBox="0 0 48 18" aria-hidden="true"><path d="M0 9h46M39 1l8 8-8 8"/></svg></button>
   </dialog>
 
+  <script src="../../assets/motion/motion.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>

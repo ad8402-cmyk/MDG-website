@@ -179,9 +179,9 @@ def testimonials(heading='What our clients say&hellip;', btn=True, cls='', tag='
 </section>''' % (cls, tag, heading, tag, ('<div data-reveal="fade">%s</div>' % pill('See our work', 'make-up-hair')) if btn else '', divider(), carousel(testi_slides(), 'Client testimonials', 'car--testi'))
 
 FAQ = [
- ('Do you come to me?', 'Yes: we are a mobile team based in Albany Creek and travel across Brisbane and beyond. Travel starts from $55, is quoted by location, and parking and tolls are additional.'),
+ ('Do you come to me?', 'Yes: we are a mobile team travelling across Greater Brisbane and surrounds. Travel starts from $55, is quoted by location, and parking and tolls are additional.'),
  ('How much is bridal hair and makeup in Brisbane?', 'Bride hair & makeup is $395; bridal party hair & makeup is $275 per person; mother of the bride/groom hair & makeup is $260.'),
- ('Do you offer bridal trials?', 'Yes: a bridal hair & makeup trial is $300, held on weekdays in Albany Creek. Mobile trials are available with travel added.'),
+ ('Do you offer bridal trials?', 'Yes: a bridal hair & makeup trial is $300, held on weekdays. Mobile trials are available with travel added.'),
  ('Can I book only hair or only makeup for my wedding day?', "Hair-only and makeup-only wedding-day services must form part of a group booking; single-service bookings aren't available."),
  ('How do I secure my wedding date?', 'A 50% deposit secures your booking, and the wedding balance is due one week before.'),
  ('Is there a charge for early starts or public holidays?', 'Starts before 6:00 am are +$100 per artist; public holidays are +15%.'),
@@ -272,6 +272,6 @@ def nap(cls=''):
     return '''<address class="nap %s">
   <p><span class="nap__l">Call</span><a href="tel:+61410616408">0410 616 408</a></p>
   <p><span class="nap__l">Email</span><a href="mailto:%s">%s</a></p>
-  <p><span class="nap__l">Based in</span>Albany Creek, Brisbane, QLD 4035<br>Mobile across Brisbane &amp; beyond</p>
+  <p><span class="nap__l">Serving</span>Greater Brisbane &amp; surrounds<br>We come to you</p>
   <p><span class="nap__l">Instagram</span><a href="%s" rel="noopener">@mdg_makeup_hair</a></p>
 </address>''' % (cls, EMAIL, EMAIL, IG)

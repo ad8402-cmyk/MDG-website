@@ -211,7 +211,7 @@
       r.extras.forEach(function (x) { h += '<tr><th scope="row">' + x.label + '<span class="sub">' + x.sub + '</span></th><td>' + (x.from ? 'from ' : '') + money(x.amt) + '</td></tr>'; });
     }
     h += r.trialOnly
-      ? '<tr><th scope="row">Travel<span class="sub">Trials are held on weekdays in Albany Creek. Mobile trials: travel added</span></th><td>' + money(0) + '</td></tr>'
+      ? '<tr><th scope="row">Travel<span class="sub">Trials are held on weekdays. Mobile trials: travel added</span></th><td>' + money(0) + '</td></tr>'
       : '<tr><th scope="row">Mobile travel<span class="sub">Quoted by location; parking and tolls additional</span></th><td>from ' + money(TRAVEL) + '</td></tr>';
     h += '</tbody><tfoot><tr><th scope="row">Estimated total</th><td>' + (r.quoted ? 'Quoted individually' : '<small>from</small>' + money(r.total)) + '</td></tr></tfoot></table>';
     $('[data-estimate]', root).innerHTML = h;
@@ -234,7 +234,7 @@
       L.push('SERVICES');
       r.lines.forEach(function (l) { L.push('- ' + l.label + ': ' + l.q + ' x ' + (l.from ? 'from ' : '') + money(l.p) + ' = ' + (l.from ? 'from ' : '') + money(l.amt)); });
       r.extras.forEach(function (x) { L.push('- ' + x.label + ' (' + x.sub + '): ' + (x.from ? 'from ' : '') + money(x.amt)); });
-      L.push(r.trialOnly ? '- Travel: $0 (trial held in Albany Creek; mobile trials have travel added)' : '- Mobile travel: from $55 (quoted by location; parking and tolls additional)');
+      L.push(r.trialOnly ? '- Travel: $0 (mobile trials have travel added)' : '- Mobile travel: from $55 (quoted by location; parking and tolls additional)');
       L.push('', 'ESTIMATED TOTAL: from ' + money(r.total), '(Website estimate only. Final quote confirmed by MDG.)');
     }
     L.push('', 'MY DETAILS', 'Name: ' + name, 'Email: ' + f.email.value.trim());

@@ -30,7 +30,7 @@ Wix menu names change from time to time; if they differ, search Wix's help centr
 |---|---|
 | Page titles & descriptions | Written for each page around what brides and event clients actually search ("bridal makeup Brisbane", "wedding hair and makeup Brisbane", "formal hair and makeup Brisbane"), within Google's length limits. The current site has generic titles ("Home \| MDG Makeup") and no descriptions. |
 | Same page addresses | /about-us, /our-services, /our-pricing, /make-up-hair, /photography and /contact stay exactly as they are, so nothing is lost when you switch. |
-| Business details for Google | Structured data (schema.org) describing MDG as a beauty and hair business in Albany Creek serving Brisbane, with phone, email, Instagram, founder, services and prices. This helps Google show your business details and can enable richer results. |
+| Business details for Google | Structured data (schema.org) describing MDG as a beauty and hair business serving Greater Brisbane and surrounds, with phone, email, Instagram, founder, services and prices. This helps Google show your business details and can enable richer results. |
 | FAQ | The pricing page answers 9 real questions (trials, deposits, travel, early starts, extensions) with FAQ structured data. |
 | Prices as text | The price lists are real text, not just images. Google can't read prices inside images; now it can, and so can screen readers. |
 | Image descriptions | All 216 portfolio photos have accurate, unique descriptions (alt text), which helps them appear in Google Images. |
@@ -71,7 +71,7 @@ For a local service business, the biggest wins are off-site. In rough order of i
 This is what appears in Google Maps and the "map pack" when someone searches "bridal makeup artist near me".
 1. Create or claim it at https://business.google.com.
 2. Set it up as a **service-area business**: hide the street address and list the areas you actually
-   travel to (e.g. Brisbane, Albany Creek, Moreton Bay suburbs).
+   travel to (e.g. Brisbane, Moreton Bay, Logan, Ipswich, Redland City).
 3. Primary category **"Make-up artist"**; add any secondary categories that genuinely fit
    (for example hair-related or photography categories offered in the list).
 4. Use exactly the same name, phone and website as the site: **MDG Makeup & Hair · 0410 616 408 ·

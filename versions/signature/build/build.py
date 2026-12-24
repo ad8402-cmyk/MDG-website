@@ -205,7 +205,7 @@ def about():
 
 # =====================================================================  BRIDAL
 def service_ld(name, desc, url, offers):
-    return {"@type": "Service", "name": name, "description": desc, "url": SITE + url, "provider": {"@id": BIZ}, "areaServed": {"@type": "City", "name": "Brisbane"},
+    return {"@type": "Service", "name": name, "description": desc, "url": SITE + url, "provider": {"@id": BIZ}, "areaServed": [{"@type": "AdministrativeArea", "name": "Greater Brisbane"}, {"@type": "City", "name": "Brisbane"}, {"@type": "AdministrativeArea", "name": "Moreton Bay"}, {"@type": "AdministrativeArea", "name": "Logan"}, {"@type": "AdministrativeArea", "name": "Ipswich"}, {"@type": "AdministrativeArea", "name": "Redland City"}],
             "offers": [{"@type": "Offer", "name": n, "price": p, "priceCurrency": "AUD"} for n, p in offers]}
 
 def tabs(groups):
@@ -266,8 +266,8 @@ def bridal():
   </div>''' % (eyebrow('How it works'), S('aisle'), pill('Start with step one', 'contact'), steps([
         ('mail', 'Enquire', 'Tell us your date, your location and who needs hair and makeup.',
          [('What to include', '<p>Your wedding date, where you&rsquo;ll be getting ready, and how many people need hair, makeup or both: bride, bridal party, mothers and flower girls.</p>'),
-          ('Travel', '<p>We are a mobile team based in Albany Creek. Travel starts from $55 and is quoted by location; parking and tolls are additional.</p>')]),
-        ('brush', 'Trial', 'A bridal hair &amp; makeup trial is $300, held on weekdays in Albany Creek.',
+          ('Travel', '<p>We are a mobile team travelling across Greater Brisbane and surrounds. Travel starts from $55 and is quoted by location; parking and tolls are additional.</p>')]),
+        ('brush', 'Trial', 'A bridal hair &amp; makeup trial is $300, held on weekdays.',
          [('Can the trial come to me?', '<p>Mobile trials are available with travel added.</p>')]),
         ('calendar', 'Secure your date', 'A 50% deposit secures your booking.',
          [('Minimum booking', '<p>Hair-only and makeup-only wedding-day services must form part of a group booking. Single-service bookings aren&rsquo;t available.</p>')]),
@@ -305,7 +305,7 @@ def bridal():
   </div>''' % (pic(em['img'], 'Emily with her bridesmaid on her wedding day', w=700), eyebrow('In a bride&rsquo;s words'), esc(em['q']))))
     b.append(sec('sec--stone prices', '''<div class="wrap prices__in">
     <div class="prices__head">%s<h2 id="prices-h" class="h-xl" data-reveal="up">Bridal %s</h2><p class="lede" data-reveal="up">Hair &amp; makeup for your wedding day. 2027 price list, Brisbane &amp; beyond.</p>
-      <p data-reveal="up">Trials are held on weekdays in Albany Creek. Mobile trials are available with travel added.</p>
+      <p data-reveal="up">Trials are held on weekdays. Mobile trials are available with travel added.</p>
       <div data-reveal="up">%s</div></div>
     <div class="prices__tables">%s%s</div>
   </div>''' % (eyebrow('Bridal makeup &amp; hair prices'), S('prices'), pill('See the full price list', 'our-pricing', 'ghost'),
@@ -417,7 +417,7 @@ def pricing():
     </div>
     <div class="objection__car" data-reveal="up">%s</div>
   </div>''' % (S('me?'), esc(FAQ[0][1]), carousel(['<div class="car__slide look">%s</div>' % thumb(i) for i in looks], 'Looks from the MDG portfolio', 'car--looks')), 'ob-h'))
-    proc = [('mail', 'Enquire', 'Tell us your date, your location and who needs hair and makeup.'), ('brush', 'Trial', 'Bridal trial $300, weekdays in Albany Creek.'),
+    proc = [('mail', 'Enquire', 'Tell us your date, your location and who needs hair and makeup.'), ('brush', 'Trial', 'Bridal trial $300, on weekdays.'),
             ('calendar', 'Secure your date', 'A 50% deposit secures your booking.'), ('card', 'Balance', 'The wedding balance is due one week prior.'), ('sparkle', 'Your day', 'We come to you.')]
     b.append(sec('sec--blush booking', '''<div class="wrap">
     <h2 id="i5-h" class="h-xl center" data-reveal="up">How booking %s</h2>
@@ -451,7 +451,7 @@ def pricing():
   </div>''' % (S('date'), pill('Check your date', 'contact'), pill('Ask a question', 'contact', 'light')), 'sc-h'))
     b.append(sec('sec--stone prices prices--full', '''<div class="wrap">
     <div class="prices__headrow">%s<h2 id="prices-h" class="h-xl" data-reveal="up">The full %s list</h2>
-    <p class="lede" data-reveal="up">Trials are held on weekdays in Albany Creek. Mobile trials are available with travel added.</p></div>
+    <p class="lede" data-reveal="up">Trials are held on weekdays. Mobile trials are available with travel added.</p></div>
     <div class="prices__3">
       <div>%s%s</div>
       <div>%s<p class="ptable__incl" data-reveal="up"><strong>Your appointment includes:</strong> luxury skin prep, long-wearing makeup and custom lashes; personalised styling, face-framing trimming if needed, and a touch-up kit.</p></div>
@@ -556,7 +556,7 @@ def services():
     ]
     b = []
     b.append(phero('Ways to work with us', 'Makeup &amp; Hair %s in Brisbane' % S('Services'),
-        '<p class="lede">Bridal makeup and hair, formals and events, editorial shoots, hairstyling and photography. Mobile across Brisbane &amp; beyond from Albany Creek.</p>',
+        '<p class="lede">Bridal makeup and hair, formals and events, editorial shoots, hairstyling and photography. Mobile across Greater Brisbane &amp; surrounds.</p>',
         after='<div aria-hidden="true">%s</div>' % ticker(None, 'ticker--soft', 60), cls='phero--center'))
     for n, (id_, eb, title, text, prices, links, im) in enumerate(rows):
         b.append('''<section class="sec svc %s" id="%s" aria-labelledby="%s-h">
@@ -645,7 +645,7 @@ def contact():
 # =====================================================================  PRIVACY
 def privacy():
     secs = [
-        ('Who we are', '<p>This website is run by MDG Makeup &amp; Hair, a mobile makeup and hair team based in Albany Creek, Brisbane, QLD 4035, Australia. You can reach us on <a href="tel:+61410616408">0410 616 408</a> or at <a href="mailto:%s">%s</a>.</p>' % (EMAIL, EMAIL)),
+        ('Who we are', '<p>This website is run by MDG Makeup &amp; Hair, a mobile makeup and hair team serving Greater Brisbane and surrounds. You can reach us on <a href="tel:+61410616408">0410 616 408</a> or at <a href="mailto:%s">%s</a>.</p>' % (EMAIL, EMAIL)),
         ('Information we collect', '<p>We only collect what you choose to give us when you enquire or book, whether through the forms on this website, by email, by phone or on Instagram. That is usually:</p><ul><li>your name</li><li>your email address and phone number</li><li>your event date and location</li><li>the services you are interested in</li><li>anything else you tell us in your message</li></ul>'),
         ('How we use it', '<p>We use your details to respond to your enquiry, prepare a quote, and manage and deliver your booking. We do not use them for anything unrelated to your enquiry or booking.</p>'),
         ('How it is sent', '<p>The forms on this website do not send your details to a website database. When you press send, your own email app opens with your enquiry filled in, and nothing is sent until you send that email yourself. This website does not use tracking, analytics or advertising cookies.</p>'),

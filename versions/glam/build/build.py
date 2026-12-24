@@ -48,25 +48,25 @@ def pic(rel, alt, cls="", lazy=True, sizes=None, img_cls="", extra=""):
 PAGES = {
     "index": dict(path="", nav="Home",
         title="Mobile Bridal Makeup & Hair Brisbane | MDG Makeup & Hair",
-        desc="Mobile makeup and hair team in Brisbane led by Marike de Groot, 26 years' experience. Bridal, formals, events and editorial: we come to you."),
+        desc="Mobile makeup and hair team led by Marike de Groot, 26 years' experience. Bridal, formals, events and editorial across Greater Brisbane & surrounds."),
     "about-us": dict(path="about-us", nav="About",
         title="About Our Brisbane Makeup & Hair Team | MDG Makeup & Hair",
-        desc="Meet Marike de Groot and the MDG team: Brisbane mobile makeup and hair artists for weddings, formals, events and editorial shoots."),
+        desc="Meet Marike de Groot and the MDG team: mobile makeup and hair artists for weddings, formals, events and editorial shoots across Greater Brisbane."),
     "our-services": dict(path="our-services", nav="Services",
         title="Bridal, Formal & Editorial Makeup and Hair | MDG Brisbane",
-        desc="Bridal makeup and hair, formals and events, editorial shoots, hairstyling with extensions, and photography. Mobile across Brisbane from Albany Creek."),
+        desc="Bridal makeup and hair, formals and events, editorial shoots, hairstyling with extensions, and photography. We come to you across Greater Brisbane."),
     "our-pricing": dict(path="our-pricing", nav="Pricing",
         title="Bridal & Formal Makeup and Hair Prices | MDG Brisbane",
-        desc="2027 prices: bride hair & makeup $395, bridal party $275 pp, formals from $170. Trials, travel from $55, deposits and FAQs."),
+        desc="2027 prices: bride hair & makeup $395, bridal party $275 pp, formals from $170. Mobile across Greater Brisbane & surrounds, travel from $55."),
     "make-up-hair": dict(path="make-up-hair", nav="Portfolio",
         title="Makeup & Hair Portfolio | MDG Makeup & Hair Brisbane",
-        desc="Portfolio of bridal, formal, event and editorial makeup and hair by MDG Makeup & Hair, a mobile team in Brisbane."),
+        desc="Portfolio of bridal, formal, event and editorial makeup and hair by MDG Makeup & Hair, a mobile team serving Greater Brisbane & surrounds."),
     "photography": dict(path="photography", nav="Photography",
         title="Portrait & Branding Photography Brisbane | MDG",
-        desc="Branding, content, milestone, formal and family photography by Marike de Groot, with makeup and hair as a one-stop shop in Brisbane."),
+        desc="Branding, content, milestone, formal and family photography by Marike de Groot, with makeup and hair as a one-stop shop across Greater Brisbane."),
     "contact": dict(path="contact", nav="Contact",
-        title="Contact & Book | MDG Makeup & Hair, Albany Creek Brisbane",
-        desc="Enquire or book MDG Makeup & Hair: call 0410 616 408 or email info@mdgmakeuphairbrisbane.com.au. Mobile across Brisbane from Albany Creek."),
+        title="Contact & Book | MDG Makeup & Hair, Greater Brisbane",
+        desc="Enquire or book MDG Makeup & Hair: call 0410 616 408 or email info@mdgmakeuphairbrisbane.com.au. Mobile across Greater Brisbane & surrounds."),
 }
 ORDER = ["index", "about-us", "our-services", "our-pricing", "make-up-hair", "photography", "contact"]
 href = lambda key: "./" if key == "index" else PAGES[key]["path"]
@@ -90,9 +90,9 @@ FORMAL_PRICES = [("Makeup", "$170"), ("Hairstyling", "$170", "from"), ("Hair & m
     ("Extra-long / very thick hair", "+$30"), ("Clip-in extension placement", "+$30")]
 
 FAQ = [
- ("Do you come to me?", "Yes: we are a mobile team based in Albany Creek and travel across Brisbane and beyond. Travel starts from $55, is quoted by location, and parking and tolls are additional."),
+ ("Do you come to me?", "Yes: we are a mobile team travelling across Greater Brisbane and surrounds. Travel starts from $55, is quoted by location, and parking and tolls are additional."),
  ("How much is bridal hair and makeup in Brisbane?", "Bride hair & makeup is $395; bridal party hair & makeup is $275 per person; mother of the bride/groom hair & makeup is $260."),
- ("Do you offer bridal trials?", "Yes: a bridal hair & makeup trial is $300, held on weekdays in Albany Creek. Mobile trials are available with travel added."),
+ ("Do you offer bridal trials?", "Yes: a bridal hair & makeup trial is $300, held on weekdays. Mobile trials are available with travel added."),
  ("Can I book only hair or only makeup for my wedding day?", "Hair-only and makeup-only wedding-day services must form part of a group booking; single-service bookings aren't available."),
  ("How do I secure my wedding date?", "A 50% deposit secures your booking, and the wedding balance is due one week before."),
  ("Is there a charge for early starts or public holidays?", "Starts before 6:00 am are +$100 per artist; public holidays are +15%."),
@@ -156,12 +156,12 @@ def offer(name, price, desc=None):
 def business_full():
     return {
         "@type": ["BeautySalon", "HairSalon"], "@id": BIZ_ID, "name": "MDG Makeup & Hair", "url": SITE,
-        "description": "Mobile makeup and hair team based in Albany Creek, Brisbane, led by Marike de Groot. Bridal, formals, events and editorial.",
+        "description": "Mobile makeup and hair team serving Greater Brisbane and surrounds, led by Marike de Groot. Bridal, formals, events and editorial.",
         "slogan": "Refined beauty. Personalised artistry.",
         "telephone": "+61 410 616 408", "email": EMAIL,
         "image": SITE + "assets/img/og-image.jpg", "logo": SITE + "assets/img/logo.png", "priceRange": "$$",
-        "address": {"@type": "PostalAddress", "addressLocality": "Albany Creek", "addressRegion": "QLD", "postalCode": "4035", "addressCountry": "AU"},
-        "areaServed": {"@type": "City", "name": "Brisbane"},
+        "address": {"@type": "PostalAddress", "addressLocality": "Brisbane", "addressRegion": "QLD", "addressCountry": "AU"},
+        "areaServed": [{"@type": "AdministrativeArea", "name": "Greater Brisbane"}, {"@type": "City", "name": "Brisbane"}, {"@type": "AdministrativeArea", "name": "Moreton Bay"}, {"@type": "AdministrativeArea", "name": "Logan"}, {"@type": "AdministrativeArea", "name": "Ipswich"}, {"@type": "AdministrativeArea", "name": "Redland City"}],
         "founder": {"@type": "Person", "name": "Marike de Groot", "jobTitle": "Head Make-up Artist and Hair Stylist"},
         "sameAs": [INSTA],
         "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Makeup and hair services", "itemListElement": [
@@ -180,7 +180,7 @@ def business_full():
 def business_ref():
     return {"@type": ["BeautySalon", "HairSalon"], "@id": BIZ_ID, "name": "MDG Makeup & Hair", "url": SITE,
             "telephone": "+61 410 616 408", "email": EMAIL,
-            "address": {"@type": "PostalAddress", "addressLocality": "Albany Creek", "addressRegion": "QLD", "postalCode": "4035", "addressCountry": "AU"}}
+            "address": {"@type": "PostalAddress", "addressLocality": "Brisbane", "addressRegion": "QLD", "addressCountry": "AU"}}
 
 def ld(key, crumb=None, extra=()):
     graph = []
@@ -268,7 +268,7 @@ def footer(key):
   <div class="wrap footer-grid">
     <div class="footer-brand">
       <a class="logo" href="./" aria-label="MDG Makeup &amp; Hair: home">{pic("img/logo.png", "MDG Makeup & Hair")}</a>
-      <p class="footer-note">A mobile makeup and hair team based in Albany Creek, travelling across Brisbane &amp; beyond.</p>
+      <p class="footer-note">A mobile makeup and hair team travelling across Greater Brisbane and surrounds.</p>
       <a class="insta" href="{INSTA}" rel="noopener">{ICON["insta"]}<span>@mdg_makeup_hair</span></a>
     </div>
     <nav class="footer-nav" aria-label="Footer">
@@ -282,7 +282,7 @@ def footer(key):
     <div class="footer-contact">
       <p class="footer-title">Enquiries</p>
       <address>
-        <p><strong>MDG Makeup &amp; Hair</strong><br>Albany Creek, Brisbane, QLD 4035, Australia</p>
+        <p><strong>MDG Makeup &amp; Hair</strong><br>Greater Brisbane &amp; surrounds</p>
         <p><a href="{PHONE_HREF}">{PHONE_DISPLAY}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p>
       </address>
     </div>
@@ -513,7 +513,7 @@ def quote_section(fid="quote"):
       <ul class="contact-list" role="list">
         <li>{ICON["phone"]}<a href="{PHONE_HREF}">{PHONE_DISPLAY}</a></li>
         <li>{ICON["mail"]}<a href="mailto:{EMAIL}">{EMAIL}</a></li>
-        <li>{ICON["pin"]}<span>Albany Creek, Brisbane, QLD 4035</span></li>
+        <li>{ICON["pin"]}<span>Greater Brisbane &amp; surrounds</span></li>
       </ul>
       <p class="fineprint">A 50% deposit secures your booking. See the <a href="our-pricing">price list</a> for travel and booking details.</p>
     </div>
@@ -591,7 +591,7 @@ def page_index():
   </div>
   <div class="hero-shade" aria-hidden="true"></div>
   <div class="wrap hero-inner" data-hero-inner>
-    <p class="eyebrow">MDG Makeup &amp; Hair &middot; Albany Creek, Brisbane</p>
+    <p class="eyebrow">MDG Makeup &amp; Hair &middot; Greater Brisbane</p>
     <h1><span class="h1-small">Mobile</span> <span class="h1-line">Bridal <span class="script">Makeup</span></span> <span class="h1-line"><span class="amp">&amp;</span> Hair</span> <span class="h1-small">in Brisbane</span></h1>
     <p class="hero-lead serif-accent">Refined beauty. Personalised artistry.</p>
     <p class="hero-sub">Weddings, formals, galas, events and editorial shoots: a calm, experienced team that comes to you.</p>
@@ -772,7 +772,7 @@ def page_services():
       </div>
     </article>''' for i, (sid, img, alt, t, ps, price, links) in enumerate(rows))
     return head("our-services", "Services") + page_hero("our-services", "Services", 'Makeup &amp; Hair <span class="script">Services</span> in Brisbane',
-        "Wedding makeup, formal hair and makeup, editorial work, hairstyling and photography. A mobile team from Albany Creek that travels to you.",
+        "Wedding makeup, formal hair and makeup, editorial work, hairstyling and photography. A mobile team that travels to you across Greater Brisbane.",
         "img/service-bridal.jpg", "", "50% 22%") + f'''<section class="section features">
   <div class="wrap">
     {body}
@@ -797,7 +797,7 @@ def page_pricing():
         <ul class="chips" role="list"><li>Luxury skin prep</li><li>Premium lashes</li><li>Hair padding</li><li>Veil &amp; clip-in placement</li><li>Body glow</li><li>Touch-up kit</li></ul></div>
       <div class="menu-notes">
         <p><strong>Minimum booking required.</strong> Hair-only and makeup-only wedding-day services must form part of a group booking (no single-service bookings).</p>
-        <p>Trials are held on weekdays in Albany Creek. Mobile trials are available with travel added.</p>
+        <p>Trials are held on weekdays. Mobile trials are available with travel added.</p>
       </div>
       <p class="menu-links"><a class="text-link" href="make-up-hair#bridal">Bridal portfolio {ICON["arrow"]}</a></p>
     </article>
@@ -897,7 +897,7 @@ def page_contact():
       <ul class="contact-cards" role="list">
         <li><a href="{PHONE_HREF}">{ICON["phone"]}<span><small>Call</small>{PHONE_DISPLAY}</span></a></li>
         <li><a href="mailto:{EMAIL}">{ICON["mail"]}<span><small>Email</small>{EMAIL}</span></a></li>
-        <li><div>{ICON["pin"]}<span><small>Based in</small>Albany Creek, Brisbane, QLD 4035</span></div></li>
+        <li><div>{ICON["pin"]}<span><small>Serving</small>Greater Brisbane &amp; surrounds</span></div></li>
         <li><a href="{INSTA}" rel="noopener">{ICON["insta"]}<span><small>Instagram</small>@mdg_makeup_hair</span></a></li>
       </ul>
       <p class="fineprint">Looking for prices first? See the <a href="our-pricing">price list and FAQs</a>, or browse <a href="make-up-hair">the portfolio</a>.</p>

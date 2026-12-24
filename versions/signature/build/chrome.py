@@ -3,14 +3,14 @@ import json
 from lib import *
 
 META = {
- 'index': ('Mobile Bridal Makeup & Hair Brisbane | MDG Makeup & Hair', "Mobile makeup and hair team in Brisbane led by Marike de Groot, 26 years' experience. Bridal, formals, events and editorial: we come to you.", 'Home'),
- 'about-us': ('About Our Brisbane Makeup & Hair Team | MDG Makeup & Hair', 'Meet Marike de Groot and the MDG team: Brisbane mobile makeup and hair artists for weddings, formals, events and editorial shoots.', 'About'),
- 'our-services': ('Bridal, Formal & Editorial Makeup and Hair | MDG Brisbane', 'Bridal makeup and hair, formals and events, editorial shoots, hairstyling with extensions, and photography. Mobile across Brisbane from Albany Creek.', 'Services'),
- 'our-pricing': ('Bridal & Formal Makeup and Hair Prices | MDG Brisbane', '2027 prices: bride hair & makeup $395, bridal party $275 pp, formals from $170. Trials, travel from $55, deposits and FAQs.', 'Price List'),
- 'make-up-hair': ('Makeup & Hair Portfolio | MDG Makeup & Hair Brisbane', 'Portfolio of bridal, formal, event and editorial makeup and hair by MDG Makeup & Hair, a mobile team in Brisbane.', 'Our Work'),
- 'photography': ('Portrait & Branding Photography Brisbane | MDG', 'Branding, content, milestone, formal and family photography by Marike de Groot, with makeup and hair as a one-stop shop in Brisbane.', 'Photography'),
- 'contact': ('Contact & Book | MDG Makeup & Hair, Albany Creek Brisbane', 'Enquire or book MDG Makeup & Hair: call 0410 616 408 or email info@mdgmakeuphairbrisbane.com.au. Mobile across Brisbane from Albany Creek.', 'Contact'),
- 'bridal': ('Bridal Makeup & Hair Brisbane | The MDG Bridal Package', 'Mobile bridal makeup and hair in Brisbane: bride from $395, bridal party $275 pp, trials in Albany Creek. Luxury skin prep, lashes and touch-up kit.', 'The Bridal Package'),
+ 'index': ('Mobile Bridal Makeup & Hair Brisbane | MDG Makeup & Hair', "Mobile makeup and hair team led by Marike de Groot, 26 years' experience. Bridal, formals, events and editorial across Greater Brisbane & surrounds.", 'Home'),
+ 'about-us': ('About Our Brisbane Makeup & Hair Team | MDG Makeup & Hair', 'Meet Marike de Groot and the MDG team: mobile makeup and hair artists for weddings, formals, events and editorial shoots across Greater Brisbane.', 'About'),
+ 'our-services': ('Bridal, Formal & Editorial Makeup and Hair | MDG Brisbane', 'Bridal makeup and hair, formals and events, editorial shoots, hairstyling with extensions, and photography. We come to you across Greater Brisbane.', 'Services'),
+ 'our-pricing': ('Bridal & Formal Makeup and Hair Prices | MDG Brisbane', '2027 prices: bride hair & makeup $395, bridal party $275 pp, formals from $170. Mobile across Greater Brisbane & surrounds, travel from $55.', 'Price List'),
+ 'make-up-hair': ('Makeup & Hair Portfolio | MDG Makeup & Hair Brisbane', 'Portfolio of bridal, formal, event and editorial makeup and hair by MDG Makeup & Hair, a mobile team serving Greater Brisbane & surrounds.', 'Our Work'),
+ 'photography': ('Portrait & Branding Photography Brisbane | MDG', 'Branding, content, milestone, formal and family photography by Marike de Groot, with makeup and hair as a one-stop shop across Greater Brisbane.', 'Photography'),
+ 'contact': ('Contact & Book | MDG Makeup & Hair, Greater Brisbane', 'Enquire or book MDG Makeup & Hair: call 0410 616 408 or email info@mdgmakeuphairbrisbane.com.au. Mobile across Greater Brisbane & surrounds.', 'Contact'),
+ 'bridal': ('Bridal Makeup & Hair Brisbane | The MDG Bridal Package', 'Mobile bridal makeup and hair in Brisbane: bride from $395, bridal party $275 pp, trials on weekdays. Luxury skin prep, lashes and touch-up kit.', 'The Bridal Package'),
  'formals-events': ('Formal & Event Makeup and Hair Brisbane | MDG', 'Formal, gala, corporate and special-occasion makeup and hair in Brisbane: makeup $170, hair from $170, both from $340. We come to you.', 'Formals & Events'),
  'privacy-policy': ('Privacy Policy | MDG Makeup & Hair', 'How MDG Makeup & Hair handles the personal details you share when you enquire or book.', 'Privacy Policy'),
 }
@@ -27,15 +27,15 @@ def business_full():
      "slogan": "Refined beauty. Personalised artistry.",
      "telephone": "+61 410 616 408", "email": EMAIL, "image": SITE + "assets/img/og-image.jpg", "logo": SITE + "assets/img/logo.png",
      "priceRange": "$$",
-     "address": {"@type": "PostalAddress", "addressLocality": "Albany Creek", "addressRegion": "QLD", "postalCode": "4035", "addressCountry": "AU"},
-     "areaServed": {"@type": "City", "name": "Brisbane"},
+     "address": {"@type": "PostalAddress", "addressLocality": "Brisbane", "addressRegion": "QLD", "addressCountry": "AU"},
+     "areaServed": [{"@type": "AdministrativeArea", "name": "Greater Brisbane"}, {"@type": "City", "name": "Brisbane"}, {"@type": "AdministrativeArea", "name": "Moreton Bay"}, {"@type": "AdministrativeArea", "name": "Logan"}, {"@type": "AdministrativeArea", "name": "Ipswich"}, {"@type": "AdministrativeArea", "name": "Redland City"}],
      "founder": {"@type": "Person", "name": "Marike de Groot", "jobTitle": "Head Make-up Artist and Hair Stylist"},
      "sameAs": [IG],
      "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Makeup and hair services", "itemListElement": [
         {"@type": "OfferCatalog", "name": "Bridal makeup & hair", "itemListElement": [
             offer("Bride hair & makeup", "395"), offer("Bridal party hair & makeup", "275", "Per person"), offer("Mother hair & makeup", "260"),
             offer("Bride makeup only", "200", "Must form part of a group booking"), offer("Bride hair only", "200", "Must form part of a group booking"),
-            offer("Bridal hair & makeup trial", "300", "Held on weekdays in Albany Creek; mobile trials available with travel added"), offer("Flower girl", "95")]},
+            offer("Bridal hair & makeup trial", "300", "Held on weekdays; mobile trials available with travel added"), offer("Flower girl", "95")]},
         {"@type": "OfferCatalog", "name": "Formals & events", "itemListElement": [
             offer("Formal and event makeup", "170"), offer("Formal and event hairstyling", "170", "From $170"), offer("Formal and event hair & makeup", "340", "From $340")]},
         {"@type": "OfferCatalog", "name": "Editorial makeup & hair", "itemListElement": [{"@type": "Offer", "description": "Quoted individually", "itemOffered": {"@type": "Service", "name": "Editorial makeup & hair for fashion editorials, campaigns, modelling test shoots and branding shoots"}}]},
@@ -51,7 +51,7 @@ def ld(slug, extra):
     else:
         graph += [{"@type": ["BeautySalon", "HairSalon"], "@id": BIZ, "name": "MDG Makeup & Hair", "url": SITE, "telephone": "+61 410 616 408", "email": EMAIL,
                    "image": SITE + "assets/img/og-image.jpg", "priceRange": "$$",
-                   "address": {"@type": "PostalAddress", "addressLocality": "Albany Creek", "addressRegion": "QLD", "postalCode": "4035", "addressCountry": "AU"}},
+                   "address": {"@type": "PostalAddress", "addressLocality": "Brisbane", "addressRegion": "QLD", "addressCountry": "AU"}},
                   {"@type": "BreadcrumbList", "itemListElement": [
                       {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
                       {"@type": "ListItem", "position": 2, "name": META[slug][2], "item": SITE + slug}]}]
@@ -105,11 +105,11 @@ def footer():
   </div>
   <div class="ftr__mark" aria-hidden="true"><span class="ftr__mdg" data-parallax="-0.04">MDG</span><span class="ftr__script script">Makeup &amp; Hair</span></div>
   <div class="wrap ftr__cols">
-    <div class="ftr__col ftr__intro"><p class="ftr__tag">Refined beauty. Personalised artistry.</p><p>A mobile makeup and hair team based in Albany Creek, travelling across Brisbane &amp; beyond.</p>%s</div>
+    <div class="ftr__col ftr__intro"><p class="ftr__tag">Refined beauty. Personalised artistry.</p><p>A mobile makeup and hair team travelling across Greater Brisbane and surrounds.</p>%s</div>
     <nav class="ftr__col" aria-label="Quick links"><h2 class="ftr__h">Quick links</h2><ul><li><a href="./">Home</a></li><li><a href="make-up-hair">Our Work</a></li><li><a href="our-pricing">Price List</a></li><li><a href="about-us">About</a></li><li><a href="contact">Contact</a></li></ul></nav>
     <nav class="ftr__col" aria-label="Ways to work with us"><h2 class="ftr__h">Ways to work with us</h2><ul><li><a href="bridal">Bridal Package</a></li><li><a href="formals-events">Formals &amp; Events</a></li><li><a href="our-services#editorial">Editorial &amp; Photography</a></li><li><a href="photography">Photography</a></li><li><a href="our-services">All services</a></li></ul></nav>
     <div class="ftr__col"><h2 class="ftr__h">Get in touch</h2>
-      <address class="ftr__nap"><strong>MDG Makeup &amp; Hair</strong><br>Albany Creek, Brisbane, QLD 4035<br><a href="tel:+61410616408">0410 616 408</a><br><a class="ftr__mail" href="mailto:%s">%s</a><br><a href="%s" rel="noopener">Instagram @mdg_makeup_hair</a></address>
+      <address class="ftr__nap"><strong>MDG Makeup &amp; Hair</strong><br>Greater Brisbane &amp; surrounds<br><a href="tel:+61410616408">0410 616 408</a><br><a class="ftr__mail" href="mailto:%s">%s</a><br><a href="%s" rel="noopener">Instagram @mdg_makeup_hair</a></address>
     </div>
   </div>
   <div class="wrap ftr__base"><p>&copy; 2025 Marike De Groot. All Rights Reserved.</p><p><a href="privacy-policy">Privacy Policy</a></p></div>

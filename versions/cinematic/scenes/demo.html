@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Scenes demo: MDG Cinematic (internal)</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #121317; color: #FFFBF3; font: 15px/1.5 system-ui, sans-serif; }
+  header { padding: 28px 24px 8px; max-width: 1200px; margin: auto; }
+  h1 { font-size: 20px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 6px; }
+  h2 { font-size: 15px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; margin: 0; color: #FCBCB2; }
+  p { margin: 0; color: #b9b6b0; }
+  section { padding: 28px 0 8px; }
+  .bar { max-width: 1200px; margin: 0 auto; padding: 0 24px 12px; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+  .bar h2 { margin-right: 12px; }
+  .frame { position: relative; width: 100%; height: min(82vh, 820px); background: #121317; overflow: hidden; }
+  #kit, #gallery { background: linear-gradient(180deg, #1a1c21, #25282f); }   /* these two canvases are transparent */
+  .full .frame { height: 100vh; }
+  .full header, .full .bar, .full footer { display: none; }
+  .full section { padding: 0; }
+  button { font: inherit; color: #FFFBF3; background: #25282f; border: 1px solid #3a3e47; border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+  button:hover, button:focus-visible { border-color: #FCBCB2; outline: none; }
+  .sw { width: 28px; height: 28px; padding: 0; border-radius: 50%; }
+  label { display: inline-flex; gap: 8px; align-items: center; color: #b9b6b0; }
+  input[type=range] { width: 180px; accent-color: #FCBCB2; }
+  output { color: #e3c9a1; min-width: 14ch; font-variant-numeric: tabular-nums; }
+  footer { max-width: 1200px; margin: auto; padding: 24px; color: #8d8f92; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Scenes demo</h1>
+  <p>The three interactive 3D scenes on their own, with the real assets. <span id="support"></span></p>
+</header>
+
+<section data-scene="stage">
+  <div class="bar"><h2>Stage</h2>
+    <label>setProgress <input type="range" min="0" max="1" step="0.01" value="0" data-progress="stage"></label>
+    <span data-selects="stage"></span><output data-out="stage"></output></div>
+  <div class="frame" id="stage"></div>
+</section>
+
+<section data-scene="kit">
+  <div class="bar"><h2>The Kit</h2>
+    <button data-kit="lipstick">Lipstick</button><button data-kit="compact">Compact</button><button data-kit="brush">Brush</button><button data-kit="palette">Palette</button><button data-kit="none">Reset</button>
+    <button class="sw" data-kit="shade:#b0344a" style="background:#b0344a" aria-label="Shade: rose"></button>
+    <button class="sw" data-kit="shade:#8e1f2f" style="background:#8e1f2f" aria-label="Shade: deep red"></button>
+    <button class="sw" data-kit="shade:#c9766a" style="background:#c9766a" aria-label="Shade: nude"></button>
+    <button class="sw" data-kit="shade:#d2506c" style="background:#d2506c" aria-label="Shade: pink"></button>
+    <button class="sw" data-kit="shade:#6e2a3a" style="background:#6e2a3a" aria-label="Shade: berry"></button>
+    <label>setProgress <input type="range" min="0" max="1" step="0.01" value="0.5" data-progress="kit"></label>
+    <output data-out="kit"></output></div>
+  <div class="frame" id="kit"></div>
+</section>
+
+<section data-scene="gallery">
+  <div class="bar"><h2>The Looks</h2>
+    <span data-selects="gallery"></span>
+    <label>setProgress <input type="range" min="0" max="1" step="0.01" value="0.5" data-progress="gallery"></label>
+    <output data-out="gallery"></output></div>
+  <div class="frame" id="gallery"></div>
+</section>
+
+<footer>Drag sideways to turn; click an object or the front panel. Vertical swipes scroll the page. Internal test page, not linked from the site.</footer>
+
+<script type="module">
+  const q = new URLSearchParams(location.search);
+  const only = q.get('only');
+  if (q.has('full')) document.body.classList.add('full');
+  const V = '../../../assets/video/cinematic/';
+  const names = ['bridal', 'formals', 'editorial', 'hair', 'makeup', 'bridal-party', 'photography', 'artist'];
+  const label = n => n.replace('-', ' ').replace(/^./, c => c.toUpperCase());
+  const item = n => ({ id: n, label: label(n), poster: V + 'reel-' + n + '.webp', video: q.has('novideo') ? undefined : V + 'reel-' + n + '.mp4' });
+  const out = (k, t) => { document.querySelector(`[data-out="${k}"]`).textContent = t; };
+  const S = window.__scenes = { ready: {}, events: [] };
+
+  // ?site=1 uses the exact items the home page passes (read from ../index.html) instead of the eight reels.
+  let site = null;
+  if (q.has('site')) try {
+    const doc = new DOMParser().parseFromString(await (await fetch('../index.html')).text(), 'text/html');
+    const fix = u => u && new URL(u, new URL('../', location.href)).href;
+    site = JSON.parse(doc.getElementById('cine-data').textContent);
+    for (const k of ['stage', 'looks']) site[k] = site[k].map(i => ({ ...i, poster: fix(i.poster), video: q.has('novideo') ? undefined : fix(i.video), href: fix(i.href) }));
+  } catch (e) { site = null; }
+
+  const mod = await import('./scenes.min.js');
+  S.mod = mod;
+  document.getElementById('support').textContent = 'supported(): ' + mod.supported();
+  for (const s of document.querySelectorAll('section')) if (only && s.dataset.scene !== only) s.remove();
+
+  const buttons = (k, items) => {
+    const host = document.querySelector(`[data-selects="${k}"]`);
+    items.forEach((it, i) => { const b = document.createElement('button'); b.textContent = it.label; b.onclick = () => S[k].select(i); host.append(b, ' '); });
+  };
+  const mounts = {
+    async stage() {
+      const items = site ? site.stage : names.slice(0, +(q.get('n') || 5)).map(item);
+      S.stage = await mod.mountStage(document.getElementById('stage'), { items, onReady: () => { S.ready.stage = true; out('stage', 'ready'); } });
+      buttons('stage', items);
+    },
+    async kit() {
+      S.kit = await mod.mountKit(document.getElementById('kit'), {
+        onChange: e => { S.events.push({ kit: e }); out('kit', (e.object || 'none') + (e.open ? ' open' : ' closed')); },
+        onReady: () => { S.ready.kit = true; }
+      });
+      document.querySelectorAll('[data-kit]').forEach(b => { b.onclick = () => S.kit.select(b.dataset.kit); });
+    },
+    async gallery() {
+      const items = site ? site.looks : names.slice(0, +(q.get('n') || 8)).map(item);
+      S.gallery = await mod.mountGallery(document.getElementById('gallery'), {
+        items, autoRotate: !q.has('noauto'),
+        onSelect: (i, d) => { S.events.push({ gallery: d }); out('gallery', items[i].label + ' (' + d.reason + ')'); },
+        onReady: () => { S.ready.gallery = true; }
+      });
+      buttons('gallery', items);
+    }
+  };
+  S.mounts = mounts;
+  if (mod.supported() || q.has('force')) for (const k of Object.keys(mounts)) if (!only || only === k) await mounts[k]();
+  document.querySelectorAll('[data-progress]').forEach(r => { r.oninput = () => S[r.dataset.progress] && S[r.dataset.progress].setProgress(+r.value); });
+  S.done = true;
+</script>
+</body>
+</html>

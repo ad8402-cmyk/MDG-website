@@ -1,0 +1,20 @@
+/* Written by build/palette.py. Edit the tables there, not this file. */
+:root,[data-shade="coral"]{--f1:#ff5d47;--f1i:#2b0410;--f1p:#3a0512;--f2:#5b0d1d;--f2i:#ffe9dc;--f2p:#ff5d47;--f3:#ffb08a;--f3i:#2b0410;--f3p:#c41150;--f4:#c41150;--f4i:#ffffff;--f4p:#ffb08a;--f5:#ff7d1f;--f5i:#2b0410;--f5p:#4c1640;--p1:#c41150;--p2:#ffb08a;--p3:#5b0d1d;--logo:brightness(0)}
+[data-shade="oxblood"]{--f1:#5b0d1d;--f1i:#ffe9dc;--f1p:#ff5d47;--f2:#ff5d47;--f2i:#2b0410;--f2p:#3a0512;--f3:#e8bfa4;--f3i:#2b0410;--f3p:#a5341d;--f4:#a5341d;--f4i:#ffffff;--f4p:#ffb08a;--f5:#ffb08a;--f5i:#2b0410;--f5p:#c41150;--p1:#c41150;--p2:#a5341d;--p3:#ffb08a;--logo:brightness(0) invert(1)}
+[data-shade="brick"]{--f1:#a5341d;--f1i:#ffffff;--f1p:#ffb08a;--f2:#ffb08a;--f2i:#2b0410;--f2p:#c41150;--f3:#5b0d1d;--f3i:#ffe9dc;--f3p:#ff5d47;--f4:#ff7d1f;--f4i:#2b0410;--f4p:#4c1640;--f5:#e8bfa4;--f5i:#2b0410;--f5p:#a5341d;--p1:#5b0d1d;--p2:#c41150;--p3:#ffb08a;--logo:brightness(0) invert(1)}
+[data-shade="peach"]{--f1:#ffb08a;--f1i:#2b0410;--f1p:#c41150;--f2:#c41150;--f2i:#ffffff;--f2p:#ffb08a;--f3:#ff7d1f;--f3i:#2b0410;--f3p:#4c1640;--f4:#4c1640;--f4i:#ffe9dc;--f4p:#ff7d1f;--f5:#ff5d47;--f5i:#2b0410;--f5p:#3a0512;--p1:#ff5d47;--p2:#ff7d1f;--p3:#c41150;--logo:brightness(0)}
+[data-shade="tangerine"]{--f1:#ff7d1f;--f1i:#2b0410;--f1p:#4c1640;--f2:#4c1640;--f2i:#ffe9dc;--f2p:#ff7d1f;--f3:#ffb08a;--f3i:#2b0410;--f3p:#c41150;--f4:#c41150;--f4i:#ffffff;--f4p:#ffb08a;--f5:#ff5d47;--f5i:#2b0410;--f5p:#3a0512;--p1:#c41150;--p2:#ffb08a;--p3:#4c1640;--logo:brightness(0)}
+[data-shade="raspberry"]{--f1:#c41150;--f1i:#ffffff;--f1p:#ffb08a;--f2:#ffb08a;--f2i:#2b0410;--f2p:#c41150;--f3:#4c1640;--f3i:#ffe9dc;--f3p:#ff7d1f;--f4:#ff5d47;--f4i:#2b0410;--f4p:#3a0512;--f5:#e8bfa4;--f5i:#2b0410;--f5p:#a5341d;--p1:#4c1640;--p2:#a5341d;--p3:#ff5d47;--logo:brightness(0) invert(1)}
+[data-shade="plum"]{--f1:#4c1640;--f1i:#ffe9dc;--f1p:#ff7d1f;--f2:#ff7d1f;--f2i:#2b0410;--f2p:#4c1640;--f3:#e8bfa4;--f3i:#2b0410;--f3p:#a5341d;--f4:#c41150;--f4i:#ffffff;--f4p:#ffb08a;--f5:#ffb08a;--f5i:#2b0410;--f5p:#c41150;--p1:#c41150;--p2:#875125;--p3:#ff7d1f;--logo:brightness(0) invert(1)}
+[data-shade="bronze"]{--f1:#875125;--f1i:#ffffff;--f1p:#ffb08a;--f2:#e8bfa4;--f2i:#2b0410;--f2p:#a5341d;--f3:#5b0d1d;--f3i:#ffe9dc;--f3p:#ff5d47;--f4:#ff7d1f;--f4i:#2b0410;--f4p:#4c1640;--f5:#ffb08a;--f5i:#2b0410;--f5p:#c41150;--p1:#5b0d1d;--p2:#a5341d;--p3:#e8bfa4;--logo:brightness(0) invert(1)}
+[data-shade="nude"]{--f1:#e8bfa4;--f1i:#2b0410;--f1p:#a5341d;--f2:#a5341d;--f2i:#ffffff;--f2p:#ffb08a;--f3:#ff5d47;--f3i:#2b0410;--f3p:#3a0512;--f4:#5b0d1d;--f4i:#ffe9dc;--f4p:#ff5d47;--f5:#875125;--f5i:#ffffff;--f5p:#ffb08a;--p1:#ff5d47;--p2:#ff7d1f;--p3:#a5341d;--logo:brightness(0)}
+.s-oxblood{--bg:#5b0d1d;--ink:#ffe9dc;--pop:#ff5d47}
+.s-brick{--bg:#a5341d;--ink:#ffffff;--pop:#ffb08a}
+.s-coral{--bg:#ff5d47;--ink:#2b0410;--pop:#3a0512}
+.s-peach{--bg:#ffb08a;--ink:#2b0410;--pop:#c41150}
+.s-tangerine{--bg:#ff7d1f;--ink:#2b0410;--pop:#4c1640}
+.s-raspberry{--bg:#c41150;--ink:#ffffff;--pop:#ffb08a}
+.s-plum{--bg:#4c1640;--ink:#ffe9dc;--pop:#ff7d1f}
+.s-bronze{--bg:#875125;--ink:#ffffff;--pop:#ffb08a}
+.s-nude{--bg:#e8bfa4;--ink:#2b0410;--pop:#a5341d}
+.paper{--bg:#f6e6db;--ink:#2b0410;--pop:#5b0d1d}

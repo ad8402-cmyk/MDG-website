@@ -32,6 +32,8 @@ AREA = "Greater Brisbane &amp; surrounds"
 
 e = lambda s: html.escape(s, quote=True)
 PHOTOS = json.load(open(os.path.join(ASSETS_DIR, "data", "photos.json")))
+for _p in PHOTOS:  # this one was saved from a phone screen; use only the photograph inside it
+    if _p["file"] == "gallery/photography-023.png": _p.update(file="gallery/clean/photography-023.jpg", thumb="gallery/clean/thumbs/photography-023.jpg")
 
 # ---------------------------------------------------------------- images
 _size_cache = {}

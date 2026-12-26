@@ -12,7 +12,6 @@ sz = lambda url: mdg.size(url)
 # where to look in a photo when a film frame has to crop it (object-position)
 FOCUS = {"make-up-hair-007": "42% 30%", "make-up-hair-021": "66% 50%", "make-up-hair-023": "30% 50%", "make-up-hair-028": "62% 50%", "make-up-hair-048": "62% 40%",
          "make-up-hair-049": "44% 50%", "make-up-hair-121": "42% 50%", "make-up-hair-135": "50% 50%", "make-up-hair-119": "50% 40%", "make-up-hair-020": "70% 50%", "photography-030": "50% 50%"}
-SCREENSHOTS = {"photography-023"}  # saved from a phone screen: link to our clean crop instead
 name = lambda p: os.path.basename(p["file"]).rsplit(".", 1)[0]
 num = lambda p: name(p).rsplit("-", 1)[1].lstrip("0")
 
@@ -21,7 +20,7 @@ def fr(p, marks="", lazy=True, edge=""):
     n = name(p); s = f"img/s/{n}.webp"; l = f"img/l/{n}.webp"; w, h = sz(s); W, H = sz(l); wide = W / H > 1.2
     cls = "fr wide" if wide else "fr"; pos = FOCUS.get(n, "50% 50%" if wide else "50% 22%")
     note = f'<span class="edge" aria-hidden="true"><b>{num(p)}</b>{edge}</span><span class="edge low" aria-hidden="true"><b>{num(p)}A</b></span>'
-    return (f'<li class="{cls}" data-c="{p["category"]}" style="--p:{pos}"><a href="{l if n in SCREENSHOTS else A + p["file"]}" data-l="{l}" data-w="{W}" data-h="{H}">'
+    return (f'<li class="{cls}" data-c="{p["category"]}" style="--p:{pos}"><a href="{A + p["file"]}" data-l="{l}" data-w="{W}" data-h="{H}">'
             f'<img src="{s}" alt="{e(p["alt"])}" width="{w}" height="{h}" decoding="async"{" loading=lazy" if lazy else ""}></a>{note}{marks}</li>')
 
 def ringed(text="", seed=1, wide=False, at="tr"):

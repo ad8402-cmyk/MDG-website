@@ -239,9 +239,9 @@ def wall(ps, cls="", bigs=(), eager=6):
     out = []
     order = {p["file"]: i for i, p in enumerate(ps)}
     for i, p in enumerate(ps):
-        c = ACC[p["file"]][0]; n = os.path.splitext(os.path.basename(p["file"]))[0]; g = i in bigs; t = "gallery/thumbs/" + n + ".jpg"
+        c = ACC[p["file"]][0]; n = os.path.splitext(os.path.basename(p["file"]))[0]; g = i in bigs; t = p["thumb"]
         w, h = mdg.size(A + t)
-        im = f'<picture><source type="image/webp" srcset="{A}gallery/thumbs/{n}.webp"><img src="{A}{t}" alt="{e(p["alt"])}" width="{w}" height="{h}" decoding="async" loading="lazy"></picture>'
+        im = f'<picture><source type="image/webp" srcset="{A}{t[:-4]}.webp"><img src="{A}{t}" alt="{e(p["alt"])}" width="{w}" height="{h}" decoding="async" loading="lazy"></picture>'
         out.append(f'<a class="shot{" big" if g else ""}" href="{A}{p["file"]}" data-cat="{p["category"]}" data-n="{i}" style="--c:{c};--i:{palette.ink(c)}">{im}</a>')
     return f'<div class="wall {cls}" data-wall>{"".join(out)}</div>'
 VIEW = """<dialog class="view" data-view aria-label="Photo viewer"><button class="view-shut" type="button" data-shut>Close</button><div class="view-in"><figure><div class="view-img"><img alt="" width="1200" height="1800" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></div><figcaption aria-live="polite"></figcaption></figure><div class="view-nav"><button type="button" data-prev aria-label="Previous photo">Back</button><button type="button" data-next aria-label="Next photo">Next</button></div></div></dialog>"""

@@ -16,15 +16,10 @@ IMG = os.path.join(OUT, "img")
 
 def is_wide(w, h): return w / h > 1.2
 
-# photos that only exist as a screenshot: keep the picture, leave the phone around it (left, top, right, bottom)
-CROP = {"photography-023": (4, 209, 596, 950)}
-
 def frame(p):
     src = os.path.join(mdg.ASSETS_DIR, p["file"])
     name = os.path.basename(p["file"]).rsplit(".", 1)[0]
     im = Image.open(src).convert("RGB")
-    if name in CROP:
-        k = im.width / 601; im = im.crop([round(v * k) for v in CROP[name]])
     w, h = im.size
     bw, bh = (720, 480) if is_wide(w, h) else (360, 480)
     k = min(1, max(bw / w, bh / h))

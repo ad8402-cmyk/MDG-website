@@ -1,0 +1,5 @@
+/* Contact: the print turns over, and an estimate ticked on the price list arrives in the message. */
+const d = document, fl = d.querySelector("[data-flip]");
+if (fl) { const b = fl.querySelector(".flip-btn"), A = fl.querySelector(".flip-a"), B = fl.querySelector(".flip-b"); fl.classList.add("ready"); B.inert = true; b.addEventListener("click", () => { const on = fl.classList.toggle("over"); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Turn it back" : "Turn the photo over"; A.inert = on; B.inert = !on; }); }
+try { const s = JSON.parse(sessionStorage.getItem("mdg-estimate") || "null"), m = d.getElementById("f-msg"); if (s && m && !m.value) { m.value = "From the price list:\n" + s.lines.map(l => `- ${l[0]}: ${l[1]}`).join("\n") + `\nEstimate ${s.total}, plus travel.\n\n`; m.rows = Math.min(14, s.lines.length + 6);
+  const pick = v => { const c = d.querySelector(`input[name=Services][value="${v}"]`); if (c) c.checked = true; }; if (s.kinds.includes("bridal") || s.kinds.includes("single")) pick("Bridal"); if (s.kinds.includes("trial")) pick("Trial"); if (s.kinds.includes("formal")) pick("Formal or event"); } } catch (e) {}

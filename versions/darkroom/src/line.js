@@ -1,0 +1,22 @@
+/* The drying line: each print is a pendulum on a peg. Touch, flick or drag one and its neighbours feel it. */
+const DR = window.DR, d = document, wrap = d.querySelector("[data-line]"), svg = wrap.querySelector("svg"), hangs = [...wrap.querySelectorAll(".hang")];
+const st = hangs.map((li, i) => ({ li, card: li.querySelector(".card"), peg: li.querySelector(".peg"), a: 0, v: 0, rest: [-.018, .014, -.010, .020][i], hold: null })); let rows = [], raf = 0, last = 0, wave = 0, wv = 0, on = false;
+const measure = () => { const b = wrap.getBoundingClientRect(); svg.setAttribute("viewBox", `0 0 ${b.width} ${b.height}`); rows = [];
+  st.forEach(s => { const r = s.li.getBoundingClientRect(); s.x = r.left - b.left + s.peg.offsetLeft + 8; s.y = r.top - b.top; s.len = s.card.offsetHeight; let row = rows.find(q => Math.abs(q.top - s.y) < 130); if (!row) rows.push(row = { top: s.y, s: [], p: svg.appendChild(d.createElementNS("http://www.w3.org/2000/svg", "path")) }); row.s.push(s); });
+  svg.replaceChildren(...rows.map(r => r.p)); rows.forEach(r => { r.w = b.width; }); draw(); };
+const draw = () => { rows.forEach(r => { const pts = [[-20, r.s[0].y - 54], ...r.s.map((s, i) => [s.x, s.y + (i % 2 ? -1 : 1) * wave * 9 + Math.abs(s.v) * 1.2]), [r.w + 20, r.s[r.s.length - 1].y - 46]]; let p = `M${pts[0]}`;
+    for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; p += `Q${(x0 + x1) / 2},${(y0 + y1) / 2 + 9 + wave * 5} ${x1},${y1}`; } r.p.setAttribute("d", p); });
+  st.forEach((s, i) => { const dy = rows.length === 1 ? (i % 2 ? -1 : 1) * wave * 9 + Math.abs(s.v) * 1.2 : Math.abs(s.v) * 1.2 + (i % 2 ? -1 : 1) * wave * 9; s.card.style.transform = `translateY(${dy.toFixed(2)}px) rotate(${(s.rest + s.a).toFixed(4)}rad)`; s.peg.style.transform = `translateY(${dy.toFixed(2)}px) rotate(${((s.rest + s.a) * .35).toFixed(4)}rad)`; }); };
+const loop = t => { raf = 0; const dt = Math.min(.032, (t - last) / 1000); last = t; let e = 0;
+  st.forEach((s, i) => { if (s.hold !== null) { const k = (s.hold - s.a) * 14; s.v = k; s.a += k * dt; } else { s.v += (-22 * Math.sin(s.a) - 1.15 * s.v) * dt; s.a += s.v * dt; } const n = st[i + 1]; if (n) { const c = (s.v - n.v) * .22 * dt; s.v -= c; n.v += c; } e += Math.abs(s.a) + Math.abs(s.v); });
+  const push = st.reduce((q, s) => q + s.v, 0); wv += (-120 * wave - 5 * wv + push * 3) * dt; wave += wv * dt; e += Math.abs(wave) + Math.abs(wv) * .1; draw(); if (e > .012 || st.some(s => s.hold !== null)) raf = requestAnimationFrame(loop); };
+const wake = () => { if (!raf && !DR.reduce) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+st.forEach(s => { let px = null, sx = 0, pt = 0; const c = s.card; if (DR.reduce) return;
+  c.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button) return; sx = e.clientX; s.from = s.a; s.hold = s.a; c.setPointerCapture(e.pointerId); wake(); });
+  c.addEventListener("pointermove", e => { if (s.hold !== null) { s.hold = Math.max(-.55, Math.min(.55, s.from - (e.clientX - sx) / s.len)); } else if (px !== null) { const dt = Math.max(6, e.timeStamp - pt); s.v -= Math.max(-.5, Math.min(.5, (e.clientX - px) / dt * .12)); wake(); } px = e.clientX; pt = e.timeStamp; });
+  const up = () => { s.hold = null; px = null; wake(); }; c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up); c.addEventListener("pointerleave", () => { if (s.hold === null) px = null; });
+  c.addEventListener("dragstart", e => e.preventDefault());
+});
+measure(); addEventListener("resize", measure); addEventListener("load", measure); d.fonts && d.fonts.ready.then(measure);
+new IntersectionObserver((es, o) => { if (es.some(x => x.isIntersecting) && !on) { on = true; o.disconnect(); st.forEach((s, i) => { s.v += [1.1, -.8, .95, -1.0][i]; }); wake(); } }, { threshold: .25 }).observe(wrap);
+DR.lineState = () => st.map(s => +s.a.toFixed(3));

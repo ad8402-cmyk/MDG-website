@@ -14,7 +14,6 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 ASSETS_DIR = os.path.join(ROOT, "assets")
 OUT = None                   # the version folder, set by setup()
 A = "../../assets/"          # path from a page to the shared assets (change to "assets/" when deployed at the root)
-V = "../shared/vendor/"      # path from a page to the shared animation libraries
 
 def setup(build_file):
     """Call once with __file__ of <version>/build/build.py."""

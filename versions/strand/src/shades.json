@@ -1,8 +1,0 @@
-{
-  "copper":   {"name": "Copper",       "root": "#43190C", "mid": "#95491F", "tip": "#CE8B4E", "shine": "#FFD08E", "ground": "#C6DCE5", "ink": "#24100A", "deep": "#34140B", "scheme": "light"},
-  "honey":    {"name": "Honey blonde", "root": "#7A4E22", "mid": "#C48F4A", "tip": "#EBC583", "shine": "#FFE6B4", "ground": "#BCD3C4", "ink": "#2B1B0D", "deep": "#33230F", "scheme": "light"},
-  "ash":      {"name": "Ash blonde",   "root": "#75634F", "mid": "#B8A58C", "tip": "#E3D6C1", "shine": "#FFF6E6", "ground": "#E0A27C", "ink": "#2A1710", "deep": "#3A231A", "scheme": "light"},
-  "chestnut": {"name": "Chestnut",     "root": "#2A0F09", "mid": "#66301D", "tip": "#9C5A36", "shine": "#FFBE92", "ground": "#3F5D7D", "ink": "#FBF3E8", "deep": "#22100B", "scheme": "dark"},
-  "espresso": {"name": "Espresso",     "root": "#170B07", "mid": "#3B2015", "tip": "#6A4029", "shine": "#EBB28A", "ground": "#2F6361", "ink": "#F8F1E6", "deep": "#170C08", "scheme": "dark"},
-  "black":    {"name": "Black",        "root": "#08080A", "mid": "#17171B", "tip": "#2E3038", "shine": "#B9CBE6", "ground": "#A5441D", "ink": "#FDF6EC", "deep": "#0E0D11", "scheme": "dark"}
-}

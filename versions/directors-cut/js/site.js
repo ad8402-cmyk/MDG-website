@@ -42,13 +42,13 @@
   addEventListener("pagehide", () => { if (leave) atOnce($("dialog[open]"), leave); if (has("menu")) atOnce(nav, () => menu(false)); });
 
   /* ---------- picture viewer: arrows, keys, swipe, neighbours loaded ahead ---------- */
-  let viewer, list = [], at = 0, first = 0;
+  let viewer, list = [], at = 0, first = 0, opened = 0;
   function build() {
     viewer = el("dialog", "viewer", `<div class="v-pic"></div><div class="v-bar"><p class="v-cap" aria-live="polite"></p>
       <div class="v-nav"><button type="button" class="v-btn" data-by="-1" aria-label="Previous photo">${arrow("M14.5 5.5 8 12l6.5 6.5")}</button><span class="v-count"></span><button type="button" class="v-btn" data-by="1" aria-label="Next photo">${arrow("M9.5 5.5 16 12l-6.5 6.5")}</button></div>
       <button type="button" class="v-btn v-close" aria-label="Close">${arrow("M6.5 6.5l11 11M17.5 6.5l-11 11")}</button></div>`);
     viewer.setAttribute("aria-label", "Photos"); d.body.append(viewer);
-    viewer.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) { if (!e.target.closest("img, .v-bar")) viewer.close(); return; } b.dataset.by ? show(at + +b.dataset.by) : viewer.close(); });
+    viewer.addEventListener("click", e => { const b = e.target.closest("button"); const t = performance.now() - opened; if (e.detail && t < (e.detail > 1 ? 1000 : 350)) return; if (!b) { if (!e.target.closest("img, .v-bar")) viewer.close(); return; } b.dataset.by ? show(at + +b.dataset.by) : viewer.close(); });
     viewer.addEventListener("keydown", e => { const by = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: list.length - 1 }[e.key]; if (by !== undefined) { e.preventDefault(); show(by); } });
     const pic = $(".v-pic", viewer); let x = null, y = 0;
     pic.addEventListener("pointerdown", e => { if (e.isPrimary) { x = e.clientX; y = e.clientY; } });
@@ -65,9 +65,14 @@
     const cap = words(a); $(".v-cap", viewer).textContent = cap.charAt(0).toUpperCase() + cap.slice(1); $(".v-count", viewer).textContent = `${at + 1} / ${list.length}`;
     $(".v-nav", viewer).hidden = list.length < 2; [1, -1].forEach(k => { new Image().src = list[(at + k + list.length) % list.length].href; });
   }
+  const home = () => {                                                        // closed on another photo than it was opened with: the wall goes to the place of that photo
+    const to = at !== first ? list[at] : null; if (!to || to.closest(".shot")) return to;
+    const r = to.getBoundingClientRect(), y = r.top + r.height / 2 - (innerHeight + 66) / 2; if (r.height && (r.top < 80 || r.bottom > innerHeight - 8)) w.scrollTo({ top: Math.max(0, w.scrollY + y), behavior: "instant" });
+    return to;
+  };
   function open(a) {
     if (!viewer) build(); $(".v-pic", viewer).textContent = ""; list = $$(`a[data-view="${a.dataset.view}"]`).filter(n => { const li = n.closest("li"); return !li || !li.hidden; }); first = at = Math.max(0, list.indexOf(a)); show(at);
-    dialog(viewer, () => at !== first ? list[at] : null);
+    opened = performance.now(); dialog(viewer, home);                             // the second half of a double click still belongs to the photo on the page
   }
   if (w.HTMLDialogElement) d.addEventListener("click", e => {
     const a = e.target.closest("a[data-view]"), b = e.target.closest("[data-open]"); if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
@@ -354,7 +359,8 @@
     };
     shots.forEach(s => s.jump.forEach((b, i) => b.addEventListener("click", () => glide(s, i)))); ["wheel", "touchstart", "keydown"].forEach(k => addEventListener(k, () => { aim = null; }, { passive: true }));
     const reach = to => {                                                    // the walk goes to where this link or this word can be seen
-      const n = to.closest && to.closest(".step"); if (!n || flat) return; const s = shots.find(k => k.box.contains(n)), st = s && s.steps.find(k => k.n === n); if (!st) return; s.stage.scrollTop = 0;
+      const n = to.closest && to.closest(".step"), j = !n && !flat && shots.find(k => k.jump.includes(to)); if (j) { const i = j.jump.indexOf(to), m = j.jump.length, y = w.scrollY; if (!j.pl || y < j.top - 2 || y > j.top + j.len - vh + 2) { goY(stop(j, i / m, (i + 1) / m)); requestAnimationFrame(frame); } return; }
+      if (!n || flat) return; const s = shots.find(k => k.box.contains(n)), st = s && s.steps.find(k => k.n === n); if (!st) return; s.stage.scrollTop = 0;
       const bt = st.beats.length && (!wide || low.matches) ? st.beats.find(b => b.n.contains(to)) : null, [a, b] = bt ? [bt.a, bt.b] : [st.a, st.b]; const y = w.scrollY, t = s.top + (s.len - vh) * a, u = s.top + (s.len - vh) * b;
       if (y < t - 2 || y > u + 2 || s.h < .98) goY(st.a === 0 && !shots.indexOf(s) && !bt ? 0 : stop(s, a, b)); requestAnimationFrame(frame);
     };

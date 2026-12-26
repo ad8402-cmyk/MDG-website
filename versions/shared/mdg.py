@@ -240,7 +240,7 @@ def head(key, crumb=None, extra_ld=(), theme="#ffffff", scheme="light", assets="
 <meta name="description" content="{e(p["desc"])}">
 <link rel="canonical" href="{url}">
 <meta name="theme-color" content="{theme}">
-<meta name="color-scheme" content="{scheme}">
+<meta name="color-scheme" content="{'only light' if scheme == 'light' else scheme}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MDG Makeup &amp; Hair">
 <meta property="og:title" content="{e(p["title"])}">

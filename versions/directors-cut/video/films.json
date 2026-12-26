@@ -1,0 +1,133 @@
+{
+ "showreel": {
+  "file": "showreel.mp4",
+  "small": "showreel-s.mp4",
+  "poster": "showreel.webp",
+  "posterSmall": "showreel-s.webp",
+  "w": 1374,
+  "h": 910,
+  "seconds": 10.07,
+  "columns": 3,
+  "nodes": [
+   "door-l",
+   "door-c",
+   "door-r"
+  ]
+ },
+ "bridal": {
+  "file": "bridal.mp4",
+  "small": "bridal-s.mp4",
+  "poster": "bridal.webp",
+  "posterSmall": "bridal-s.webp",
+  "w": 720,
+  "h": 1120,
+  "seconds": 12.75,
+  "columns": 1,
+  "nodes": [
+   "arch-01"
+  ]
+ },
+ "formals": {
+  "file": "formals.mp4",
+  "small": "formals-s.mp4",
+  "poster": "formals.webp",
+  "posterSmall": "formals-s.webp",
+  "w": 720,
+  "h": 1120,
+  "seconds": 12.75,
+  "columns": 1,
+  "nodes": [
+   "arch-02"
+  ]
+ },
+ "editorial": {
+  "file": "editorial.mp4",
+  "small": "editorial-s.mp4",
+  "poster": "editorial.webp",
+  "posterSmall": "editorial-s.webp",
+  "w": 720,
+  "h": 1120,
+  "seconds": 12.75,
+  "columns": 1,
+  "nodes": [
+   "arch-03"
+  ]
+ },
+ "hair": {
+  "file": "hair.mp4",
+  "small": "hair-s.mp4",
+  "poster": "hair.webp",
+  "posterSmall": "hair-s.webp",
+  "w": 720,
+  "h": 1120,
+  "seconds": 12.5,
+  "columns": 1,
+  "nodes": [
+   "arch-04"
+  ]
+ },
+ "photography": {
+  "file": "photography.mp4",
+  "small": "photography-s.mp4",
+  "poster": "photography.webp",
+  "posterSmall": "photography-s.webp",
+  "w": 720,
+  "h": 1120,
+  "seconds": 12.25,
+  "columns": 1,
+  "nodes": [
+   "arch-05"
+  ]
+ },
+ "marike": {
+  "file": "marike.mp4",
+  "small": "marike-s.mp4",
+  "poster": "marike.webp",
+  "posterSmall": "marike-s.webp",
+  "w": 720,
+  "h": 1088,
+  "seconds": 12.0,
+  "columns": 1,
+  "nodes": [
+   "arch-06"
+  ]
+ },
+ "corridor": {
+  "file": "corridor.mp4",
+  "small": "corridor-s.mp4",
+  "poster": "corridor.webp",
+  "posterSmall": "corridor-s.webp",
+  "w": 1920,
+  "h": 640,
+  "seconds": 12.0,
+  "columns": 4,
+  "nodes": [
+   "print-02",
+   "print-05",
+   "print-08",
+   "print-11"
+  ]
+ },
+ "tile-services": {
+  "file": "tile-services.mp4",
+  "small": "tile-services-s.mp4",
+  "poster": "tile-services.webp",
+  "posterSmall": "tile-services-s.webp",
+  "w": 800,
+  "h": 1000,
+  "seconds": 12.0,
+  "columns": 1,
+  "nodes": []
+ },
+ "tile-galleries": {
+  "file": "tile-galleries.mp4",
+  "small": "tile-galleries-s.mp4",
+  "poster": "tile-galleries.webp",
+  "posterSmall": "tile-galleries-s.webp",
+  "w": 800,
+  "h": 1000,
+  "seconds": 12.0,
+  "columns": 1,
+  "nodes": []
+ }
+}

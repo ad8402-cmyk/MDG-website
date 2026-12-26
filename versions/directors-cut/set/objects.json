@@ -1,0 +1,26 @@
+{
+"size": [2048, 2048],
+"sun": [2.03718, 1.28497, 0.71614],
+"bounds": [[4.11, 47.355, 0.445], [44.505, 50.901, 3.603]],
+"faces": 62327,
+"triangles": {"pearls": 12783, "lipstick": 12221, "compact": 10990, "comb": 6343, "camera": 13196, "brush": 6794},
+"quality": "final",
+"scale": 1.776327,
+"col": true,
+"bytes": {"amb": 192800, "sun": 179088, "col": 95302, "amb-s": 62200, "sun-s": 66918, "col-s": 40250, "glb": 430136},
+"kinds": {
+  "pearl": {"what": "large pearls", "base": "#f3e6db", "linear": [0.89627, 0.7913, 0.70838], "metal": 0, "rough": 0.2, "f0": 0.05, "mirrors": "soft window of sky from the left, long lens highlight; a breath of rose to green towards the rim", "strength": 0.35},
+  "gold": {"what": "polished gold", "base": "#e6bd84", "linear": [0.7913, 0.50888, 0.23074], "metal": 1, "rough": 0.17, "f0": 1, "mirrors": "sky above, pale floor below, dark line at the horizon", "strength": 1},
+  "lacquer": {"what": "charcoal lacquer (brush handle: blush)", "base": "#13161c", "linear": [0.00651, 0.00802, 0.01161], "metal": 0, "rough": 0.09, "f0": 0.05, "mirrors": "crisp sky and sun line on every flute", "strength": 1},
+  "bullet": {"what": "lipstick", "base": "#89223c", "linear": [0.25016, 0.016, 0.04519], "metal": 0, "rough": 0.3, "f0": 0.045, "mirrors": "broad soft highlight, no sharp mirror", "strength": 0.5},
+  "matte": {"what": "plinth and silk knots", "base": "#fbf4e8", "linear": [0.96469, 0.90466, 0.80695], "metal": 0, "rough": 0.9, "f0": 0.02, "mirrors": "nothing", "strength": 0},
+  "powder": {"what": "pressed blush", "base": "from objects-col.webp", "linear": [1.0, 1.0, 1.0], "metal": 0, "rough": 0.95, "f0": 0.02, "mirrors": "nothing", "strength": 0},
+  "mirror": {"what": "mirror of the compact", "base": "#eef3f5", "linear": [0.85499, 0.89627, 0.9131], "metal": 1, "rough": 0.0, "f0": 1, "mirrors": "the live sky, sharp", "strength": 1},
+  "shell": {"what": "tortoiseshell acetate", "base": "from objects-col.webp", "linear": [1.0, 1.0, 1.0], "metal": 0, "rough": 0.12, "f0": 0.05, "mirrors": "crisp sky, warm glow through the honey parts", "strength": 0.9},
+  "silver": {"what": "satin chrome", "base": "#cfcac2", "linear": [0.62396, 0.59062, 0.53948], "metal": 1, "rough": 0.28, "f0": 1, "mirrors": "sky and floor, slightly soft", "strength": 1},
+  "satin": {"what": "black enamel", "base": "#17191e", "linear": [0.00857, 0.00972, 0.01298], "metal": 0, "rough": 0.35, "f0": 0.04, "mirrors": "soft sky", "strength": 0.6},
+  "leather": {"what": "camera leather", "base": "from objects-col.webp", "linear": [0.55201, 0.55201, 0.56471], "metal": 0, "rough": 0.5, "f0": 0.04, "mirrors": "a dull sheen only", "strength": 0.35},
+  "glass": {"what": "coated lenses", "base": "#10151d", "linear": [0.00518, 0.0075, 0.01229], "metal": 0, "rough": 0.02, "f0": 0.06, "mirrors": "sky at the top edge; coating: violet to amber in a thin ring, dark in the middle", "strength": 1},
+  "hair": {"what": "bristles", "base": "from objects-col.webp", "linear": [1.0, 1.0, 1.0], "metal": 0, "rough": 0.75, "f0": 0.03, "mirrors": "a silky band across the strands, light tips", "strength": 0.2}
+}
+}

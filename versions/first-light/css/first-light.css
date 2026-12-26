@@ -178,7 +178,7 @@ html:not(.live) .foot{background:#0b0e14}
   .eve-top{display:block}.eve-top .words{margin-top:10vw}.eve-row{grid-template-columns:1fr 1fr;gap:9vw 5vw;padding-right:var(--m)}.e-one{margin-left:calc(var(--m)*-1)}.e-two{margin-top:24vw}.e-three{margin-top:0}.e-four{margin-top:14vw;margin-right:calc(var(--m)*-1)}
   .stars{gap:15svh;padding-bottom:50svh}.stars .quote{max-width:none}
   .end{padding-top:9svh}.end-words{text-align:left}.end-words p{margin-left:0}
-  .foot-lead{display:block}.foot-lead a{display:table;margin-bottom:10px}.foot ul{display:grid;grid-template-columns:1fr 1fr}.foot-end{display:block}.foot-end p{margin:10px 0}.foot{padding-bottom:92px}
+  .foot-lead{display:block;font-size:min(24px,6.6vw)}.foot-lead a{display:table;margin-bottom:10px}.foot ul{display:grid;grid-template-columns:1fr 1fr}.foot-end{display:block}.foot-end p{margin:10px 0}.foot{padding-bottom:92px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}@view-transition{navigation:none}}
 
@@ -264,7 +264,7 @@ html:not(.live) .foot{background:#0b0e14}
 .enquire{padding:4svh var(--m) 26svh}.form-wrap{display:grid;grid-template-columns:5fr 7fr;gap:6vw}.form-intro p{margin-top:1.2em;max-width:25em}.form-intro .mid{font-size:clamp(42px,5.2vw,100px)}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px 34px}.field{display:flex;flex-direction:column;min-width:0}.field-wide{grid-column:1/-1}.field label,.field legend{font-weight:560;padding:0;margin-bottom:4px}
 .form input:not([type=checkbox]),.form textarea{font:400 21px/1.4 Ysabeau,sans-serif;color:inherit;background:none;border:0;border-bottom:1px solid currentColor;border-radius:0;padding:9px 0;width:100%;min-height:48px}.form textarea{resize:vertical}.form ::placeholder{color:inherit;opacity:.82}.lt .form input,.form-wrap.lt input{color-scheme:dark}
-.form input:not([type=checkbox]):focus-visible,.form textarea:focus-visible{outline:0;box-shadow:0 2px 0 currentColor}
+.form input:not([type=checkbox]):focus-visible,.form input[type=date]:focus-within,.form textarea:focus-visible{outline:0;box-shadow:0 2px 0 currentColor}
 .checks{border:0;margin:0;padding:0;display:flex;flex-direction:row;flex-wrap:wrap;gap:2px 28px}.checks legend{margin-bottom:8px}.check{display:flex;align-items:center;gap:11px;min-height:44px;cursor:pointer;font-weight:430!important;margin:0!important}
 .check input{appearance:none;width:26px;height:26px;margin:0;border:1px solid currentColor;border-radius:50%;position:relative;overflow:hidden;flex:none;cursor:pointer}.check input::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#ef7d42;transform:translateY(130%);transition:transform .45s cubic-bezier(.2,.9,.25,1)}.check input:checked::before{transform:none}
 .form-foot{display:flex;flex-wrap:wrap;gap:20px 34px;align-items:center;margin-top:40px}.send{font:480 clamp(24px,2vw,34px)/1.2 Ysabeau,sans-serif;color:inherit;background:none;border:0;border-bottom:1px solid;padding:12px 44px 12px 0;cursor:pointer;position:relative;min-height:52px;overflow:hidden}

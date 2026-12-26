@@ -13,7 +13,7 @@
 body{font:400 clamp(1rem,.96rem + .2vw,1.125rem)/1.6 var(--text);color:var(--ink);background:var(--plaster);overflow-x:clip}
 img{display:block;max-width:100%;height:auto}ul{list-style:none;padding:0}h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.04;letter-spacing:-.012em;text-wrap:balance}p{text-wrap:pretty;max-width:36em}
 a{color:inherit;text-underline-offset:.24em;text-decoration-thickness:1px}
-:focus-visible{outline:2.5px solid var(--rasp);outline-offset:4px;border-radius:2px}
+:focus-visible,input[type=date]:focus-within{outline:2.5px solid var(--rasp);outline-offset:4px;border-radius:2px}
 .skip{position:absolute;left:var(--gut);top:-80px;background:var(--rasp);color:#fff;padding:14px 20px;z-index:99}.skip:focus{top:10px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .ways{display:flex;flex-wrap:wrap;gap:4px 28px}.ways a{display:inline-flex;align-items:center;min-height:44px;font-weight:550;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);transition:text-decoration-color .3s}.ways a:hover{text-decoration-color:currentColor}
@@ -158,7 +158,7 @@ section,.svcs,.gal{position:relative;isolation:isolate}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 26px;margin-top:32px}.field-wide{grid-column:1/-1}.field{border:0;padding:0;min-width:0}.field label,.field legend{display:block;font-weight:600;margin-bottom:4px}.req{color:var(--rasp)}
 .field input:not([type=checkbox]),.field textarea{width:100%;font:inherit;font-size:max(1rem,16px);color:inherit;background:#fffdf8;border:0;border-bottom:1.5px solid var(--soft);border-radius:0;min-height:50px;padding:10px 12px}.field textarea{min-height:130px;resize:vertical}.field ::placeholder{color:#66716a;opacity:1}.field input:focus,.field textarea:focus{outline:2.5px solid var(--rasp);outline-offset:0}
 .checks{display:flex;flex-wrap:wrap;gap:0 24px}.checks legend{float:left;width:100%}.check{display:inline-flex!important;align-items:center;gap:10px;min-height:44px;font-weight:450!important;margin:0!important}.check input{width:20px;height:20px;accent-color:var(--rasp)}
-.form-foot{margin-top:28px}.go-btn{background:var(--rasp);color:#fff;font:400 1.35rem/1 var(--disp);padding:18px 34px 17px;border-radius:2px;transition:background-color .3s}.go-btn:hover{background:#6d0c29}.form-note{margin-top:16px;color:var(--soft);font-size:1rem}.field-error,.form-status{color:var(--rasp);font-weight:600;margin-top:6px}
+.form-foot{margin-top:28px}.form-foot p,.form-foot{overflow-wrap:anywhere}.go-btn{background:var(--rasp);color:#fff;font:400 1.35rem/1 var(--disp);padding:18px 34px 17px;border-radius:2px;transition:background-color .3s}.go-btn:hover{background:#6d0c29}.form-note{margin-top:16px;color:var(--soft);font-size:1rem}.field-error,.form-status{color:var(--rasp);font-weight:600;margin-top:6px}
 @media(max-width:860px){.letter{display:block;padding-inline:14px}.reach{padding:54px 6px 0}}@media(max-width:560px){.form-grid{grid-template-columns:1fr}}
 
 /* ---- last light */
@@ -172,6 +172,7 @@ section,.svcs,.gal{position:relative;isolation:isolate}
 ::view-transition-old(root){animation:.55s linear both hold}::view-transition-new(root){animation:.75s cubic-bezier(.5,.05,.15,1) both draw}
 @keyframes hold{to{filter:brightness(1.12)}}@keyframes draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
 @media print{.top,.last-room,.hush{display:none}}
+@media(forced-colors:active){.sunlight{display:none}}   /* high-contrast mode: decoration must not sit behind the words */
 @media(max-aspect-ratio:4/5){.film [data-hot=telephone]{display:none}.film [data-hot=camera]{--lx:26px}.film [data-hot=mirror]{margin-left:min(10cqw,60px)}.film [data-hot=card]{--stem:9px}.b-kit .say p:not(.ways){max-width:15em}}
 @media(max-aspect-ratio:4/5){.o-rail .hot,.rail .hot{--stem:18px}.o-rail .hot-label::before,.rail .hot-label::before{width:15cqw}}
 @media(min-aspect-ratio:4/5){.framed[href="#bridal-party"] span{top:auto;bottom:calc(100% + 1.1cqw)}}

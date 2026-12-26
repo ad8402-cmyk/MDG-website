@@ -37,6 +37,17 @@ const live = root.classList.contains("live");
   const h = () => { const k = location.hash.slice(1); if ($(`a[data-show="${k}"]`, bar)) { go(k); $("#wall").scrollIntoView(); } }; addEventListener("hashchange", h); h();
 })();
 
+/* ---------------------------------------------------------------- turn the phone, or resize the window, and stay at the same place on the page */
+(() => {
+  const EYE = .42; let hold = null, wide = innerWidth, idle = 0, own = false;
+  const pinned = e => { for (; e && e !== d.body; e = e.parentElement) if (getComputedStyle(e).position === "fixed") return true; return false; };
+  // remember the words or the photograph nearest to eye level; between two sections with nothing to hold on to, remember how far through the section we are
+  const mark = () => { hold = null; if (scrollY < 8) return; const y = innerHeight * EYE; let near = innerHeight * .3; $$("main :is(h1, h2, h3, p, li, dt, dd, img, label, blockquote), footer a").forEach(e => { const r = e.getBoundingClientRect(), q = Math.abs(clamp(y, r.top, r.bottom) - y); if (r.height && q < near && !pinned(e)) { near = q; hold = [e, clamp((y - r.top) / r.height), clamp(y, r.top, r.bottom) - y]; } });
+    if (!hold) { const e = d.elementFromPoint(innerWidth / 2, y), s = e && e.closest("section, footer"); if (s) { const r = s.getBoundingClientRect(); hold = [s, (y - r.top) / Math.max(1, r.height), 0]; } } };
+  addEventListener("scroll", () => { if (own) { own = false; return; } clearTimeout(idle); idle = setTimeout(mark, 140); }, { passive: true }); setTimeout(mark, 600);   // our own correction is not a new place: turning back returns to the same words
+  addEventListener("resize", () => { if (innerWidth === wide) return; wide = innerWidth; if (!hold || !hold[0].isConnected) return; clearTimeout(idle); own = true; const r = hold[0].getBoundingClientRect(); scrollTo({ top: scrollY + r.top + hold[1] * r.height - hold[2] * .5 - innerHeight * EYE, behavior: "instant" }); });
+})();
+
 if (live) start();
 
 function start() {

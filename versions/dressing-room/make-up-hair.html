@@ -32,7 +32,7 @@
 w.goStill=function(){if(!c.contains("moving"))return;var q=document,f=q.getElementById("film"),y=w.scrollY,h=innerHeight,p=f?(y-f.offsetTop)/(f.offsetHeight-h):2,e=y>4&&p>=1?q.elementFromPoint(innerWidth/2,h/2):null,t=e?e.getBoundingClientRect().top:0;c.replace("moving","still");if(e)scrollBy(0,e.getBoundingClientRect().top-t);else if(f&&y>4)scrollBy(0,f.querySelectorAll(".beat,.land")[p<.13?0:p<.325?1:p<.485?2:p<.75?3:4].getBoundingClientRect().top)};
 setTimeout(function(){if(!w.Room||document.getElementById("film")&&!(w.Film&&Film.ready))goStill()},4000);
 ["pageswap","pagereveal"].forEach(function(t){w.addEventListener(t,function(e){var v=e.viewTransition,q=function(){};if(v){v.ready.catch(q);v.finished.catch(q)}})})})(document.documentElement,navigator,window)</script>
-<link rel="stylesheet" href="css/room.css?v=8298045">
+<link rel="stylesheet" href="css/room.css?v=8299572">
 <script src="js/room.js?v=8297475" defer></script>
 <script src="js/viewer.js?v=8295144" defer></script>
 

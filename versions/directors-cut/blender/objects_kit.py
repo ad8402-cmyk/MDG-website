@@ -136,7 +136,7 @@ def aim(d):
     """Turns +z into the direction d."""
     return Vector(d).normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()
 
-BASE = dict(pearl='#f3e6db', gold='#e6bd84', lacquer='#13161c', blush='#efaea2', bullet='#89223c', matte='#fbf4e8', powder='#ffffff', mirror='#eef3f5', shell='#ffffff', silver='#cfcac2', satin='#17191e', leather='#c4c4c6', glass='#10151d', hair='#ffffff', knot='#e9d6c2')
+BASE = dict(pearl='#ecdcd1', gold='#e8c4a0', lacquer='#f6ece2', blush='#f1d2ca', bullet='#9e585b', matte='#efd6cd', powder='#ffffff', mirror='#eef3f5', shell='#ffffff', silver='#e4dcd2', satin='#efe2d8', leather='#ffffff', glass='#1d1a22', hair='#ffffff', knot='#eadccd')
 class Kit:
     """Collects pieces by material kind; done() makes one object per kind, origin at the foot of the thing."""
     def __init__(s, name, at): s.name, s.at, s.k = name, Vector(at), {}

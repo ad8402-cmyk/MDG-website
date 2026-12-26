@@ -45,7 +45,7 @@ def fit(rel, out, long_side=None, width=None, q=78):
 
 
 def prints():
-    """The 14 pictures of the dark gallery and the four portraits over the water."""
+    """The 14 pictures of the gallery and the four portraits over the water."""
     for n in range(1, 15):
         make(f"img/slide-{n}.jpg", f"pic/print-{n:02d}.webp", 720, 960, .5, .4); make(f"img/slide-{n}.jpg", f"pic/print-{n:02d}-s.webp", 432, 576, .5, .4, 76)
     for n, (k, cx) in enumerate((("sarah", .42), ("emily", .52), ("jessica", .5), ("olivia", .62)), 1):
@@ -91,24 +91,21 @@ def noise(h, w, lo, hi, seed):
 
 
 def surfaces():
-    """Plaster (a quiet tile that is multiplied over any wall colour) and the satin of the strip."""
+    """Paper (a quiet tile that is multiplied over any ground and takes a breath of light away) and the powder satin of the strip."""
     p = OUT("plaster.webp")
-    if not os.path.exists(p):   # trowel marks and grain, 360 px a tile
-        g = noise(360, 360, 3, 30, 7) * .8 + noise(360, 360, 40, 150, 8) * 1.7; im = Image.fromarray(np.uint8(np.clip(248 + g, 236, 255))).convert("RGB")
-        im.save(p + ".part", "WEBP", quality=86, method=6); os.replace(p + ".part", p)
+    if not os.path.exists(p):   # the tooth of heavy cotton paper, fine as powder, 200 px a tile
+        g = noise(200, 200, 14, 74, 7); im = Image.fromarray(np.uint8(np.clip(np.round(252.6 + g * .95), 249, 255))).convert("RGB")
+        im.save(p + ".part", "WEBP", lossless=True, quality=100, method=6); os.replace(p + ".part", p)
     if os.path.exists(OUT("satin.webp")): return
-    W, H = 1600, 220; x = np.linspace(0, 2 * np.pi, W, endpoint=False)[None]; y = np.linspace(0, 1, H)[:, None]; r = np.random.default_rng(11)
-    h = np.zeros((H, W)); s = np.zeros((H, W))
-    for k, a in ((2, .8), (3, .9), (5, 1.), (8, .62), (13, .3), (21, .12)):   # folds hang down the ribbon, leaning a little, and close up on themselves
-        ph, lean, bend = r.uniform(0, 6.28), r.uniform(-1.2, 1.2), r.uniform(-.9, .9); t = k * x + ph + lean * y * 2 + bend * np.sin(3.1 * y + ph)
-        h += a * np.sin(t) / k ** .5; s += a * np.cos(t) * k ** .5
-    s /= np.abs(s).max(); n = noise(H, W, 40, 300, 3) * .012
-    lit = np.clip(.62 + .46 * s + n, 0, 1)[..., None]; gl = (np.exp(-((s - .52) / .16) ** 2) * .55 + np.exp(-((s + .1) / .07) ** 2) * .16)[..., None]
-    deep, base, top = (np.array([int(c[i:i + 2], 16) for i in (0, 2, 4)], float) for c in ("dd9a8f", "f9b8ad", "ffe3dc"))
-    col = np.where(lit < .6, deep + (base - deep) * (lit / .6), base + (top - base) * .35 * ((lit - .6) / .4)); col = col + (top - col) * gl
-    save(Image.fromarray(np.uint8(np.clip(col, 0, 255))), OUT("satin.webp"), 72)
-    a = np.clip(gl[..., 0] * 1.1, 0, 1) * np.sin(np.pi * np.clip(y * 1.0, 0, 1)) ** .4; sh = np.dstack([np.full((H, W, 3), 255.), a * 210]); im = Image.fromarray(np.uint8(sh), "RGBA").resize((800, 110), Image.LANCZOS)
-    im.save(OUT("satin-light.webp.part"), "WEBP", quality=50, alpha_quality=60, method=6); os.replace(OUT("satin-light.webp.part"), OUT("satin-light.webp"))
+    W, H = 1600, 220; x = np.linspace(0, 2 * np.pi, W, endpoint=False)[None]; y = np.linspace(0, 1, H)[:, None]; r = np.random.default_rng(5)
+    t = x + .13 * y + .055 * np.sin(2.4 * y + .4) + .05 * np.sin(3 * x + 1.9 * y) * y + .022 * np.sin(7 * x + 2.6 * y); s = np.zeros((H, W))
+    for k, a in ((2, .7), (3, 1.), (5, .9), (8, .62), (13, .34), (21, .13)): s += a * np.cos(k * t + r.uniform(0, 6.28))        # folds hang down the ribbon, lean a little and close up on themselves
+    s = (s - s.min()) / (s.max() - s.min()); gl = np.exp(-((s - .80) / .13) ** 2) * .85 + np.exp(-((s - .44) / .07) ** 2) * .16
+    deep, base, top = (np.array([int(c[i:i + 2], 16) for i in (0, 2, 4)], float) for c in ("e5d1cb", "f5e6e0", "fdf9f6"))
+    lit = np.clip(s / .62, 0, 1)[..., None]; col = deep + (base - deep) * lit * lit * (3 - 2 * lit); col = col + (top - col) * gl[..., None] + noise(H, W, 40, 300, 3)[..., None] * .5
+    save(Image.fromarray(np.uint8(np.clip(np.round(col), 0, 255))), OUT("satin.webp"), 88)
+    a = np.clip(gl * 1.1, 0, 1) * np.sin(np.pi * y) ** .4; im = Image.fromarray(np.uint8(np.dstack([np.full((H, W, 3), 255.), a * 190])), "RGBA").resize((800, 110), Image.LANCZOS)
+    im.save(OUT("satin-light.webp.part"), "WEBP", quality=70, alpha_quality=80, method=6); os.replace(OUT("satin-light.webp.part"), OUT("satin-light.webp"))
 
 
 def run(big=()):

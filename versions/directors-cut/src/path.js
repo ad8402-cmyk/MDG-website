@@ -63,3 +63,5 @@ export class Path {
     const v = q.run.f.map(f => f(x)); return { ...w, dip: smooth(0, .92, dip), x: v[0], y: v[1], z: v[2], f: v[3], sx: v[4], sy: v[5] };
   }
 }
+/** What a window of this shape shows, in one moment of a shot, of a wall that stands at the depth y: its left and its right edge, in metres. */
+export function reach(cams, shot, p, aspect, y) { if (!cams[shot]) return [-1e3, 1e3]; const o = new Path(cams, [{ name: shot, len: 200 }]); o.shape(aspect); const c = o.at(p), d = (y - c.y) / c.f; return [c.x + (2 * c.sx - aspect) * d, c.x + (2 * c.sx + aspect) * d]; }

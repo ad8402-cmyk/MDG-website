@@ -14,6 +14,8 @@ export class Strip {
     }
     return out;
   }
+  /** How far the page's own row has moved from its place of rest at this moment. */
+  moved() { for (const e of this.el.querySelectorAll('*')) { const t = getComputedStyle(e).transform; if (t !== 'none') return new DOMMatrix(t).e; } return 0; }
   /** A narrow window breaks the words into several lines; the cloth carries them as one. */
   row(runs) {
     const head = runs.map(r => ({ ...r })), gap = runs[1] ? Math.max(4, runs[1].x - runs[0].x - runs[0].w) : 12; let dx = 0, dy = 0, n = 0, end = runs[0]?.x + runs[0]?.w;

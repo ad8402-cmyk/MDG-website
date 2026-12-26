@@ -3,7 +3,7 @@
 import { context, texture, crisp, picture } from './gl.js';
 import { Films } from './films.js';
 import { World } from './world.js';
-import { Path, WALK, WIDE, clamp, lerp, smooth } from './path.js';
+import { Path, WALK, WIDE, reach, clamp, lerp, smooth } from './path.js';
 import { View, GRADE, SUN } from './view.js';
 import { Strip } from './strip.js';
 
@@ -48,7 +48,7 @@ class Engine {
     const cw = canvas.clientWidth || W.innerWidth, ch = canvas.clientHeight || W.innerHeight, st = els[0]?.querySelector('.stage'), sh = Math.min(ch, st?.offsetHeight || ch) || ch;
     this.cw = cw; this.ch = ch; this.sh = sh; this.aspect = cw / sh; this.below = ch / sh;
     const key = els.map(e => e.offsetHeight).join() + sh; if (key !== this.lay) { this.lay = key; const list = els.map((e, i) => ({ name: e.dataset.shot, len: Math.max(100.5, e.offsetHeight / sh * 100 || 220), cam: e.dataset.cam, joined: i > 0 && els[i - 1].nextElementSibling === e })); if (freeze && !list.some(o => o.name === freeze.shot)) list.push({ name: freeze.shot, len: 220 }); this.path = new Path(this.files.cams, list); this.shaped = 0; }
-    if (this.shaped !== this.aspect) { this.shaped = this.aspect; this.lead = null; this.path.shape(this.aspect); this.spans(); this.stripKey = ''; }
+    if (this.shaped !== this.aspect) { this.shaped = this.aspect; this.lead = null; this.path.shape(this.aspect); this.spans(); this.world.fit((shot, z) => reach(this.files.cams, shot, 0, this.aspect, -z)); this.stripKey = ''; }
     const dpr = Math.min(W.devicePixelRatio || 1, small || touch ? 1.5 : 1.75), k = dpr * [1, .84, .7, .58][this.level], big = Math.sqrt(Math.min(1, 5.4e6 / (cw * ch * k * k)));   // very large windows: soft enough at five million points
     this.ratio = +(q.get('dpr') || k * big); this.view.resize(Math.max(2, Math.round(cw * this.ratio)), Math.max(2, Math.round(ch * this.ratio)), { samples: this.level > 2 ? 2 : 4, mirror: [.6, .5, .4, .33][this.level] });
   }
@@ -117,9 +117,9 @@ class Engine {
   waiting(now) { if (!this.holes) { this.holes = now; } return now - this.holes < 120; }
   /** Is everything there that this picture needs? */
   whole() {
-    if (!this.view.have(FIRST)) return false; if (!this.view.noise) this.view.chance();
+    if (!this.view.have(FIRST)) return false; if (!this.view.noise) this.view.craft(small);
     if ((this.stuck && this.goal - this.s > .35 && (this.held ||= performance.now()) && performance.now() - this.held > 1400)) { this.jump(); this.held = 0; return false; } if (!this.stuck) this.held = 0;
-    const z = this.musts(this.s); if (!z.every(n => this.world.ready(n)) || !this.view.have(z.includes('water') || z.includes('dusk') ? ['water', 'script', 'lamp'] : z.includes('arcade') ? ['object'] : [])) return false;
+    const z = this.musts(this.s); if (!z.every(n => this.world.ready(n)) || !this.view.have(z.includes('water') || z.includes('dusk') ? ['water', 'script', 'lamp'] : [])) return false;
     if (freeze && this.files.shade?.length && !this.leaf.length) return false; this.holes = 0; return true;
   }
   show(b) { if (this.live === b) return; this.live = b; api.ready = b; root.classList.toggle('live', b); if (b) this.shownAt ||= performance.now(); }
@@ -133,30 +133,29 @@ class Engine {
     // a hand moves the eye, not the subject: the picture plane goes back by the same amount for things about nine metres away
     const back = n === 'gallery' ? 6 : 10; S.cam.sx -= (S.cam.x - c.x) / back * c.f / 2; S.cam.sy -= (S.cam.z - c.z) / back * c.f / 2;
     S.aspect = this.aspect; S.below = this.below; S.time = t; S.now = performance.now(); S.seed = freeze ? .37 : paused ? .5 : (Math.floor(t * 24) * .6180339) % 1;
-    // exposure: the eye opens in the corridor and is dazzled for a moment on the way out
-    const G = n === 'water' ? GRADE.water : n === 'dusk' ? GRADE.dusk : GRADE.day, dark = WALK.includes(n) ? smooth(12.8, 17.5, y) * (1 - smooth(35.5, 40.2, y)) : 0, aimE = lerp(G.exp, GRADE.gallery.exp, dark); this.exp = this.exp === null || freeze ? aimE : this.exp + (aimE - this.exp) * (1 - Math.exp(-dt / (aimE < this.exp ? .5 : .75)));
-    const glare = clamp((this.exp - aimE) / (GRADE.gallery.exp - G.exp)), E = this.E ||= {}; S.exp = this.exp * (1 + .10 * glare); S.out = lerp(1, .86, dark); E.amb = G.amb; E.sun = G.sun; E.cloud = G.cloud; E.vig = lerp(G.vig, GRADE.gallery.vig, dark); E.bloom = lerp(G.bloom, GRADE.gallery.bloom, dark) * (1 - .55 * glare); S.grade = E; G.sky.forEach((v, i) => S.skyArr.set(v, i * 4)); S.dark = dark;
-    if (n === 'dusk') { const k = clamp(.28 + .87 / c.f, .5, 1); for (let i = 1; i < 4; i++) S.skyArr[i * 4 + 3] *= k; }                // the longer the lens, the lower the night begins: the words always stand on charcoal
+    // exposure: the eye opens a little in the corridor, and on the way out the morning is a touch too bright for a moment
+    const G = n === 'water' ? GRADE.water : n === 'dusk' ? GRADE.dusk : GRADE.day, inside = WALK.includes(n) ? smooth(12.8, 17.5, y) * (1 - smooth(35.5, 40.2, y)) : 0, aimE = lerp(G.exp, GRADE.gallery.exp, inside); this.exp = this.exp === null || freeze ? aimE : this.exp + (aimE - this.exp) * (1 - Math.exp(-dt / (aimE < this.exp ? .5 : .75)));
+    const glare = clamp((this.exp - aimE) / (GRADE.gallery.exp - G.exp)), E = this.E ||= {}; S.exp = this.exp * (1 + .10 * glare); S.out = lerp(1, .88, inside); E.amb = G.amb; E.sun = G.sun; E.cloud = G.cloud; E.haze = G.sky[0].slice(0, 3); E.vig = lerp(G.vig, GRADE.gallery.vig, inside); E.bloom = lerp(G.bloom, GRADE.gallery.bloom, inside) * (1 - .55 * glare); S.grade = E; G.sky.forEach((v, i) => S.skyArr.set(v, i * 4));
+    if (n === 'dusk') { const k = clamp(.28 + .87 / c.f, .5, 1); for (let i = 1; i < 4; i++) S.skyArr[i * 4 + 3] *= k; }                // the longer the lens, the closer together: every window shows the whole evening, from apricot to blue
     // the middle door
     const fore = this.path.find('forecourt'), pf = n === 'forecourt' ? c.p : WALK.indexOf(n) > 0 ? 1 : 0; S.door = fore ? smooth(DOOR, .60, pf) : 1; S.swing = 2.62; S.spill = .9; S.sway = i => paused || freeze ? 0 : .0042 * Math.sin(t * (.71 + i * .13) + i * 2.1) * (i === 1 ? 1 - S.door : 1);
     S.leaf = this.leaf.length ? { tex: this.leaf[0], tex2: this.leaf[1] || this.leaf[0], k: 1, ...this.boughs() } : null;
     S.zones = this.musts(this.s).map(z => this.world.get(z)).filter(z => z?.state === 'ready');
     // light of the pictures
-    S.pool = .20; S.halo = .05; S.floor = .45; S.look = LOOK; S.shine = p => this.shine(p, S); S.drift = p => p.crop;
+    S.look = LOOK; S.shine = p => this.shine(p, S); S.drift = p => p.crop;
     // evening
-    S.lamp = S.power = 1; if (n === 'dusk') {                                                       // the script lights up once, when enough of the place can be seen
+    S.lamp = 1; if (n === 'dusk') {                                                       // the writing is drawn once, when enough of the place can be seen
       if (this.write === null) this.write = freeze || !c.q.i || c.p > .6 ? 1.1 : 0; if (paused || c.p > .8) this.write = 1.1;
       else if (this.write < 1.1 && (this.write > 0 || (this.box(c.q)?.top ?? 0) < this.sh * .45)) this.write = Math.min(1.1, this.write + dt / 2.6); S.write = this.write; S.lamp = smooth(.05, 1.05, this.write);
     }
-    S.level = 0; S.deep = n === 'dusk' ? [.020, .021, .030] : [.165, .205, .205]; S.wave = n === 'dusk' ? .55 : .8;
-    const d = c.dip, night = d && this.path.find('dusk') && Math.abs(this.s + .5 - this.path.find('dusk').s) < .51; S.dip[0] = night ? .135 : .985; S.dip[1] = night ? .140 : .945; S.dip[2] = night ? .170 : .90; S.dip[3] = d || .17 * glare;              // dazzled for a moment: a thin veil of light over everything
+    S.level = 0; S.pool = G.pool;
+    S.dip[0] = .985; S.dip[1] = .965; S.dip[2] = .95; S.dip[3] = c.dip || .17 * glare;              // dazzled for a moment: a thin veil of light over everything
     S.flares.length = 0; this.flash(S); S.strip = this.satin(S);
   }
   boughs() { return this.aspect >= WIDE ? BOUGH.wide : BOUGH.tall; }
   shine(p, S) {
     const o = this.lamp ||= { glow: 0, air: 0, sun: 0, dim: 1 }, z = p.zone.name; o.dim = 1;
-    if (z === 'gallery') { const e = p.centre[2] + S.cam.y, near = smooth(-24, -7, e), side = p.i % 2 ? 1 : lerp(.55, 1, smooth(-30, -16, -S.cam.y)); o.glow = lerp(.72, 1.02, near) * lerp(.8, 1, side) * lerp(.6, 1, S.dark); o.air = 0; o.sun = 0; }
-    else if (z === 'fore') { o.glow = .60; o.air = .27; o.sun = .42; } else if (z === 'water') { o.glow = .58; o.air = .27; o.sun = .44; } else { o.glow = .60; o.air = .27; o.sun = .42; }
+    if (z === 'gallery') { o.glow = .94; o.air = o.sun = 0; } else { o.glow = .60; o.air = .27; o.sun = .42; }      // the prints of the corridor hang in even light, the arches stand in the sun
     return o;
   }
   /** Once, as the camera passes, the compact's mirror throws the sun back. */
@@ -166,8 +165,10 @@ class Engine {
     const drop = Math.round(this.ch - this.sh + st.el.offsetHeight * .14), key = [this.cw, this.sh, drop, this.fonts].join(); if (!this.fonts) return null;
     if (key !== this.stripKey) { this.stripKey = key; if (!st.draw(drop, Math.min(2, this.ratio * 1.15))) return null; }
     if (!st.tex) return null; const a = this.path.shots.find(o => o.base === 'forecourt'), k = this.path.at(a.s), dist = 4.2, m = 2 * dist / k.f / this.sh, h = st.el.offsetHeight + drop, r = st.el.getBoundingClientRect(), stage = st.el.closest('.stage')?.getBoundingClientRect() || { top: 0 }, top = r.top - stage.top, wide = this.cw * 1.5;
-    if (this.slide === undefined) this.slide = (-(wide - this.cw) / 2 - st.x0) / st.period; const o = this.band ||= { band: [0, 0, 0, 0], at: [0, 0, 0] }; if (!paused && !freeze) this.slide += 55 * (S.time - (this.slid || S.time)) / st.period; this.slid = S.time;
-    const u = this.cw / this.sh, cx = k.x + 2 * k.sx * dist / k.f, cy = k.z + 2 * k.sy * dist / k.f, mid = top + h / 2; o.band[0] = wide * m; o.band[1] = h * m; o.band[2] = 1; o.band[3] = 1; o.at[0] = cx; o.at[1] = cy + (.5 - mid / this.sh) * 2 * dist / k.f; o.at[2] = -(k.y + dist); o.tex = st.tex; o.ink = st.ink; o.words = q.has('blank') ? 0 : 1; o.k = wide / st.period; o.slide = this.slide; o.drop = 0; void u; return o;
+    // the first live words lie exactly on the page's own, which fade away over them; only then the band begins to travel
+    if (this.slide === undefined || (this.live && !this.took)) { this.took = this.live; this.slide = (-(wide - this.cw) / 2 - st.x0 - st.moved()) / st.period; }
+    const o = this.band ||= { band: [0, 0, 0, 0], at: [0, 0, 0] }; if (!paused && !freeze) this.slide += 55 * (S.time - (this.slid || S.time)) * smooth(700, 2600, S.now - this.shownAt) / st.period; this.slid = S.time;
+    const cx = k.x + 2 * k.sx * dist / k.f, cy = k.z + 2 * k.sy * dist / k.f, mid = top + h / 2; o.band[0] = wide * m; o.band[1] = h * m; o.band[2] = 1; o.band[3] = 1; o.at[0] = cx; o.at[1] = cy + (.5 - mid / this.sh) * 2 * dist / k.f; o.at[2] = -(k.y + dist); o.tex = st.tex; o.ink = st.ink; o.words = q.has('blank') ? 0 : 1; o.k = wide / st.period; o.slide = this.slide; return o;
   }
 
   // ---------------------------------------------------------------- films: what is in the picture plays, what comes next is fetched
@@ -193,12 +194,12 @@ class Engine {
   rect(name) { const k = name.replace(/__.*$/, ''); for (const z of this.S?.zones || []) for (const p of z.parts) if (p.w && p.key === k) return this.live ? this.view.box(p, this.S, this.cw, this.ch) : null; return null; }
   info() { const f = {}; for (const [n, z] of this.world.zones) f[n] = z.state + (z.why ? ': ' + z.why : ''); return { live: this.live, s: this.s, goal: this.goal, shot: this.cam?.q.name, p: this.cam?.p, h: this.cam?.h, cam: this.S?.cam, dip: this.cam?.dip, write: this.write, exp: this.exp, zones: f, need: this.s === null ? [] : this.musts(this.s), films: [...this.films.all.values()].filter(f => f.state !== 'none').map(f => `${f.name}:${f.state}${f.live ? '*' : ''}`), playing: this.playing, level: this.level, ratio: this.ratio, size: [this.view.w, this.view.h], aspect: this.aspect, frames: this.frames, calls: this.view.calls, stuck: !!this.stuck, small, paused, covered, pictures: this.world.pictures.size, time: this.time, leaf: this.leaf.length }; }
 }
-const REST = ['object', 'water', 'lamp', 'script'], LENS = ['x', 'y', 'z', 'f', 'sx', 'sy'];
+const REST = ['flare', 'water', 'lamp', 'script'], LENS = ['x', 'y', 'z', 'f', 'sx', 'sy'];
 /** Where each shot's stills were photographed, and the walk they were photographed on (name, length, joined to the one before): the same numbers as in the tool that takes them. */
 const STILLWALK = [['forecourt', 220], ['court', 200, 1], ['gallery', 260, 1], ['arcade', 520, 1], ['founder', 160], ['water', 420, 1], ['dusk', 160]];
 const STILL = { forecourt: [0], court: [.12], gallery: [.05], arcade: [.1, .3, .5, .7, .9], founder: [.4], water: [.125, .375, .625, .875], dusk: [.1] };
-const FIRST = ['noise', 'fore', 'wall', 'picture', 'sky', 'glow', 'pick', 'down', 'up', 'final', 'strip'];
-const LOOK = { sun: [1.0, .80, .60], air: [1, 1, 1] };
+const FIRST = ['noise', 'skin', 'lines', 'fore', 'steps', 'wall', 'floor', 'picture', 'object', 'sky', 'sheen', 'pick', 'down', 'up', 'final', 'strip'];
+const LOOK = { sun: [1.0, .90, .80], air: [1, 1, 1] };
 const BOUGH = { wide: { a: [-4.5, .5, 6.6, .10], b: [-3.2, 1.2, 5.0, -.5], c: [-3.2, -4.6, .72] }, tall: { a: [-1.6, 3.0, 6.0, .10], b: [-3.6, 1.6, 5.6, -.5], c: [40, 41, 1] } };
 const PICS = {}; for (let i = 1; i <= 14; i++) PICS['print-' + String(i).padStart(2, '0')] = `img/pic/print-${String(i).padStart(2, '0')}.webp`; for (let i = 1; i <= 4; i++) PICS['portrait-' + i] = `img/pic/portrait-${i}.webp`; PICS.small = true;
 

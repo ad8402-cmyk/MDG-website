@@ -7,7 +7,7 @@ from mathutils.geometry import tessellate_polygon
 TAU = math.tau
 HERE = os.path.dirname(os.path.abspath(__file__)); VERSION = os.path.dirname(HERE); ASSETS = os.path.normpath(os.path.join(VERSION, '..', '..', 'assets'))
 SUN = Vector((.66, .56, -.52)).normalized()
-HEX = dict(blush='#fcbcb2', blushdeep='#f0a398', grey='#dedbd3', stone='#e6e0d6', cream='#fbf4e8', charcoal='#393d46', slate='#8d8f92', white='#fffdf8', gold='#d8a75c', water='#8fa5a8')
+HEX = dict(petal='#f5d4ca', pearl='#f8f3ea', lilac='#dccfe6', powder='#c9dae7', celadon='#d3e0cb', champagne='#f6e3c4', marble='#f4eee5', letter='#fff6ec', gold='#dcb793', water='#b7cdd3')          # shades of pressed powder
 
 def lin(h):
     h = h.lstrip('#'); return tuple(((c / 255 + .055) / 1.055) ** 2.4 if c > 10 else c / 3294.6 for c in bytes.fromhex(h))
@@ -74,7 +74,7 @@ def rect(a0, a1, b0, b1): return [(a0, b0), (a1, b0), (a1, b1), (a0, b1)]
 # so bake.py can give every island the density it deserves.
 EDGE = 3.                                    # pixels on the light map for a rounded edge
 class Solid:
-    def __init__(s, name, colour='stone', kind='plaster'):
+    def __init__(s, name, colour='marble', kind='plaster'):
         s.name, s.kind, s.rgb = name, kind, np.array(colour if not isinstance(colour, str) else lin(colour if colour[0] == '#' else HEX.get(colour.split('.')[0], '#cccccc')), 'd')
         s.P, s.N, s.L, s.U, s.C, s.F, s.I, s.isl = [], [], [], [], [], [], [], []
     def island(s, weight=1., bake=True, **k): s.isl.append(dict(w=float(weight), bake=bool(bake), **k)); return len(s.isl) - 1
@@ -165,7 +165,7 @@ def minus(rects, h):
         if a >= b - 1e-6 or c >= d - 1e-6: out.append((x0, x1, y0, y1)); continue
         out += [q for q in ((x0, a, y0, y1), (b, x1, y0, y1), (a, b, y0, c), (a, b, d, y1)) if q[1] - q[0] > 1e-5 and q[3] - q[2] > 1e-5]
     return out
-def paving(S, x0, x1, y0, y1, z, slab=(1.6, 1.6), origin=(0., 0.), joint=.008, tone=.035, holes=(), parts=None, seed=1, stagger=0., dark=.55, weight=1.):
+def paving(S, x0, x1, y0, y1, z, slab=(1.6, 1.6), origin=(0., 0.), joint=.008, tone=.035, holes=(), parts=None, seed=1, stagger=0., dark=.70, weight=1.):
     """Large stone slabs with fine open joints; a darker bed shows through the joints. parts = list of (x0, x1, y0, y1, weight) with their own light-map density."""
     rnd = random.Random(seed); parts = parts or [(x0, x1, y0, y1, weight)]; isl = [S.island(p[4], face='floor') for p in parts]; w, h = slab
     for k, (a0, a1, b0, b1, _) in enumerate(parts):
@@ -184,11 +184,11 @@ def paving(S, x0, x1, y0, y1, z, slab=(1.6, 1.6), origin=(0., 0.), joint=.008, t
     return S
 
 # ------------------------------------------------------------------ light
-def sky(top='#86a3bd', low='#f1ddd0', strength=.72, split=.5):
+def sky(top='#a5bdd3', low='#f4e9e4', strength=.72, split=.5):
     w = bpy.data.worlds.new('sky'); bpy.context.scene.world = w; w.use_nodes = True; t = w.node_tree; bg = t.nodes['Background']; c = t.nodes.new('ShaderNodeTexCoord'); s = t.nodes.new('ShaderNodeSeparateXYZ'); r = t.nodes.new('ShaderNodeValToRGB')
     r.color_ramp.elements[0].color = (*lin(low), 1); r.color_ramp.elements[1].color = (*lin(top), 1); r.color_ramp.elements[1].position = split; r.color_ramp.interpolation = 'EASE'
     t.links.new(c.outputs['Generated'], s.inputs[0]); t.links.new(s.outputs[2], r.inputs[0]); t.links.new(r.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = strength; return w
-def sun(energy=6.4, colour='#ffd0a0', angle=.7):
+def sun(energy=5.6, colour='#ffe3c8', angle=2.4):
     l = bpy.data.lights.new('sun', 'SUN'); l.energy = energy; l.color = lin(colour); l.angle = math.radians(angle); o = bpy.data.objects.new('sun', l); o.rotation_euler = SUN.to_track_quat('-Z', 'Y').to_euler(); bpy.context.scene.collection.objects.link(o); return o
 def camera(pos, look, fov, aspect, shift=(0, 0), focus=None, fstop=5.6):
     c = bpy.data.cameras.new('cam'); o = bpy.data.objects.new('cam', c); bpy.context.scene.collection.objects.link(o); bpy.context.scene.camera = o; o.location = pos; o.rotation_euler = (Vector(look) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler()

@@ -37,16 +37,16 @@ class Net:
     def pat(s, *k): return s('VectorMath', s('Attribute', p_attribute_name='pat').outputs['Vector'], k, p_operation='MULTIPLY').outputs[0]
 def colour(net, kind):
     """Colour over the surface as a shader output (None: one plain colour)."""
-    if kind == 'shell':                                  # tortoiseshell: honey, amber and near-black clouds lying at different depths
+    if kind == 'shell':                                  # tortoiseshell: blonde: cream, honey and light amber clouds lying at different depths
         a = net('TexNoise', net.pat(1, 1.5, .8), Scale=2.1, Detail=3., Roughness=.5, Distortion=1.1).outputs[0]; b = net('TexNoise', net.pat(1.3, 1, .7), Scale=6.2, Detail=4., Roughness=.6, Distortion=.6).outputs[0]
         f = net('Math', net('Math', a, .74, p_operation='MULTIPLY').outputs[0], net('Math', b, .26, p_operation='MULTIPLY').outputs[0], p_operation='ADD').outputs[0]
-        return net.ramp(f, [(.36, '#dda345'), (.445, '#c67a28'), (.492, '#8a4515'), (.535, '#3f190b'), (.60, '#1b0a06')])
-    if kind == 'leather': return net.ramp(net('TexVoronoi', net.pat(1, 1, 1), Scale=62., p_feature='F1').outputs[0], [(.0, '#363a41'), (.55, '#2c3036'), (.9, '#17191d')])
-    if kind == 'powder': return net.ramp(petal(net), [(.0, '#cf7f74'), (.4, '#e08f84'), (.8, '#eda99c'), (1., '#f2b6a8')])
+        return net.ramp(f, [(.36, '#f6e6cb'), (.445, '#edcfa4'), (.492, '#dcaf7d'), (.535, '#bd8758'), (.60, '#9b6843')])
+    if kind == 'leather': return net.ramp(net('TexVoronoi', net.pat(1, 1, 1), Scale=62., p_feature='F1').outputs[0], [(.0, '#f0d9d3'), (.55, '#e8cdc6'), (.9, '#d5b3ab')])
+    if kind == 'powder': return net.ramp(petal(net), [(.0, '#dba39a'), (.4, '#e9bcb3'), (.8, '#f3d1c9'), (1., '#f8ddd5')])
     if kind == 'hair':                                   # dark at the ferrule, pale at the tips, strands running up the bundle
         v = net.pat(1, 1, 1); z = net('SeparateXYZ', v).outputs[2]; n = [net('TexNoise', net.pat(f, f, g), Scale=1., Detail=2.).outputs[0] for f, g in ((11, 1.6), (34, 2.2))]
         m = net('Math', n[0], net('Math', n[1], .8, p_operation='MULTIPLY').outputs[0], p_operation='ADD').outputs[0]; f = net('Math', z, net('Math', net('Math', m, -.9, p_operation='ADD').outputs[0], .42, p_operation='MULTIPLY').outputs[0], p_operation='ADD').outputs[0]
-        c = net.ramp(f, [(.0, '#3d241d'), (.2, '#5e3b2f'), (.46, '#94654f'), (.68, '#cfa186'), (.9, '#efd6c2')]); d = net.ramp(m, [(.62, '#8f8f8f'), (.9, '#ffffff'), (1.15, '#ffffff')]); return net('VectorMath', c, d, p_operation='MULTIPLY').outputs[0]
+        c = net.ramp(f, [(.0, '#a87c70'), (.2, '#c39a8b'), (.46, '#dcbbac'), (.68, '#f0dacd'), (.9, '#fbf0e8')]); d = net.ramp(m, [(.62, '#8f8f8f'), (.9, '#ffffff'), (1.15, '#ffffff')]); return net('VectorMath', c, d, p_operation='MULTIPLY').outputs[0]
 def petal(net):
     if 'petals' not in bpy.data.images:
         n = 1024; g = (np.arange(n) + .5) / n * 2 - 1; X, Y = np.meshgrid(g, g); h = petals(X, Y, 1.).astype('f'); i = bpy.data.images.new('petals', n, n, float_buffer=True, is_data=True); i.pixels.foreach_set(np.stack([h, h, h, 0 * h + 1], 2).ravel())
@@ -85,14 +85,15 @@ def make_pearls(x, y):
 
 # ------------------------------------------------------------------ 2  a lipstick with its cap lying beside it
 def fluted(R, z0, z1, n=30, depth=.013, land=.2):
-    """Cylinder wall with n hollow flutes, each ending in a round."""
+    """Cylinder wall with n hollow flutes, each ending in a round. The rim row stands twice, once with the wall's own direction and once with the hollow's: a clean crease instead of a ragged shade.
+    The first and the last row lie 3 mm deeper, under the smooth bands above and below: two surfaces in one place would flicker and bake as noise."""
     w = TAU / n; hw = w * (1 - land) / 2; H = R * hw; T = np.array([-1, -1, -.6, -.2, .2, .6, 1, 1]); E = [.92, .68, .34, 0]
-    rows = [(z0 - .012, 1.)] + [(z0 + H * (1 - e), e) for e in E] + [(z1 - H * (1 - e), -e if e else 0.) for e in reversed(E)] + [(z1 + .012, 1.)]; P, N = [], []
-    for i, (z, e) in enumerate(rows):
+    rows = [(z0 - .012, 1., 1), (z0 + H * (1 - E[0]), E[0], 1)] + [(z0 + H * (1 - e), e, 0) for e in E] + [(z1 - H * (1 - e), -e if e else 0., 0) for e in reversed(E)] + [(z1 - H * (1 - E[0]), -E[0], 1), (z1 + .012, 1., 1)]; P, N = [], []
+    for i, (z, e, wall) in enumerate(rows):
         plain = abs(e) == 1; s = math.sqrt(max(0, 1 - e * e)); ph, ps = [], []
         for f in range(n):
             for j, t in enumerate(T):
-                a = (f + .5) * w + (hw * t if not plain else w * .5 * (j / 3.5 - 1) * .98); cut = 0 if plain else depth * max(0, 1 - (t * s) ** 2 - e * e); r = R - cut; flat = plain or j in (0, 7)
+                a = (f + .5) * w + (hw * t if not plain else w * .5 * (j / 3.5 - 1) * .98); cut = .003 if plain else depth * max(0, 1 - (t * s) ** 2 - e * e); r = R - cut; flat = wall or j in (0, 7)
                 da = 0 if flat else 2 * depth * t * s / hw; dz = 0 if flat else -2 * depth * e / H; a = (f + .5) * w + (a - (f + .5) * w) * (1 if plain else s)
                 n_ = np.array((r * math.cos(a) + da * math.sin(a), r * math.sin(a) - da * math.cos(a), -r * dz if False else r * dz)); ph.append((r * math.cos(a), r * math.sin(a), z)); ps.append(n_ / np.linalg.norm(n_))
         P.append(ph); N.append(ps)
@@ -118,7 +119,7 @@ def make_lipstick(x, y):
     def barrel(M, H, foot):
         """Fluted lacquer body with a fine gold ring at its foot; the same for base and cap."""
         k.add('gold', turned([(0, 0), (R - .006, 0, .006), (R - .004, .03, .004), (R - .03, .032)], 44, 2), M)
-        k.add('lacquer', turned([(R - .03, .03), (R, .03, .01), (R, .1)], 48, 3), M); k.add('lacquer', fluted(R, .1, H - .085), M); k.add('lacquer', turned([(R, H - .085), (R, H, .014), (foot, H)], 48, 3), M)
+        k.add('lacquer', turned([(R - .03, .03), (R, .03, .01), (R, .1)], 120, 3), M); k.add('lacquer', fluted(R, .1, H - .085), M); k.add('lacquer', turned([(R, H - .085), (R, H, .014), (foot, H)], 120, 3), M)
     barrel(None, .94, ri - .01)
     c = [(ri - .012, .93), (ri, .94)] + bead(ri, .952) + bead(ri, .978) + bead(ri, 1.004) + bead(ri, 1.232, .014, .005) + bead(ri, 1.252, .014, .005) + [(ri, 1.29, .012), (.248, 1.29)]
     k.add('gold', turned(c, 48, 3)); k.add('gold', turned([(.246, 1.285), (.246, 1.375, .006), (.236, 1.378, .003), (.231, 1.36)], 44, 2))

@@ -11,8 +11,8 @@ export class Films {
     v.muted = v.defaultMuted = true; v.playsInline = true; v.loop = true; v.preload = 'auto'; v.tabIndex = -1; v.disablePictureInPicture = true;
     for (const a of ['muted', 'playsinline', 'loop', 'disableremoteplayback']) v.setAttribute(a, ''); v.style.cssText = 'position:absolute;left:0;top:0;width:2px;height:2px';
     v.onerror = () => { if (f.v === v) { this.drop(f); f.state = 'failed'; } };
-    const tick = () => { if (f.v !== v) return; f.fresh = true; v.requestVideoFrameCallback(tick); };
-    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick); else f.plain = true;
+    const tick = () => { if (f.v !== v) return; f.fresh = true; f.call = v.requestVideoFrameCallback(tick); };
+    if (v.requestVideoFrameCallback) f.call = v.requestVideoFrameCallback(tick); else f.plain = true;
     v.src = this.base.films + (this.small ? f.d.small : f.d.file) + this.base.tag; this.home().appendChild(v); v.load();
   }
   /** play: names to run now (two at the most); near: names to have at hand; everything else rests, and is let go when `keep` does not hold it. */
@@ -48,7 +48,8 @@ export class Films {
   }
   /** A touch may lift the browser's ban on playing. */
   nudge() { for (const f of this.all.values()) if (f.state === 'blocked') f.state = 'resting'; }
-  drop(f) { const v = f.v; f.v = null; f.live = f.asked = false; if (f.state !== 'failed') f.state = 'none'; if (v) { v.onerror = null; try { v.pause(); v.removeAttribute('src'); v.load(); } catch { /* gone already */ } v.remove(); } if (f.tex) { this.gl.deleteTexture(f.tex); f.tex = null; } }
+  /** Lets a film go with everything that could still hold on to it: its next frame, its file, its place in the page. */
+  drop(f) { const v = f.v; f.v = null; f.live = f.asked = false; if (f.state !== 'failed') f.state = 'none'; if (v) { v.onerror = null; try { v.cancelVideoFrameCallback?.(f.call); v.pause(); v.removeAttribute('src'); v.load(); } catch { /* gone already */ } v.remove(); } if (f.tex) { this.gl.deleteTexture(f.tex); f.tex = null; } }
   stop() { for (const f of this.all.values()) if (f.v && !f.v.paused) { f.v.pause(); if (f.state === 'playing') f.state = 'resting'; } }
   free() { for (const f of this.all.values()) this.drop(f); this.box?.remove(); this.box = null; }
 }

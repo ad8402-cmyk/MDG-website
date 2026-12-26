@@ -5,91 +5,125 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- DRAFT: internal comparison page, never to be indexed -->
   <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fbf8f5">
   <title>Website versions | MDG Makeup &amp; Hair</title>
   <link rel="icon" href="../assets/img/logo.png">
   <style>
     @font-face { font-family: "Cinzel"; src: url("../assets/fonts/cinzel-latin-400-normal.woff2") format("woff2"); font-display: swap; }
     @font-face { font-family: "Jost"; src: url("../assets/fonts/jost-latin-300-normal.woff2") format("woff2"); font-weight: 300; font-display: swap; }
     @font-face { font-family: "Jost"; src: url("../assets/fonts/jost-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-    :root { --bg: #e9e9e6; --ink: #31353d; --blush: #fcbcb2; --cream: #fffbf3; --muted: #5f6267; }
+    :root { --ink: #36363e; --quiet: #605d65; --pearl: #fbf8f5; --petal: #f8e8e3; --lilac: #eee8f2; --sky: #e6eef3; --celadon: #e9efe4; --champagne: #faf1e2; --gold: #b48f68; --hair: #dcc6a8; --rose: #8f6571; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 300 16px/1.6 "Jost", system-ui, sans-serif; }
-    header { text-align: center; padding: 56px 20px 32px; }
-    header img { width: 180px; height: auto; margin: 0 auto 18px; display: block; }
-    h1 { font: 400 clamp(30px, 5vw, 48px)/1.2 "Cinzel", Georgia, serif; margin: 0 0 12px; letter-spacing: .02em; }
-    header p { max-width: 640px; margin: 0 auto; color: var(--muted); }
-    main { width: min(1200px, 100% - 40px); margin: 0 auto 64px; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
-    .card { background: var(--cream); display: flex; flex-direction: column; text-decoration: none; color: inherit; border: 1px solid rgba(49,53,61,.08); transition: transform .3s ease, box-shadow .3s ease; }
-    .card:hover, .card:focus-visible { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(49,53,61,.12); outline: none; }
-    .card:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-    .shot { aspect-ratio: 16 / 10; overflow: hidden; background: #d9d9d5; }
-    .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-    .body { padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-    .tag { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-    h2 { font: 400 24px/1.25 "Cinzel", Georgia, serif; margin: 0; }
-    .body p { margin: 0; color: #444; }
-    .rec { align-self: flex-start; background: var(--ink); color: var(--cream); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; }
-    .go { margin-top: auto; padding-top: 10px; font-weight: 400; letter-spacing: .06em; }
-    .go::after { content: " →"; }
-    footer { text-align: center; padding: 0 20px 48px; color: var(--muted); font-size: 14px; }
+    body { margin: 0; background: var(--pearl); color: var(--ink); font: 400 17px/1.6 "Jost", system-ui, sans-serif; }
+    img { display: block; width: 100%; height: auto; }
+
+    /* the door: the same arch, with the same plaster mouldings, that leads into the newest version */
+    header { padding: clamp(28px, 5vw, 64px) 20px 0; display: flex; justify-content: center; border-bottom: 1px solid var(--hair); background: linear-gradient(var(--sky), var(--pearl) 82%); }
+    .arch { width: min(620px, 100%); padding: clamp(84px, 17vw, 132px) clamp(26px, 6vw, 72px) 62px; margin-bottom: -18px; clip-path: inset(0 0 18px); text-align: center; border-radius: 999px 999px 0 0; background: linear-gradient(#f6ded7, var(--petal) 70%);
+      box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 9px #fbeee9, inset 0 0 0 10px #ecd0c5, inset 0 0 0 15px #fff8f5, inset 0 0 0 16px var(--hair); }
+    .arch img { width: 172px; margin: 0 auto 20px; }
+    h1 { font: 400 clamp(29px, 5.2vw, 44px)/1.15 "Cinzel", Georgia, serif; margin: 0 0 14px; text-wrap: balance; }
+    .arch p { margin: 0 auto; max-width: 27em; text-wrap: balance; }
+
+    main { width: min(1320px, 100% - 40px); margin: clamp(28px, 5vw, 64px) auto; display: grid; gap: clamp(18px, 2.2vw, 32px); grid-template-columns: repeat(3, 1fr); }
+    a { color: inherit; text-decoration: none; }
+    .first, .card { position: relative; background: var(--tone); transition: box-shadow .4s; }
+    .petal { --tone: var(--petal); } .lilac { --tone: var(--lilac); } .sky { --tone: var(--sky); } .celadon { --tone: var(--celadon); } .champagne { --tone: var(--champagne); }
+    .say { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+    small { font-size: 15px; color: var(--quiet); } small b { font-weight: 400; color: var(--ink); margin-left: .9em; padding: 1px 10px; background: #fffdfb; border: 1px solid var(--hair); border-radius: 99px; }
+    strong { font: 400 23px/1.25 "Cinzel", Georgia, serif; }
+    .say > span { text-wrap: pretty; }
+    i { font-style: normal; margin-top: auto; border-bottom: 1px solid var(--gold); }
+    .mat { display: block; padding: 7px; background: #fffdfb; box-shadow: 0 0 0 1px rgba(180, 143, 104, .34), 0 10px 26px -14px rgba(94, 70, 74, .34); }
+    .mat img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+
+    .card { display: flex; flex-direction: column; gap: 22px; padding: 20px; }
+    .card .say { flex: 1; padding: 0 6px 8px; } .card i { margin-top: auto; } .card .say > span { padding-bottom: 6px; }
+
+    /* the newest version has the first wall to itself */
+    .first { --tone: var(--sky); grid-column: 1 / -1; display: grid; grid-template-columns: minmax(300px, 5fr) 8fr; gap: clamp(22px, 2.6vw, 40px); align-items: stretch; padding: clamp(20px, 2.4vw, 34px); }
+    .first .say { justify-content: center; gap: 14px; padding: 30px clamp(22px, 2.6vw, 42px); box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 5px #f3f7f9, inset 0 0 0 6px var(--hair); }
+    .first strong { font-size: clamp(28px, 3.1vw, 42px); line-height: 1.12; }
+    .first .button { margin-top: 10px; padding: 13px 28px; border: 0; border-radius: 99px; background: var(--rose); color: #fffdfb; transition: background .3s; }
+
+    @media (hover: hover) { .first:hover, .card:hover { box-shadow: 0 0 0 1px var(--hair), 0 22px 44px -26px rgba(94, 70, 74, .5); } .card:hover i { border-bottom-color: var(--ink); } .first:hover .button { background: #7d5662; } }
+    a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+    footer { text-align: center; padding: 26px 20px 44px; color: var(--quiet); font-size: 15px; border-top: 1px solid var(--hair); }
+
+    @media (max-width: 1060px) { main { grid-template-columns: repeat(2, 1fr); } .card:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; } .first { grid-template-columns: 1fr; } .first .mat { order: -1; } }
+    @media (max-width: 700px) { main { grid-template-columns: 1fr; } .card:last-child { display: flex; gap: 22px; align-items: stretch; } .first, .card { padding: 14px; } .first .say { padding: 26px 24px 28px; } .arch { box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 6px #fbeee9, inset 0 0 0 7px #ecd0c5, inset 0 0 0 11px #fff8f5, inset 0 0 0 12px var(--hair); } }
+    @media (forced-colors: active) { .mat, .first, .card { border: 1px solid; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
 <body>
   <header>
-    <img src="../assets/img/logo.png" alt="MDG Makeup &amp; Hair" width="600" height="300">
-    <h1>Website versions</h1>
-    <p>Ten versions of the MDG Makeup &amp; Hair website to compare. Each one opens as a complete, clickable site. Try them on your phone too.</p>
+    <div class="arch">
+      <img src="../assets/img/logo.png" alt="MDG Makeup &amp; Hair" width="600" height="300">
+      <h1>Website versions</h1>
+      <p>Ten versions of the MDG Makeup &amp; Hair website to compare. Each one opens as a complete, clickable site. Try them on your phone too.</p>
+    </div>
   </header>
   <main>
-    <a class="card" href="../">
-      <div class="shot"><img src="previews/current.jpg" alt="Preview of the current site rebuild" width="960" height="600" loading="lazy"></div>
-      <div class="body"><span class="tag">Version 0 · Current</span><h2>Current site</h2>
-        <p>A faithful copy of today's Wix site, matched section by section. The baseline to compare against.</p><span class="go">Open</span></div>
+    <a class="first" href="directors-cut/">
+      <span class="say"><small>Version 9, new</small>
+        <strong role="heading" aria-level="2">Director’s Cut</strong>
+        <span>The current website, made cinematic in light, powdery pastels. The same pages and words stand in a sunlit courtyard of rose, lilac and powder blue, and scrolling walks you through it: in by the door, along a bright photo gallery, past five arches with moving pictures, to the MDG letters at dusk.</span><i class="button">Open Director’s Cut</i></span>
+      <span class="mat"><img src="previews/directors-cut.jpg" alt="Preview of the Director’s Cut version" width="1600" height="1000"></span>
     </a>
-    <a class="card" href="concierge/">
-      <div class="shot"><img src="previews/concierge.jpg" alt="Preview of the Bridal Concierge version" width="960" height="600" loading="lazy"></div>
-      <div class="body"><span class="tag">Version 1</span><h2>Bridal Concierge</h2><span class="rec">Recommended</span>
-        <p>Built to turn visitors into bookings: a "Check your date" enquiry with an instant estimate from your price list, clear steps and an always-visible booking button.</p><span class="go">Open</span></div>
+    <a class="card petal" href="../">
+      <span class="mat"><img src="previews/current.jpg" alt="Preview of the current site rebuild" width="960" height="600" loading="lazy"></span>
+      <span class="say"><small>Version 0, current</small>
+        <strong role="heading" aria-level="2">Current site</strong>
+        <span>A faithful copy of today's Wix site, matched section by section. The baseline to compare against.</span><i>Open</i></span>
     </a>
-    <a class="card" href="editorial/">
-      <div class="shot"><img src="previews/editorial.jpg" alt="Preview of the Editorial Luxe version" width="960" height="600" loading="lazy"></div>
-      <div class="body"><span class="tag">Version 2</span><h2>Editorial Luxe</h2>
-        <p>A fashion-magazine feel that showcases the portfolio: cinematic video, large type, and a portfolio you can filter by bridal, formal, editorial and hair.</p><span class="go">Open</span></div>
+    <a class="card champagne" href="concierge/">
+      <span class="mat"><img src="previews/concierge.jpg" alt="Preview of the Bridal Concierge version" width="960" height="600" loading="lazy"></span>
+      <span class="say"><small>Version 1<b>Recommended</b></small>
+        <strong role="heading" aria-level="2">Bridal Concierge</strong>
+        <span>Built to turn visitors into bookings: a "Check your date" enquiry with an instant estimate from your price list, clear steps and an always-visible booking button.</span><i>Open</i></span>
     </a>
-    <a class="card" href="minimal/">
-      <div class="shot"><img src="previews/minimal.jpg" alt="Preview of the Soft Minimal version" width="960" height="600" loading="lazy"></div>
-      <div class="body"><span class="tag">Version 3</span><h2>Soft Minimal</h2>
-        <p>The lowest-risk upgrade: today's structure and look, made calmer and more refined, and the fastest and most technically polished for search.</p><span class="go">Open</span></div>
+    <a class="card lilac" href="editorial/">
+      <span class="mat"><img src="previews/editorial.jpg" alt="Preview of the Editorial Luxe version" width="960" height="600" loading="lazy"></span>
+      <span class="say"><small>Version 2</small>
+        <strong role="heading" aria-level="2">Editorial Luxe</strong>
+        <span>A fashion-magazine feel that showcases the portfolio: cinematic video, large type, and a portfolio you can filter by bridal, formal, editorial and hair.</span><i>Open</i></span>
     </a>
-    <a class="card" href="glam/">
-      <div class="shot"><img src="previews/glam.jpg" alt="Preview of the Dark Glam version" width="960" height="600" loading="lazy"></div>
-      <div class="body"><span class="tag">Version 4</span><h2>Dark Glam</h2>
-        <p>Evening luxury for formals, galas and editorial: a dark charcoal theme with blush and champagne accents, a story-style lookbook and smooth page transitions.</p><span class="go">Open</span></div>
+    <a class="card celadon" href="minimal/">
+      <span class="mat"><img src="previews/minimal.jpg" alt="Preview of the Soft Minimal version" width="960" height="600" loading="lazy"></span>
+      <span class="say"><small>Version 3</small>
+        <strong role="heading" aria-level="2">Soft Minimal</strong>
+        <span>The lowest-risk upgrade: today's structure and look, made calmer and more refined, and the fastest and most technically polished for search.</span><i>Open</i></span>
     </a>
-    <a class="card" href="signature/">
-      <div class="shot"><img src="previews/signature.jpg" alt="Preview of the Signature version" width="960" height="600" loading="lazy"></div>
-      <div class="body"><span class="tag">Version 5</span><h2>Signature</h2>
-        <p>Built on the full page-by-page structure of the reference site you liked: dedicated Bridal Package and Formals &amp; Events pages, a "Ways to work with us" menu, client stories and a downloadable 2027 price list.</p><span class="go">Open</span></div>
+    <a class="card sky" href="glam/">
+      <span class="mat"><img src="previews/glam.jpg" alt="Preview of the Dark Glam version" width="960" height="600" loading="lazy"></span>
+      <span class="say"><small>Version 4</small>
+        <strong role="heading" aria-level="2">Dark Glam</strong>
+        <span>Evening luxury for formals, galas and editorial: a dark charcoal theme with blush and champagne accents, a story-style lookbook and smooth page transitions.</span><i>Open</i></span>
     </a>
-    <a class="card" href="cinematic/">
-      <div class="shot"><img src="previews/cinematic.jpg" alt="Preview of the Cinematic version" width="960" height="600" loading="lazy"></div>
-      <div class="body"><span class="tag">Version 6</span><h2>Cinematic</h2>
-        <p>The site as a film: full-screen video chapters and three interactive 3D scenes, including a stage of moving portraits, a ring of looks you can spin and a 3D makeup kit to open and turn.</p><span class="go">Open</span></div>
+    <a class="card petal" href="signature/">
+      <span class="mat"><img src="previews/signature.jpg" alt="Preview of the Signature version" width="960" height="600" loading="lazy"></span>
+      <span class="say"><small>Version 5</small>
+        <strong role="heading" aria-level="2">Signature</strong>
+        <span>Built on the full page-by-page structure of the reference site you liked: dedicated Bridal Package and Formals &amp; Events pages, a "Ways to work with us" menu, client stories and a downloadable 2027 price list.</span><i>Open</i></span>
     </a>
-    <a class="card" href="first-light/">
-      <div class="shot"><img src="previews/first-light.jpg" alt="Preview of the First Light version" width="960" height="600" loading="lazy"></div>
-      <div class="body"><span class="tag">Version 7</span><h2>First Light</h2>
-        <p>One wedding day of Queensland light. The sun travels as you scroll, from before dawn to a night of string lights, and changes the colours and shadows of everything on the page.</p><span class="go">Open</span></div>
+    <a class="card lilac" href="cinematic/">
+      <span class="mat"><img src="previews/cinematic.jpg" alt="Preview of the Cinematic version" width="960" height="600" loading="lazy"></span>
+      <span class="say"><small>Version 6</small>
+        <strong role="heading" aria-level="2">Cinematic</strong>
+        <span>The site as a film: full-screen video chapters and three interactive 3D scenes, including a stage of moving portraits, a ring of looks you can spin and a 3D makeup kit to open and turn.</span><i>Open</i></span>
     </a>
-    <a class="card" href="dressing-room/">
-      <div class="shot"><img src="previews/dressing-room.jpg" alt="Preview of The Dressing Room version" width="960" height="600" loading="lazy"></div>
-      <div class="body"><span class="tag">Version 8</span><h2>The Dressing Room</h2>
-        <p>The morning of the wedding as one film you scroll. The camera drifts past the curtain, the gown and the dressing table, then into the mirror, where the first real photograph opens.</p><span class="go">Open</span></div>
+    <a class="card champagne" href="first-light/">
+      <span class="mat"><img src="previews/first-light.jpg" alt="Preview of the First Light version" width="960" height="600" loading="lazy"></span>
+      <span class="say"><small>Version 7</small>
+        <strong role="heading" aria-level="2">First Light</strong>
+        <span>One wedding day of Queensland light. The sun travels as you scroll, from before dawn to a night of string lights, and changes the colours and shadows of everything on the page.</span><i>Open</i></span>
     </a>
-    <a class="card" href="directors-cut/">
-      <div class="shot"><img src="previews/directors-cut.jpg" alt="Preview of the Director’s Cut version" width="960" height="600" loading="lazy"></div>
-      <div class="body"><span class="tag">Version 9 · New</span><h2>Director’s Cut</h2>
-        <p>The current website, made cinematic. The same pages and words stand in a sunlit 3D courtyard, and scrolling walks you through it: in by the door, along a photo gallery, past five arches with moving pictures, to the MDG sign lighting up at dusk.</p><span class="go">Open</span></div>
+    <a class="card celadon" href="dressing-room/">
+      <span class="mat"><img src="previews/dressing-room.jpg" alt="Preview of The Dressing Room version" width="960" height="600" loading="lazy"></span>
+      <span class="say"><small>Version 8</small>
+        <strong role="heading" aria-level="2">The Dressing Room</strong>
+        <span>The morning of the wedding as one film you scroll. The camera drifts past the curtain, the gown and the dressing table, then into the mirror, where the first real photograph opens.</span><i>Open</i></span>
     </a>
   </main>
   <footer>Draft for review · not visible to search engines · MDG Makeup &amp; Hair, Greater Brisbane</footer>

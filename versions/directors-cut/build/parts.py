@@ -34,16 +34,19 @@ START = ('(function(d,w){var c=d.classList,n=navigator.connection,ok=w.CSS&&CSS.
          'if(ok){c.add("film");if(!w.scrollY&&!location.hash)c.add("opening");w.__still=function(){if(!w.__film){c.remove("film");c.remove("opening")}};setTimeout(function(){c.remove("opening")},4200);setTimeout(w.__still,7000)}'
          '})(document.documentElement,window)')
 
+# The soft change from page to page: it stands in the page itself, because the browser decides about it before the stylesheet has arrived.
+TURN = "@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}"
+
 
 def head(key, crumb=None, extra_ld=(), first=None, forms=False):
     fonts = "".join(f'<link rel="preload" href="{A}fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>\n' for f in ("cinzel-latin-400-normal", "allura-latin-400-normal", "jost-latin-400-normal"))
     up = TALL_DUSK if first == "dusk" else TALL; flat = "(min-aspect-ratio: 1151/1000)" if first == "dusk" else "(min-aspect-ratio: 1151/1000), (min-aspect-ratio: 561/1000) and (min-device-aspect-ratio: 561/1000)"
     shot = f'<link rel="preload" as="image" href="img/still/{first}-wide.webp" media="{flat}" fetchpriority="high">\n<link rel="preload" as="image" href="img/still/{first}-tall.webp" media="{up}" fetchpriority="high">\n' if first else ""
-    js = f'<script src="{ver("js/site.js")}" defer onerror="document.documentElement.classList.remove(\'film\',\'opening\')"></script>\n'
+    js = f'<script src="{ver("js/site.js")}" defer onerror="document.documentElement.classList.remove(\'js\',\'film\',\'opening\')"></script>\n'
     last = ' onload="window.__go&&__go()" onerror="window.__go&&__go()"'
     js += "".join(f'<script src="js/vendor/{f}.min.js" defer{last if f == "lenis" else ""}></script>\n' for f in ("gsap", "ScrollTrigger", "SplitText", "CustomEase", "lenis"))
     if forms: js += '<script src="../shared/enquiry.js" defer></script>\n'
-    out = mdg.head(key, crumb, extra_ld, theme="#e9e9e6", assets=f'<script>{START}</script>\n{fonts}{shot}<link rel="stylesheet" href="{ver("css/site.css")}">\n{js}'.rstrip())
+    out = mdg.head(key, crumb, extra_ld, theme="#fbf8f5", assets=f'<style>{TURN}</style>\n<script>{START}</script>\n{fonts}{shot}<link rel="stylesheet" href="{ver("css/site.css")}">\n{js}'.rstrip())
     return out.replace("initial-scale=1\"", "initial-scale=1, viewport-fit=cover\"", 1)
 
 
@@ -60,8 +63,8 @@ def header(key):
 <header class="bar">
   <div class="bar-in" data-bar>
     <a class="brand" href="./"><picture><source srcset="{A}img/logo.webp" type="image/webp"><img src="{A}img/logo.png" width="600" height="300" alt="MDG Makeup &amp; Hair" decoding="async"></picture></a>
-    <nav class="nav" id="nav" aria-label="Main"><ul>{links}</ul><p class="nav-more"><a class="pill pill-blush" href="{ENQUIRE}">Enquire</a><a href="{mdg.PHONE_HREF}">{mdg.PHONE_DISPLAY}</a></p></nav>
-    <a class="pill pill-ink bar-cta" href="{ENQUIRE}">Enquire</a>
+    <nav class="nav" id="nav" aria-label="Main"><ul>{links}</ul><p class="nav-more"><a class="pill pill-rose" href="{ENQUIRE}">Enquire</a><a href="{mdg.PHONE_HREF}">{mdg.PHONE_DISPLAY}</a></p></nav>
+    <a class="pill pill-rose bar-cta" href="{ENQUIRE}">Enquire</a>
     <div class="ctls" role="group" aria-label="Motion and sound">{sound}<button type="button" class="ctl" data-pause aria-pressed="false" title="Pause motion">{PAUSE}<span class="vh">Pause motion</span></button></div>
     <button type="button" class="burger" aria-expanded="false" aria-controls="nav"><span class="vh">Menu</span><i></i></button>
   </div>
@@ -87,20 +90,18 @@ def film(name, alt, cls="", stand_in=None, doors=False):
             f'loading="lazy" decoding="async"></picture>{leaves}</figure>')
 
 
+def shade(name, x0, y0, x1, y1):
+    """The one colour of a part of a still (left, top, right, bottom as parts of it), light enough for the dark letters that stand on it."""
+    with Image.open(os.path.join(mdg.OUT, "img", "still", f"{name}.webp")) as im:
+        im = im.convert("RGB"); w, h = im.size; c = im.crop((int(w * x0), int(h * y0), int(w * x1), int(h * y1))).resize((1, 1), Image.BOX).getpixel((0, 0))
+    lin = lambda v: v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4
+    while .2126 * lin(c[0] / 255) + .7152 * lin(c[1] / 255) + .0722 * lin(c[2] / 255) < .42: c = tuple(min(255, round(v + (255 - v) * .06)) for v in c)
+    return "#%02x%02x%02x" % c
+
+
 def sky():
-    """The colour at the top of the two dusk stills: the footer goes on in it where it is taller than the picture."""
-    out = []
-    for shape in ("wide", "tall"):
-        with Image.open(os.path.join(mdg.OUT, "img", "still", f"dusk-{shape}.webp")) as im:
-            im = im.convert("RGB"); w, h = im.size; out.append("#%02x%02x%02x" % im.crop((0, 0, w, int(h * .04))).resize((1, 1), Image.BOX).getpixel((0, 0)))
-    return f"--sky-w:{out[0]};--sky-t:{out[1]}"
-
-
-def floor(shot):
-    """The colour of the ground at the foot of a tall still, so words can go on below the picture on small screens without motion."""
-    with Image.open(os.path.join(mdg.OUT, "img", "still", f"{shot}-tall.webp")) as im:
-        im = im.convert("RGB"); w, h = im.size; r, g, b = im.crop((0, int(h * .9), w, h)).resize((1, 1), Image.BOX).getpixel((0, 0))
-    return f"#{r:02x}{g:02x}{b:02x}", (r * .3 + g * .59 + b * .11)
+    """The evening sky just above the letters, in the wide and in the tall still: the lists of the footer stand on a sheet of it."""
+    return f"--sky-w:{shade('dusk-wide', 0, .3, 1, .36)};--sky-t:{shade('dusk-tall', 0, .3, 1, .36)}"
 
 
 TALL = "(max-aspect-ratio: 56/100), (max-aspect-ratio: 115/100) and (max-device-aspect-ratio: 56/100)"     # long phones; short phones and tablets use the wide picture, see css
@@ -109,21 +110,18 @@ TALL_DUSK = "(max-aspect-ratio: 115/100)"                                       
 
 def foot(shot):
     """The colour along the lower edge of a wide still: on upright tablets the ground goes on in it below the picture."""
-    with Image.open(os.path.join(mdg.OUT, "img", "still", f"{shot}-wide.webp")) as im:
-        im = im.convert("RGB"); w, h = im.size; c = im.crop((int(w * .2), int(h * .95), int(w * .8), h)).resize((1, 1), Image.BOX).getpixel((0, 0))
-    if shot == "forecourt":                                                                  # its lower edge lies behind the satin; the upright picture shows the stone
-        with Image.open(os.path.join(mdg.OUT, "img", "still", "forecourt-tall.webp")) as im: w, h = im.size; c = im.convert("RGB").crop((int(w * .1), int(h * .6), int(w * .9), int(h * .72))).resize((1, 1), Image.BOX).getpixel((0, 0))
-    lin = lambda v: v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4
-    while shot.split("-")[0] in ("forecourt", "arcade", "founder", "water") and .2126 * lin(c[0] / 255) + .7152 * lin(c[1] / 255) + .0722 * lin(c[2] / 255) < .42: c = tuple(min(255, round(v + (255 - v) * .06)) for v in c)     # light enough for dark words
-    return "#%02x%02x%02x" % c
+    if shot == "forecourt": return shade("forecourt-tall", .1, .6, .9, .72)                  # its lower edge lies behind the satin; the upright picture shows the stone
+    return shade(f"{shot}-wide", .2, .95, .8, 1)
 
 
 def tones(shot):
-    """The first picture in a handful of flat colours, top to bottom, so the very first paint already has its composition."""
+    """The first picture in a handful of flat colours, top to bottom, so the very first paint already has its composition: sky, wall and floor.
+    Taken where the plaster shows between the arches, so that the photos do not colour the wall."""
     out = []
-    for shape in ("wide", "tall"):
+    for shape, where in (("wide", [*range(4, 20)]), ("tall", [*range(31, 36), *range(65, 70)])):
         with Image.open(os.path.join(mdg.OUT, "img", "still", f"{shot}-{shape}.webp")) as im:
-            im = im.convert("RGB"); w, h = im.size; col = im.crop((0, 0, int(w * .2), h)).resize((1, 24), Image.BOX); px = ["#%02x%02x%02x" % col.getpixel((0, y)) for y in range(24)]
+            im = im.convert("RGB").resize((100, 24 * 8), Image.BOX)
+        px = ["#%02x%02x%02x" % tuple(sorted(im.getpixel((x, y * 8 + j))[k] for x in where for j in range(8))[len(where) * 4] for k in range(3)) for y in range(24)]
         out.append(",".join(f"{c} {round((y + .5) / .24)}%" for y, c in enumerate(px) if y % 2 == 0 or y == 23))
     return f";--tw:linear-gradient({out[0]});--tt:linear-gradient({out[1]})"
 
@@ -157,10 +155,9 @@ def still(shot, step=1, alt="", first=False):
             f'<img src="img/still/{shot}-wide.webp" width="1920" height="1080" alt="{e(alt)}" decoding="async"{load}></picture>')
 
 
-def step(n, words, a, b, tone="light", shot=None, cls="", more="", first=False):
+def step(n, words, a, b, cls="", first=False):
     """Words that belong to one stop of the camera. a..b = the part of the shot in which they can be read."""
-    ground = f' style="--floor:{floor(shot)[0]}"' if shot else ""
-    return f'<article class="step on-{tone}{" " + cls if cls else ""}{" on" if first else ""}" data-step="{n}" data-from="{a}" data-to="{b}"{ground}{more}><div class="lay">\n{words}\n</div></article>'
+    return f'<article class="step{" " + cls if cls else ""}{" on" if first else ""}" data-step="{n}" data-from="{a}" data-to="{b}"><div class="lay">\n{words}\n</div></article>'
 
 
 def shot(id_, name, length, inside, tall=None, label=None, cls="", more="", first=False, under=False):
@@ -181,7 +178,7 @@ def watch(cls=""):
     return f'<a class="watch {cls}" href="video/film.mp4" data-watch data-poster="video/film.webp"{tall}><i aria-hidden="true"></i><span>Watch the film</span></a>'
 
 
-def ground(inside, colour="cream", cls="", more="", tag="section", edge=True):
+def ground(inside, colour="pearl", cls="", more="", tag="section", edge=True):
     return f'<{tag} class="ground g-{colour}{" " + cls if cls else ""}{" has-edge" if edge else ""}"{" " + more if more else ""}><i class="sun" aria-hidden="true"><b></b></i>\n{inside}\n</{tag}>'
 
 
@@ -193,12 +190,12 @@ def stats(cls=""):
 READY = f'Ready to feel <br>{S("beautiful")} <br class="t">on your day?'
 def ready(button=True, h=2):
     """Ready to feel beautiful on your day?"""
-    acts = f'<p class="acts"><a class="pill pill-ink" href="contact">Enquire</a>{watch()}</p>' if button else ""
+    acts = f'<p class="acts"><a class="pill pill-rose" href="contact">Enquire</a>{watch()}</p>' if button else ""
     return f'<p class="eyebrow">Bookings &amp; enquiries</p>\n<h{h} class="h-1" data-rise>{READY}</h{h}>\n{acts}'
 
 
 def cta():
-    return ground(f'<div class="wrap">{ready()}</div>', "blush", "cta")
+    return ground(f'<div class="wrap">{ready()}</div>', "petal", "cta")
 
 
 # ------------------------------------------------------------------ forms
@@ -212,7 +209,7 @@ def form(subject, inside, button, cls=""):
     return f'''{FORM_NOTE}
 <form class="form {cls}" data-mailto="{e(subject)}" action="mailto:{mdg.EMAIL}" method="post" enctype="text/plain" novalidate>
 {inside}
-<div class="form-end"><button class="pill pill-ink" type="submit">{button}</button></div>
+<div class="form-end"><button class="pill pill-rose" type="submit">{button}</button></div>
 <p class="form-status" role="status" aria-live="polite"></p>
 </form>'''
 
@@ -230,7 +227,7 @@ def footer(live=False):
     li = lambda keys: "".join(f'<li><a href="{mdg.href(k)}">{t}</a></li>' for k, t in keys)
     return f'''<footer class="foot"{' data-foot="dusk"' if live else ""} style="{sky()}">
   <div class="foot-pic" aria-hidden="true"><picture><source media="(max-aspect-ratio: 115/100)" srcset="img/still/dusk-tall.webp" width="860" height="1864"><img src="img/still/dusk-wide.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"></picture></div>
-  <div class="foot-in">
+  <div class="foot-top"><div class="foot-in">
     <nav class="foot-nav" aria-label="Footer">
       <div><p class="label">Quick links</p><ul>{li([("index", "Home"), ("about-us", "About Us"), ("our-services", "Our Services"), ("our-pricing", "Our Pricing")])}</ul></div>
       <div><p class="label">Our work</p><ul>{li([("make-up-hair", "Make-up &amp; Hair"), ("photography", "Photography"), ("contact", "Contact Us")])}</ul></div>
@@ -239,11 +236,11 @@ def footer(live=False):
       <ul>
         <li>{icon("pin")}<span>{mdg.AREA}</span></li>
         <li>{icon("tel")}<a href="{mdg.PHONE_HREF}">{mdg.PHONE_DISPLAY}</a></li>
-        <li>{icon("mail")}<a href="mailto:{mdg.EMAIL}">{mdg.EMAIL}</a></li>
+        <li>{icon("mail")}<a href="mailto:{mdg.EMAIL}"><span>{mdg.EMAIL.replace("@", "@<wbr>")}</span></a></li>
         <li class="follow"><span>Please follow us:</span><a href="{mdg.INSTA}" target="_blank" rel="noopener" aria-label="Instagram, @mdg_makeup_hair (opens in a new tab)">{icon("insta")}</a></li>
       </ul>
     </div>
-  </div>
+  </div></div>
   <p class="foot-end">&copy; 2025 Marike De Groot. All Rights Reserved.</p>
 </footer>
 </body>

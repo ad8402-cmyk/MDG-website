@@ -1,26 +1,28 @@
 // Draws one frame: mirror, set, sky, light in the air, strip, and what the lens and the film add.
-import { Program, Target, texture, M4 } from './gl.js';
-import { SHADERS } from './shaders.js';
+import { Program, Target, texture, crisp, M4 } from './gl.js';
+import { SHADERS, LINES } from './shaders.js';
 import { clamp, smooth, lerp } from './path.js';
 
 export const SUN = [-.65329, .51471, .55430];
 // skies as light: colour at the horizon first, then up to the zenith; the last number is the height (sine of the angle) where the colour is reached
-const DAY = [[1.62, 1.06, .74, 0], [.92, .790, .690, .08], [.400, .520, .585, .25], [.215, .335, .430, .55], [.120, .205, .290, 1]];
-const DUSK = [[1.30, .307, .190, 0], [.563, .163, .147, .075], [.158, .079, .086, .19], [.050, .041, .044, .36], [.022, .022, .023, 1]];
-/** How each place is exposed. Air and sun are multiplied onto the bake (1 = as measured). */
+const MORNING = [[1.75, 1.36, 1.14, 0], [1.22, 1.10, 1.04, .07], [.66, .86, 1.04, .24], [.44, .68, .94, .55], [.34, .56, .84, 1]];      // peach and pearl to powder blue
+const POOLSIDE = [[1.72, 1.36, 1.16, 0], [1.40, 1.20, 1.09, .06], [1.02, 1.01, 1.06, .15], [.66, .86, 1.04, .30], [.42, .66, .94, 1]];       // the same morning over open water: the mist holds the light longer
+const EVENING = [[1.95, 1.22, .86, 0], [1.45, .96, .86, .06], [1.02, .80, .96, .17], [.66, .72, 1.02, .38], [.44, .62, .96, 1]];         // apricot, lilac, powder blue
+/** How each place is exposed. Air and sun are multiplied onto the bake (1 = as measured).
+ *  light: how bright a place without its own sky is held (pearl, but the beams of the sun still read).
+ *  pool: colour of the depth, height of the ripple, how much of a mirror; mist: where the far end melts into the air, and where the mirror gives way to clear water in front of the visitor. */
 export const GRADE = {
-  day: { amb: [1, 1, 1], sun: [1, 1, 1], exp: 1.12, sky: DAY, cloud: .42, vig: .16, bloom: .5 },
-  gallery: { exp: 1.43, vig: .26, bloom: .8 },
-  water: { amb: [1, 1, 1], sun: [1, 1, 1], exp: 1.12, sky: DAY, cloud: .55, vig: .16, bloom: .45 },
-  dusk: { amb: [.62, .60, .70], sun: [0, 0, 0], exp: 1.0, sky: DUSK, cloud: .30, vig: .26, bloom: .85 },
+  day: { amb: [1.13, 1.09, 1.11], sun: [.78, .90, 1.05], exp: .98, sky: MORNING, cloud: .30, vig: .05, bloom: .42 },
+  gallery: { exp: 1.06, light: .95, vig: .05, bloom: .45 },
+  water: { amb: [1.10, 1.07, 1.10], sun: [.78, .90, 1.05], exp: 1.0, sky: POOLSIDE, cloud: .30, vig: .05, bloom: .40, pool: { deep: [.76, .88, .92], wave: .7, glass: .66, mist: [11.6, 18.8, -4.5, 2.5] } },
+  dusk: { amb: [2.5, 2.5, 2.8], sun: [0, 0, 0], exp: 1.02, sky: EVENING, cloud: .30, vig: .05, bloom: .55, pool: { deep: [.70, .66, .74], wave: .5, glass: 1, mist: [90, 99, 98, 99] } },
 };
-/** Small corrections to the measured light: a little more air in the arcade's shade, dark words stand on it; a little less in the corridor, light words stand on its floor. */
-const DIM = { arcade: 1.09, gallery: .90 };
 
 /** The openings between the places: left, right, foot, crown and the wall's front. What lies behind is painted only inside them, so no hair-thin edge of the next room can ever shine through a wall. */
 const GATES = [[-1.12, 1.12, .43, 4.80, -.025, ['court', 'gallery']], [1.47, 4.13, .43, 4.87, 14.975, ['gallery', 'arcade', 'objects']], [1.37, 4.23, .43, 4.58, 38, ['arcade', 'objects']]];
 
-const BLUSH = [1.25, .52, .42];
+/** The light a petal wall throws back at whatever has no wall of its own. */
+const PETAL = [1.35, 1.02, .94];
 
 export class View {
   constructor(gl, canvas, { par, aniso }) {
@@ -41,8 +43,16 @@ export class View {
   prog(n) { const p = this.programs[n] || (this.programs[n] = new Program(this.gl, ...SHADERS[n])); return (p.ok ? p : p.link()).use(); }
   bind(unit, tex) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); }
   full(p) { const gl = this.gl; gl.bindVertexArray(this.none); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-  /** The tile of chance everything textured draws from; made on the card once. */
-  chance() { const gl = this.gl, t = new Target(gl, 256, 256, { mips: true }); t.begin(); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); this.prog('noise'); this.full(); t.end(); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); this.noise = t.tex; }
+  /** What the whole set is finished with, made on the card once: the tile of chance everything textured draws from, the skin of marble and plaster, and the light on every moulding. */
+  craft(small) {
+    const gl = this.gl, tile = (name, side) => { gl.activeTexture(gl.TEXTURE0); const t = new Target(gl, side, side, { mips: true }); this.bind(2, this.noise || null); t.begin(); this.prog(name).f('uSide', side).i('tNoise', 2); this.full(); t.end(); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); return t.tex; };
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); this.noise = tile('noise', 256); this.skin = tile('skin', small ? 512 : 1024); crisp(gl, this.aniso, small ? 2 : 4);
+    const { w, h, n } = LINES, levels = 1 + Math.log2(w), t = this.lines = gl.createTexture(), fb = gl.createFramebuffer(), A = gl.TEXTURE_2D_ARRAY; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(A, t); gl.texStorage3D(A, levels, gl.RGBA8, w, h, n);
+    gl.texParameteri(A, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(A, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(A, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(A, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    const P = this.prog('lines'); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    for (let k = 0; k < n; k++) for (let l = 0; l < levels; l++) { gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, t, l, k); gl.viewport(0, 0, w >> l, Math.max(1, h >> l)); P.i('uWhich', k).f('uCells', w >> l); this.full(); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.bindTexture(A, null);
+  }
 
   /** Pixel sizes. Everything that depends on them is made again here. */
   resize(w, h, { samples = 4, mirror = .5, bloom = true } = {}) {
@@ -72,20 +82,30 @@ export class View {
   part(P, p, m = p.m) { const gl = this.gl; P.m('uM', m); gl.bindVertexArray(p.vao); if (!p.tint) gl.vertexAttrib4f(4, 1, 1, 1, 1); if (!p.light) gl.vertexAttrib2f(3, 0, 0); gl.drawElements(gl.TRIANGLES, p.n, p.type, p.first); this.calls++; }
 
   /** Common to everything that stands in the light. */
-  lit(P, C, S, raw, clip) { const g = S.grade; return P.m('uVP', C.vp).v('uEye', C.eye).f('uExp', S.exp).f('uClip', clip).f('uTime', S.time).v('uAmb', g.amb).i('tAmb', 0).i('tSun', 1).i('tNoise', 2); }
+  lit(P, C, S, raw, clip) { const g = S.grade; return P.m('uVP', C.vp).v('uEye', C.eye).f('uExp', S.exp).f('uClip', clip).f('uTime', S.time).v('uAmb', g.amb).i('tAmb', 0).i('tSun', 1).i('tNoise', 2).i('tSkin', 7).i('tLines', 8); }
+  /** What this part is made of, and the plaster work that runs over it. */
+  finishOf(P, p) {
+    const q = p.plan;
+    if (q.slab) {                                                                    // of the walls behind a floor only those that can show in it: the three nearest
+      const x = this.C.eye[0], b = this.backs ||= new Float32Array(12), t = this.tones ||= new Float32Array(9), off = w => Math.max(w[0] - x, x - w[1], 0); let n = 0; for (const w of q.backs.length > 3 ? [...q.backs].sort((v, w) => off(v) - off(w)).slice(0, 3) : q.backs) { b.set(w.slice(0, 4), n * 4); t.set(w[4], n * 3); n++; }
+      P.f('uSlab', q.slab[0], q.slab[1], q.slab[2], q.slab[3]).f('uInlay', q.slab[4]).i('uBacks', n).a('uBack[0]', 4, b).a('uTone[0]', 3, t);
+    } else { P.i('uMoulded', q.wall ? 1 : 0); if (q.wall) { P.v('uWall', q.wall).a('uPanels[0]', 4, q.panels).a('uArches[0]', 4, q.arches); this.gl.uniform2i(P.u('uCount'), q.count[0], q.count[1]); } }
+  }
   /** What a place brings to the light on it. */
-  place(P, z, S) { const g = S.grade.sun, s = z.sun; const o = z.name === 'gallery' ? 1 : S.out; P.f('uScale', z.scale * (DIM[z.name] || 1) * o).f('uTop', z.top).f('uSun', s[0] * g[0] * o, s[1] * g[1] * o, s[2] * g[2] * o); this.bind(0, z.tex.amb); this.bind(1, z.tex.sun || S.black); }
+  place(P, z, S) { const g = S.grade.sun, s = z.sun, o = GRADE[z.name]?.light || S.out; P.f('uScale', z.scale * o).f('uTop', z.top).f('uSun', s[0] * g[0] * o, s[1] * g[1] * o, s[2] * g[2] * o); this.bind(0, z.tex.amb); this.bind(1, z.tex.sun || S.black); }
   leaves(P, S, on) { const L = S.leaf; P.f('uLeaf', on && L ? L.k : 0).i('tLeaf', 5).i('tLeaf2', 6); if (on && L) { P.v('uLeafA', L.a).v('uLeafB', L.b).v('uLeafC', L.c); this.bind(5, L.tex); this.bind(6, L.tex2); } }
 
   /** Walls, pictures, objects, script of the given places. raw = into the mirror. */
   set(S, C, raw = 0, clip = -99) {
-    const gl = this.gl, zones = S.zones; this.bind(2, this.noise);
+    const gl = this.gl, zones = S.zones; this.bind(2, this.noise); this.bind(7, this.skin); gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.lines);
     for (const z of zones) {
-      if (!raw && !this.gate(z, C)) continue; const fore = z.name === 'fore', lamp = !!z.tex.lamp, P = this.lit(this.prog(fore ? 'fore' : lamp ? 'lamp' : 'wall'), C, S, raw, clip); let set = false;
-      for (const p of z.parts) {
-        if (p.kind !== 'wall' || (!raw && p.leaf < 0 && !this.sees(C, p))) continue;
-        if (!set) { set = true; this.place(P, z, S); P.f('uLift', 0).f('uFill', z.name === 'water' ? .82 : 0).f('uDark', z.name === 'gallery' ? 0 : 1.15); if (fore) { P.f('uSpill', S.door * S.spill); this.leaves(P, S, true); } if (lamp) { P.i('tLamp', 4).f('uLamp', S.lamp).f('uLampScale', z.lampScale); this.bind(4, z.tex.lamp); } }
-        if (p.leaf >= 0) P.f('uLift', p.leaf === 1 ? S.door : 0); this.part(P, p, p.leaf < 0 ? p.m : this.door(p, S)); if (p.leaf >= 0) P.f('uLift', 0);
+      if (!raw && !this.gate(z, C)) continue; const fore = z.name === 'fore', lamp = !!z.tex.lamp;
+      for (const stone of [false, true]) {                                             // plaster first, then marble
+        let P = null; for (const p of z.parts) {
+          if (p.kind !== 'wall' || !!p.plan.slab !== stone || (!raw && p.leaf < 0 && !this.sees(C, p))) continue;
+          if (!P) { P = this.lit(this.prog(fore ? stone ? 'steps' : 'fore' : lamp ? 'lamp' : stone ? 'floor' : 'wall'), C, S, raw, clip); this.place(P, z, S); P.f('uLift', 0); if (fore) { P.f('uSpill', S.door * S.spill); this.leaves(P, S, true); } if (lamp) { P.i('tLamp', 4).f('uLamp', S.lamp).f('uLampScale', z.lampScale).v('uHaze', S.grade.haze); this.bind(4, z.tex.lamp); } }
+          this.finishOf(P, p); if (p.leaf >= 0) P.f('uLift', p.leaf === 1 ? S.door : 0); this.part(P, p, p.leaf < 0 ? p.m : this.door(p, S)); if (p.leaf >= 0) P.f('uLift', 0);
+        }
       }
     }
     // pictures
@@ -100,39 +120,42 @@ export class View {
     // the kit, and the brass of the doors
     for (const z of zones) { let P = null; if (raw || this.gate(z, C)) for (const p of z.parts) if ((p.kind === 'object' || p.kind === 'brass') && (raw || p.leaf >= 0 || this.sees(C, p))) {
       if (!P) { P = this.lit(this.prog('object'), C, S, raw, clip); this.place(P, z, S); P.i('tCol', 3).f('uTime', S.time).a('uSky[0]', 4, S.skyArr).f('uCloud', S.grade.cloud).f('uPale', 0).f('uDrift', S.time + 400); this.bind(3, z.tex.col || S.white); }
-      P.v('uMat', p.stuff).v('uWall', p.near || BLUSH); this.part(P, p, p.leaf < 0 ? p.m : this.door(p, S));
+      P.v('uMat', p.stuff).v('uWall', p.near || PETAL); this.part(P, p, p.leaf < 0 ? p.m : this.door(p, S));
     } }
     gl.disable(gl.SCISSOR_TEST);
-    for (const z of zones) for (const p of z.parts) if (p.kind === 'script') { const P = this.lit(this.prog('script'), C, S, raw, clip); P.f('uWrite', S.write).f('uPower', S.power); this.part(P, p); }
+    for (const z of zones) for (const p of z.parts) if (p.kind === 'script') { const P = this.lit(this.prog('script'), C, S, raw, clip); P.f('uWrite', S.write); this.part(P, p); }
     gl.bindVertexArray(null);
   }
   /** A door leaf turns about its own hinge. */
   door(p, S) { const [x, , z] = p.hinge[0] ? p.hinge : [[-4.075, -1.075, 1.925][p.leaf], 0, -.24], a = (p.leaf === 1 ? S.door * S.swing : 0) + S.sway(p.leaf); return M4.mul(M4.mul(M4.mul(M4.move(x, 0, z), M4.turnY(a)), M4.move(-x, 0, -z)), p.m); }
   sky(S, C, raw) { const gl = this.gl, P = this.prog('sky'), g = S.grade; P.v('uRay', C.ray).f('uExp', S.exp * S.out).a('uSky[0]', 4, S.skyArr).f('uCloud', g.cloud).f('uPale', g.sun[0] ? 0 : 1).f('uDrift', S.time + 400).i('tNoise', 2); this.bind(2, this.noise); gl.depthMask(false); this.full(); gl.depthMask(true); }
 
-  /** Light thrown by the prints, halos, the flash of the mirror. */
-  lights(S, C) {
-    const gl = this.gl, P = this.prog('glow'); P.m('uVP', C.vp).f('uExp', S.exp).f('uClip', -99).i('tPic', 0).i('tFilm', 1).i('tNoise', 2); this.bind(2, this.noise);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE_MINUS_DST_COLOR, gl.ONE); gl.depthMask(false); gl.bindVertexArray(this.quad); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
-    const quad = (o, x, y, kind, tone) => { P.v('uO', o).v('uX', x).v('uY', y).f('uKind', kind).v('uTone', tone); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); this.calls++; };
-    for (const z of S.zones) if (z.name === 'gallery' && this.gate(z, C)) for (const p of z.parts) {
-      if (p.kind !== 'picture' || !p.crop || !p.img?.tex) continue; const film = p.src.film, on = film?.live, k = S.shine(p).glow; if (k < .02) continue;
-      const c = p.centre, n = p.normal, r = p.right, fl = S.floor, e = C.eye; if (e[2] - c[2] < -4) continue;
-      this.bind(0, p.img.tex); this.bind(1, on ? film.tex : S.black); P.v('uCrop', p.crop).f('uMix', on ? clamp((S.now - film.shown) / 350) : 0);
-      const L = 2.1, W = p.w * .78; quad([c[0] + n[0] * (L / 2 - .02), fl + .004, c[2] + n[2] * (L / 2 - .02)], [r[0] * W, 0, r[2] * W], [n[0] * L / 2, 0, n[2] * L / 2], 0, [1, 1, 1, S.pool * k * (film ? 1.25 : .8)]);
-      quad([c[0] - n[0] * .02, c[1], c[2] - n[2] * .02], [r[0] * p.w * 1.25, 0, r[2] * p.w * 1.25], [0, p.h * 1.0, 0], 1, [1, 1, 1, S.halo * k]);
+  /** The pictures once more, in the polish of the floor before them. */
+  sheen(S, C) {
+    const gl = this.gl, e = C.eye, at = this.feet ||= new Float32Array(12); let P = null;
+    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+    for (const z of S.zones) if (z.floor !== undefined && this.gate(z, C)) for (const p of z.parts) {
+      if (p.kind !== 'picture' || !p.crop || !p.img?.tex) continue; const c = p.centre, n = p.normal, r = p.right, shut = p.leaf === 1 ? 1 - S.door : 1, fl = z.floor, low = 2 * fl - e[1];
+      if (shut < .02 || e[2] - c[2] < .4 || (e[0] - c[0]) * n[0] + (e[2] - c[2]) * n[2] < .1 || !this.sees(C, p)) continue;
+      // each corner of the picture, seen from an eye as far below the floor as ours is above it
+      let k = 0; for (const [a, b] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) { const x = a * (p.w / 2 + .2), y = Math.max(fl + .01, b ? c[1] + p.h / 2 : c[1] - p.h / 2 - .2), t = (fl - low) / (y - low); at[k++] = e[0] + (c[0] + r[0] * x - e[0]) * t; at[k++] = fl + .002; at[k++] = e[2] + (c[2] + r[2] * x - e[2]) * t; }
+      if (!P) { P = this.prog('sheen'); P.m('uVP', C.vp).v('uEye', e).i('tPic', 0); gl.bindVertexArray(this.none); }
+      const film = p.src.film, l = S.shine(p); this.bind(0, film?.live ? film.tex : p.img.tex);
+      P.a('uFoot[0]', 3, at).v('uMid', c).v('uFace', n).v('uSide', r).v('uCrop', p.crop).f('uHalf', p.w / 2, p.h / 2).f('uRound', p.hole ? 1 : 0).f('uK', shut).f('uLight', l.glow + l.air + l.sun); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); this.calls++;
     }
-    gl.disable(gl.SCISSOR_TEST);
-    for (const f of S.flares) { const e = C.eye, d = Math.hypot(f.at[0] - e[0], f.at[1] - e[1], f.at[2] - e[2]), s = f.size * d; gl.disable(gl.DEPTH_TEST); quad(f.at, [s, 0, 0], [0, s, 0], 2, [f.c[0], f.c[1], f.c[2], f.k]); gl.enable(gl.DEPTH_TEST); }
-    gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND);
+    gl.disable(gl.SCISSOR_TEST); gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+  flares(S, C) {
+    if (!S.flares.length) return; const gl = this.gl, P = this.prog('flare'); P.m('uVP', C.vp).f('uExp', S.exp); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE_MINUS_DST_COLOR, gl.ONE); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(this.quad);
+    for (const f of S.flares) { P.v('uO', f.at).f('uSize', f.size * Math.hypot(f.at[0] - C.eye[0], f.at[1] - C.eye[1], f.at[2] - C.eye[2])).f('uTint', f.c[0], f.c[1], f.c[2], f.k); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); this.calls++; } gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
   }
   water(S, C) {
     const gl = this.gl; let P = null;
-    for (const z of S.zones) for (const p of z.parts) if (p.kind === 'water') { if (!P) { P = this.lit(this.prog('water'), C, S, 0, -99); P.v('uRay', C.ray).a('uSky[0]', 4, S.skyArr).f('uCloud', 0).f('uDrift', S.time).i('tMirror', 3).f('uRes', this.w, this.h).v('uDeep', S.deep).f('uWave', S.wave); this.bind(3, this.mirror.tex); this.bind(2, this.noise); } this.part(P, p); }
+    for (const z of S.zones) for (const p of z.parts) if (p.kind === 'water') { if (!P) { P = this.lit(this.prog('water'), C, S, 0, -99); P.a('uSky[0]', 4, S.skyArr).i('tMirror', 3).f('uRes', this.w, this.h).v('uDeep', S.pool.deep).f('uWave', S.pool.wave).f('uGlass', S.pool.glass).v('uMist', S.pool.mist); this.bind(3, this.mirror.tex); this.bind(2, this.noise); } this.part(P, p); }
   }
   cloth_(S, C) {
-    const gl = this.gl, s = S.strip, P = this.prog('strip'); P.m('uVP', C.vp).v('uEye', C.eye).f('uExp', S.exp).f('uTime', S.time).v('uBand', s.band).v('uAt', s.at).f('uDrop', s.drop).f('uSlide', s.slide).f('uWordK', s.k).v('uInk', s.ink).f('uWords', s.words).i('tWords', 0).i('tNoise', 2);
-    this.bind(0, s.tex); this.bind(2, this.noise); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindVertexArray(this.cloth); gl.drawElements(gl.TRIANGLES, this.clothN, gl.UNSIGNED_SHORT, 0); this.calls++;
+    const gl = this.gl, s = S.strip, P = this.prog('strip'); P.m('uVP', C.vp).v('uEye', C.eye).f('uExp', S.exp).f('uTime', S.time).v('uBand', s.band).v('uAt', s.at).f('uSlide', s.slide).f('uWordK', s.k).v('uInk', s.ink).f('uWords', s.words).i('tWords', 0).i('tNoise', 2);
+    this.bind(0, s.tex); this.bind(2, this.noise); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(this.cloth); gl.drawElements(gl.TRIANGLES, this.clothN, gl.UNSIGNED_SHORT, 0); gl.disable(gl.BLEND); this.calls++;
   }
 
   /** The whole frame. S is the state of the picture (see index.js). */
@@ -145,7 +168,7 @@ export class View {
       g.begin(); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); this.set(S, M, 1, h - .02); this.sky(S, M, 1); g.end();
     }
     this.scene.begin(); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    this.set(S, C); if (wet) this.water(S, C); this.sky(S, C, 0); this.lights(S, C); if (S.strip) this.cloth_(S, C);
+    this.set(S, C); if (wet) this.water(S, C); this.sky(S, C, 0); this.sheen(S, C); this.flares(S, C); if (S.strip) this.cloth_(S, C);
     this.scene.end(); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(this.none); this.finish(S);
   }
   finish(S) {

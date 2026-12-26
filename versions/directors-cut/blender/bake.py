@@ -187,9 +187,16 @@ def spread(ids, ok):
 def beside(ids):
     """For the eight neighbours of every texel: a function that fetches a picture from there, and where that neighbour lies on the same island."""
     for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)): yield (lambda a, dy=dy, dx=dx: np.roll(a, (dy, dx), (0, 1))), np.roll(ids, (dy, dx), (0, 1)) == ids
-def trusted(ids, ok):
+def lit(ids, ok, a, least=.06):
+    """What lies hidden behind a frame still catches a stray ray here and there. Such texels show less than a few per cent of their island's light: they are no witnesses."""
+    y = a.mean(2); n = ids.max() + 1; top = np.zeros(n, 'f4'); at = np.argwhere(ok); i = ids[ok]; v = y[ok]; o = np.lexsort((v, i)); i, v = i[o], v[o]; cut = np.searchsorted(i, np.arange(n + 1))
+    for k in range(1, n):
+        if cut[k + 1] > cut[k]: top[k] = v[cut[k] + int((cut[k + 1] - cut[k]) * .9)]
+    return ok & (y > least * top[ids])
+def trusted(ids, ok, a=None):
     """A texel that lies half under another solid got half the light and would draw a ragged dark line along the contact: it takes its neighbours' light instead.
-    Not from far away, though: where no good texel lies within two steps (in a groove, on a narrow strip) it keeps its own."""
+    Not from far away, though: where no good texel lies within two steps (in a groove, on a narrow strip) it keeps its own, unless it is far darker than the others
+    around it on its island (a = their light): on a rim thinner than a texel one such witness would speak for a whole stretch and show as a dash."""
     bad = (ids > 0) & ~ok; g = bad.copy()
     for at, same in beside(ids): g |= at(bad) & same
     new = ok & ~g; near = new
@@ -197,13 +204,20 @@ def trusted(ids, ok):
         q = near.copy()
         for at, same in beside(ids): q |= at(near) & same
         near = q
-    return new | (ok & ~near)
+    keep = new | (ok & ~near)
+    if a is not None:
+        y = a.mean(2); out = []
+        for i, j in np.argwhere(ok & ~near):
+            w = lambda r: (slice(max(i - r, 0), i + r + 1), slice(max(j - r, 0), j + r + 1)); own = lambda r: keep[w(r)] & (ids[w(r)] == ids[i, j])
+            if own(3).sum() < 4 and own(11).sum() > 5 and y[i, j] < .6 * np.median(y[w(11)][own(11)]): out.append((i, j))
+        for i, j in out: keep[i, j] = False
+    return keep
 def mirrored(ids, ok):
     """While the noise is taken out every island seems to go on past its edge: the margin shows its own texels mirrored at the edge. Returns where each texel looks, and the island it then counts for."""
     H, W = ids.shape; near = spread(ids, ok); Y, X = np.divmod(np.arange(H * W), W); y, x = np.divmod(near, W); y, x = 2 * y - Y, 2 * x - X; inside = (y >= 0) & (y < H) & (x >= 0) & (x < W); at = np.where(inside, y * W + x, near); flat = ids.ravel(); return np.where(ok.ravel()[at] & (flat[at] == flat[near]), at, near), flat[near].reshape(H, W)
 def clean(a, ids, ok, even=True):
     """From the noisy bake to the finished picture: borders, noise, last blotches and narrow strips; then the margin gets the finished light of the edge beside it."""
-    px = lambda a, i: a.reshape(-1, a.shape[-1])[i].reshape(a.shape); ok = trusted(ids, ok); at, home = mirrored(ids, ok); a = denoise(px(a, at), home); a, take = strips(along(calm(a, ids), ids, ok), ids, ok) if even else (a, ids > 0); return soften(px(a, spread(ids, take)), ids)
+    px = lambda a, i: a.reshape(-1, a.shape[-1])[i].reshape(a.shape); ok = trusted(ids, ok, a); at, home = mirrored(ids, ok); a = denoise(px(a, at), home); a, take = strips(along(calm(a, ids), ids, ok), ids, ok) if even else (a, ids > 0); return soften(px(a, spread(ids, take)), ids)
 def up2(a):
     for ax in (0, 1): a = np.moveaxis(a, ax, 0); p = np.concatenate([a[:1], a, a[-1:]]); a = np.moveaxis(np.stack([p[1:-1] * .75 + p[:-2] * .25, p[1:-1] * .75 + p[2:] * .25], 1).reshape(-1, *a.shape[1:]), 0, ax)
     return a
@@ -310,7 +324,9 @@ def keep_parts(D, name):
     import pickle; pickle.dump([dict(name=d['o'].name, kind=d['o']['kind'], P=d['P'], N=d['N'], uv=d['uv'], C=d['C'], U=d['U'], st=d['st'], ct=d['ct'], keep=d['keep'], mat=d['o'].data.materials[0].name) for d in D], open(os.path.join(WORK, name + '.pkl'), 'wb'))
 def develop(zone, raw):
     """The finished light of one place from its raw bake (kept as <zone>-raw.npz, so that this step can be repeated: --post)."""
-    ids, id2, ok = raw['ids'].astype('i4'), raw['id2'].astype('i4'), raw['ok']; H, W = ids.shape; h2, w2 = id2.shape; out = dict(ids=raw['id2'], **{k: clean(raw[k].astype('f4'), id2, ok) for k in ('amb', 'lamp') if k in raw})
+    ids, id2, ok = raw['ids'].astype('i4'), raw['id2'].astype('i4'), raw['ok']; H, W = ids.shape
+    if ZONES[zone].get('hung'): ok = lit(id2, ok, raw['amb'].astype('f4'))
+    h2, w2 = id2.shape; out = dict(ids=raw['id2'], **{k: clean(raw[k].astype('f4'), id2, ok) for k in ('amb', 'lamp') if k in raw})
     if 'sun' in raw: hid = ((id2 > 0) & ~trusted(id2, ok))[np.linspace(0, h2 - 1e-3, H).astype(int)][:, np.linspace(0, w2 - 1e-3, W).astype(int)]; out['sun'] = np.clip(clean(np.repeat(raw['sun'].astype('f4'), 3, 2), ids, (ids > 0) & ~hid, False).mean(2), 0, 1)
     np.savez(os.path.join(WORK, zone + '.npz'), **out)
 def publish(zone): subprocess.run(['python3', os.path.join(HERE, 'bake_pack.py'), zone, WORK, SET], check=True)

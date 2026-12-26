@@ -1,18 +1,18 @@
 // The places of the set: loading, letting go, and which picture hangs where.
 import { texture, crisp, picture, breathe, M4 } from './gl.js';
 import { readGLB, upload, floats } from './glb.js';
+import { plan, POOL } from './plan.js';
 
 const FOCUS = { 'portrait-1': [.42, .5], 'portrait-2': [.52, .5], 'portrait-3': [.5, .5], 'portrait-4': [.62, .5] };
 /** A slightly tighter section of one photo: its lower right corner carries a caption that the arch would cut in two. Centre across, centre down, zoom. */
 const TIGHT = { 'portrait-2': [.52, 0, 1.065] };
-/** The arches in the pool stand further apart than on the plan, so that one of them at a time has the picture to itself. */
-const POOL = [79, 93, 107, 121], PLAN = [91.6, 97.2, 102.8, 108.4];
+const PLAN = [91.6, 97.2, 102.8, 108.4];                   // where the arches of the pool stand in the file; the page moves them apart (POOL)
 const CLIENT = ['sarah', 'emily', 'jessica', 'olivia'];
 /** metal, roughness, strength at the edge, kind (see the object shader): 0 plain, 1 pearl, 2 mirror, 3 glass, 4 soft, 5 shell */
 export const STUFF = { brass: [1, .30, .04, 0], pearl: [0, .20, .05, 1], gold: [1, .17, .04, 0], lacquer: [0, .09, .05, 0], bullet: [0, .30, .045, 0], matte: [0, .90, .02, 0], powder: [0, .95, .02, 4], mirror: [1, 0, 1, 2], shell: [0, .12, .05, 5], silver: [1, .28, .04, 0], satin: [0, .35, .04, 0], leather: [0, .50, .04, 0], glass: [0, .02, .06, 3], hair: [0, .75, .03, 4] };
 
-/** The light the wall behind each object throws back at it. */
-const WALLS = { pearls: [1.25, .52, .42], lipstick: [.95, .82, .70], compact: [.10, .10, .11], comb: [1.25, 1.05, .84], camera: [1.25, .52, .42], brush: [1.25, 1.05, .84] };
+/** The light the wall behind each object throws back at it: petal, powder blue, lilac, champagne, celadon, pearl. */
+const WALLS = { pearls: [1.42, 1.16, 1.08], lipstick: [1.05, 1.16, 1.26], compact: [1.20, 1.10, 1.26], comb: [1.42, 1.27, 1.02], camera: [1.14, 1.22, 1.06], brush: [1.40, 1.34, 1.24] };
 
 export class World {
   constructor(gl, { base, small, aniso, films, zones, pics }) { Object.assign(this, { gl, base, small, aniso, films, info: zones, pics: pics || {} }); this.zones = new Map(); this.pictures = new Map(); this.line = []; this.passed = 0; this.calm = false; this.white = this.flat([255, 255, 255, 255]); this.black = this.flat([0, 0, 0, 255]); this.grey = this.flat([128, 128, 128, 128]); }
@@ -23,6 +23,8 @@ export class World {
   /** Lets n of them through; when a film has something new as well, the two take turns. */
   serve(n, film) { if (film && this.line.length && !this.passed++) return 0; this.passed = 0; let k = 0; for (; k < n && this.line.length; k++) this.line.shift()(); return k; }
   ready(name) { return this.zones.get(name)?.state === 'ready'; }
+  /** The panels that carry words follow the shape of the window. see(shot, z): what it shows of a wall at that depth. */
+  fit(see) { this.see = see; for (const z of this.zones.values()) for (const p of z.parts || []) if (p.plan) p.plan = plan(p, see); }
 
   // ---------------------------------------------------------------- pictures
   /** Where the picture of a node comes from: { url, film, col, cols, focus } */
@@ -73,14 +75,15 @@ export class World {
     if (z.name === 'objects') need.push(this.light(at('-col' + tail), false, s).then(t => { o.col = t; }));
     let glb; try { [glb] = await Promise.all(need); } catch (e) { z.stop.abort(); await Promise.allSettled(need); throw e; }
     if (gl.isContextLost()) throw new Error('lost'); await breathe();
-    const up = upload(gl, glb); z.drop = up.free; z.scale = q.scale || 1; z.lampScale = q.lampScale || 0; z.sun = q.sun && q.sun[0] ? q.sun : [2.037, 1.285, .716]; z.top = q.top ? 1 : 0; const wait = [];
-    for (const p of up.parts) {
-      const n = p.name, k = n.replace(/__.*$/, ''); p.zone = z; p.key = k; p.leaf = /^door-/.test(k) ? 'lcr'.indexOf(k[5]) : -1; p.i = +(k.match(/(\d+)$/) || [0, 0])[1] - 1;
-      p.kind = /^obj-/.test(k) ? 'object' : p.of === 'brass' ? 'brass' : /^water/.test(k) ? 'water' : /^script/.test(k) ? 'script' : (p.leaf >= 0 ? !/__(leaf|brass)/.test(n) : /^(print|arch|portrait)-\d/.test(k)) ? 'picture' : 'wall';
+    const up = upload(gl, glb); z.drop = up.free; z.scale = q.scale || 1; z.lampScale = q.lampScale || 0; z.sun = q.sun && q.sun[0] ? q.sun : [2.037, 1.285, .716]; z.top = q.top ? 1 : 0; z.floor = { fore: 0, gallery: .45, arcade: .45 }[z.name]; const wait = [];
+    for (const p of up.parts) {                              // (the edges of the pool only stand in the bake: here the water runs out into the morning on all sides)
+      const n = p.name, k = n.replace(/__.*$/, ''); if (/^(wall-water-far|floor-pool)/.test(k)) continue; p.zone = z; p.key = k; p.leaf = /^door-/.test(k) ? 'lcr'.indexOf(k[5]) : -1; p.i = +(k.match(/(\d+)$/) || [0, 0])[1] - 1;
+      p.kind = /^obj-/.test(k) ? 'object' : p.of === 'brass' || /^wall-(frame|back|portback)/.test(k) ? 'brass' : /^water/.test(k) ? 'water' : /^script/.test(k) ? 'script' : (p.leaf >= 0 ? !/__(leaf|brass)/.test(n) : /^(print|arch|portrait)-\d/.test(k)) ? 'picture' : 'wall';
       if (z.name === 'water' && /^(portrait-|wall-arch|wall-portback)\d/.test(k)) { const d = POOL[p.i] - PLAN[p.i]; p.m = M4.mul(M4.move(d, 0, 0), p.m); for (const v of [p.min, p.max, p.centre]) v[0] += d; }
+      if (k === 'water-pool') p.m = M4.mul(new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1.6, 0, 0, 0, 9.6, 1]), p.m);
       if (p.kind === 'picture') { this.measure(glb, p); const src = this.source(k); if (src) { p.src = src; wait.push(this.image(src.url, s).then(async i => { p.img = i; await i.wait; p.crop = this.crop(p, src, i); })); } p.hole = z.name === 'gallery' ? null : [p.centre[0], p.min[1] - .02, p.w + .04, p.h + .04, z.name === 'fore' ? .24 : .28]; }
       if (p.kind === 'object') { const m = (n.split('__')[1] || 'matte').replace(/[^a-z].*$/, ''); p.stuff = STUFF[m] || STUFF.matte; p.mirror = m === 'mirror'; p.near = WALLS[k.slice(4)]; }
-      if (p.kind === 'brass') p.stuff = STUFF.brass;
+      if (p.kind === 'brass') p.stuff = STUFF.brass; if (p.kind === 'wall') p.plan = plan(p, this.see);
       if (p.kind === 'script' && p.prim.attributes.TEXCOORD_0 === undefined) this.write(gl, glb, p);
       z.parts.push(p);
     }

@@ -85,7 +85,7 @@ mdgmakeuphairbrisbane.com.au:
 | `versions/cinematic/` | 6. Cinematic: film-style chapters, video and interactive 3D (three.js, self-hosted); swap videos via `build/reels.json` |
 | `versions/first-light/` | 7. First Light: one wedding day of moving Queensland light, drawn live as you scroll; facts and prices come from `versions/shared/mdg.py` |
 | `versions/dressing-room/` | 8. The Dressing Room: a bridal morning as one film you scroll, rendered in Blender; facts and prices come from `versions/shared/mdg.py` |
-| `versions/directors-cut/` | 9. Director’s Cut: the current website made cinematic, with a live 3D courtyard built in Blender behind the real pages and short films in the arches; facts and prices come from `versions/shared/mdg.py` |
+| `versions/directors-cut/` | 9. Director’s Cut: the current website made cinematic in light, powdery pastels, with a live 3D courtyard built in Blender behind the real pages and short films in the arches; facts and prices come from `versions/shared/mdg.py` |
 
 The four new versions are SEO-optimised (see `SEO-GUIDE.md`, also as a PDF: `docs/MDG-SEO-Guide.pdf`) and use the same page addresses as the
 Wix site. Each has a `build/build.py` that regenerates its pages from `assets/data/photos.json`;

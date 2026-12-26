@@ -114,7 +114,7 @@ def pricing():
 <div class="p-side"><h3>Your appointment includes</h3><ul>{li(X["formal_includes"])}</ul></div></div>''', "price-sec", wall=1, label="f-h")
     ea, ph = X["early"]
     b += sec("travel", 12.3, 12.4, [[0, 12.3, 1.1, 1]], f'''<div class="price-grid" data-ink><div class="p-head"><h2 class="mid" id="t-h">{cast("Travel &", "booking")}</h2></div>{table("Travel prices", X["travel"])}<div class="p-side"><p>We come to you. {X["travel_note"]}</p></div></div>
-<div class="early lt"><p class="early-a"><span>{ea[0]}</span><b>{ea[1]}</b> <i>{ea[2]}</i></p><p class="early-b">For mornings that start before the sun does.</p></div>
+<div class="early dk"><p class="early-a"><span>{ea[0]}</span><b>{ea[1]}</b> <i>{ea[2]}</i></p><p class="early-b">For mornings that start before the sun does.</p></div>
 <div class="price-grid after" data-ink>{table("Public holidays", [ph])}<div class="p-side wide"><h3>Securing your date</h3><p class="lead">{X["deposit"]}</p>{rise("Enquire about your date", "contact#enquire")}</div></div>''', "price-sec travel", wall=1, label="t-h")
     b += sec("faq", 12.4, 12.5, [[0, 12.4, 1.1, 1], ["e-1.15", 12.5, 1.1, 1], ["e-0.75", 12.6, 1.1, 0]], f'''<div class="faq" data-ink><h2 class="mid" id="q-h">{cast("Good questions")}</h2>{"".join(f"<details{' open' if i == 0 else ''}><summary><h3>{e(q)}</h3></summary><p>{e(a)}</p></details>" for i, (q, a) in enumerate(mdg.FAQ))}</div>''', "price-sec", wall=1, label="q-h")
     b += ending(12.7, 13.2, "noon", "Ready when you are", "Tell us your date and who we’re looking after, and we’ll quote travel for your location.")

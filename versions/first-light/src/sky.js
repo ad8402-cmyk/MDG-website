@@ -75,7 +75,7 @@ void main(){
   vec2 fc=gl_FragCoord.xy; vec2 p=vec2(fc.x,uSize.y*uPx-fc.y)/uPx; vec2 S=uSize; float H=S.y; vec2 suv=vec2(p.x/S.x,1.-p.y/H); vec3 c;
   float e=(uHz-p.y)/H;
   if(e>=-.0005){ c=texture(uSky,suv).rgb; if(uStars>.01) c+=stars(p)*uStars*smoothstep(.06,.5,e)*(.35+1.5*smoothstep(.35,.75,fbm3(vec2(p.x+p.y*.6,p.y-p.x*.5)/H*1.7+8.))); 
-    if(uLand>.001){ vec4 b=bank(p,0.)*uLand; vec3 bc=mix(b.rgb,uHaze*b.a,.34+.3*uMist*exp(-e*22.)); c=c*(1.-b.a)+bc; } }
+    if(uLand>.001){ vec4 b=bank(p,0.)*uLand; vec3 bc=mix(b.rgb,uHaze*b.a,.66+.2*uMist*exp(-e*22.)); c=c*(1.-b.a)+bc; } }
   else { // the river
     float d=-e, z=1./(d+.022); float nx=(p.x-S.x*.5)/H;
     vec2 wp=vec2(nx*z*2.1,z*5.2); float t=uTime*.35;
@@ -84,7 +84,7 @@ void main(){
     float ry=(w1*.6+w2*.45+w3*.3)*amp, rx=(w2*.5-w1*.3+w3*.35)*amp;
     float my=d*(.92+.5*ry)+.006*ry; vec2 rp=vec2(p.x+rx*H*.055*(d*2.+.12), uHz-abs(my)*H);
     c=textureLod(uSky,vec2(rp.x/S.x,1.-rp.y/H),0.).rgb;
-    vec4 b=bank(rp,1.2); c=c*(1.-b.a)+mix(b.rgb,uHaze*b.a,.26);
+    vec4 b=bank(rp,1.2); c=c*(1.-b.a)+mix(b.rgb,uHaze*b.a,.60);
     float fres=mix(.90,.46,smoothstep(.0,.36,d)); c=mix(uDeep,c,fres); c*=1.+.22*ry;
     // the sun's path on the water
     float dx=(p.x-uSun.x)/H; float wid=.016+.30*d; float path=exp(-dx*dx/(wid*wid)); float sp=pow(sat(.5+w2*.9+w3*1.25+w1*.35),6.)*3.4;
@@ -103,9 +103,9 @@ void main(){
     vec2 l=p/H; vec2 u2=vec2(l.x*.50+.42+uWall.z*l.y,(1.-l.y)*-.46+.60)+sw*1.4; sh=max(sh,texture(uGum,u2,uWall.y+.6).a*uCrop);
     wl*=mix(vec3(1.),uShadeCol,sh*uWall.w); c=mix(c,wl,uWall.x); }
   if(uLand>.001){ vec3 bare=c;
-    vec4 j=piece(uJac,uJacB,uJacR,p,BLOOM,BARK*.7,uWind); c=c*(1.-j.a)+j.rgb;
-    vec4 g=piece(uGum,uGumB,uGumR,p,BLOOM,BARK,uWind); c=c*(1.-g.a)+g.rgb;
-    vec4 r=piece(uGrass,uGrassB,uGrassR,p,STRAW,STRAW,uWind*1.6); float gy=(p.y-uGrassR.y)/uGrassR.w; r.rgb=mix(r.rgb,uEarth*r.a,smoothstep(.62,.93,gy)); c=c*(1.-r.a)+r.rgb; if(gy>.93) c=uEarth; c=mix(bare,c,uLand);
+    vec4 j=piece(uJac,uJacB,uJacR,p,BLOOM,BARK*.7,uWind); j.rgb=mix(j.rgb,mix(uHaze,vec3(.42,.36,.56),.5)*j.a,.72); c=c*(1.-j.a)+j.rgb;
+    vec4 g=piece(uGum,uGumB,uGumR,p,BLOOM,BARK,uWind); g.rgb=mix(g.rgb,mix(uHaze,vec3(.42,.38,.54),.55)*g.a,.74); c=c*(1.-g.a)+g.rgb;
+    vec4 r=piece(uGrass,uGrassB,uGrassR,p,STRAW,STRAW,uWind*1.6); r.rgb=mix(r.rgb,mix(uHaze,vec3(.50,.42,.56),.5)*r.a,.74); float gy=(p.y-uGrassR.y)/uGrassR.w; r.rgb=mix(r.rgb,uEarth*r.a,smoothstep(.62,.93,gy)); c=c*(1.-r.a)+r.rgb; if(gy>.93) c=uEarth; c=mix(bare,c,uLand);
   }
   // print it like film: soft shoulder, a breath of vignette, grain, and dither so no gradient ever bands
   vec2 vq=(p/S-.5); c*=1.-.16*dot(vq,vq)*(1.-uWall.x*.6);
@@ -124,7 +124,7 @@ void main(){ float r=length(v); float g=exp(-r*r*5.)*.34; if(m<.5){ g+=.055/(r*r
 const WIRE_V = `#version 300 es
 in vec2 p; uniform vec2 uSize; void main(){ gl_Position=vec4(p.x/uSize.x*2.-1.,1.-p.y/uSize.y*2.,0.,1.); }`;
 const WIRE_F = `#version 300 es
-precision mediump float; uniform float uK; out vec4 o; void main(){ o=vec4(.02,.02,.05,1.)*uK; }`;
+precision mediump float; uniform float uK; out vec4 o; void main(){ o=vec4(.66,.55,.56,1.)*uK*.9; }`;
 
 export const HORIZON = .665;
 
@@ -204,7 +204,7 @@ export class Light {
     gl.uniform3fv(P.u.uEarth, H.earth); gl.uniform4fv(P.u.uGumR, L.gum); gl.uniform4fv(P.u.uJacR, L.jac); gl.uniform4fv(P.u.uGrassR, L.grass);
     const high = smooth(.25, 1.1, H.sun.up), warm = smooth(-.18, .05, H.sun.up), side = smooth(.3, .7, H.sun.x), k = .15 + 1.9 * warm * (1 - .35 * high);
     gl.uniform3f(P.u.uBasis, (1 - high) * side * k * 1.6, high * k * 1.1, (1 - high) * (1 - side) * k * 1.6);
-    const up = H.at(.7), hz = H.at(.05); gl.uniform3f(P.u.uAmb, ...up.map((v, j) => (v * .75 + hz[j] * .2) * (.34 + .55 * high))); gl.uniform3f(P.u.uDeep, ...up.map((v, j) => v * .26 + hz[j] * .05));
+    const up = H.at(.7), hz = H.at(.05); gl.uniform3f(P.u.uAmb, ...up.map((v, j) => (v * .75 + hz[j] * .2) * (.34 + .55 * high))); gl.uniform3f(P.u.uDeep, ...up.map((v, j) => v * .62 + hz[j] * .16));
     const wl = st.wall || 0, wc = wallAt(H); gl.uniform3fv(P.u.uWallCol, wc); const lodB = st.soft ?? 1.5;
     gl.uniform4f(P.u.uWall, wl, lodB, -(H.sun.x - .5) * (1 - high) * 1.3, (st.shade ?? .8) * smooth(-.02, .2, H.sun.up) * (this.ready ? this.grow : 0)); gl.uniform3f(P.u.uShadeCol, .62 + .06 * (1 - high), .70 - .08 * (1 - high), .82 - .04 * (1 - high));
     gl.drawArrays(gl.TRIANGLES, 0, 3);

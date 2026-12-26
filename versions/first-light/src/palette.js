@@ -4,22 +4,22 @@
 export const STOPS = [0, .09, .28, .7, 1.7];          // how high above the horizon each sky colour sits, in screen heights
 export const DAY = [
   // hour  horizon    low        middle     high       top        sun light  cloud lit  cloud dark glow clouds mist stars lamps
-  [ 3.6, "#2b3158", "#22294f", "#181f42", "#0f1531", "#080c20", "#3c4675", "#2b3360", "#151b3a", .00, .55, .35, 1.0, .0],
-  [ 4.4, "#a8644f", "#6a4a5c", "#363a5e", "#1b2547", "#0d152d", "#c0755c", "#76586a", "#272e4e", .60, .70, .70, .55, .0],
-  [ 5.0, "#ffbb87", "#d58f82", "#80657f", "#3c4168", "#1b2345", "#ffa673", "#e39a88", "#484a72", .85, .85, 1.0, .16, .0],
-  [ 5.6, "#ffcd97", "#f7b08e", "#cd97a0", "#8485ab", "#4f6092", "#ffb87e", "#ffbf9e", "#8f80a2", 1.0, .85, .90, .0, .0],
-  [ 6.2, "#ffdfb4", "#ffd0b3", "#f5c5bf", "#d6bfd3", "#adb3d5", "#ffc98f", "#ffe3cb", "#cfb2c4", 1.0, .75, .75, .0, .0],
-  [ 7.4, "#fff1de", "#fdebe0", "#f5e8e5", "#e8e4e8", "#d2d8e4", "#ffe4bd", "#fffaf2", "#d9d3de", .80, .65, .40, .0, .0],
-  [ 9.0, "#fbf6ec", "#f5f3ee", "#e6edf0", "#cbdfea", "#a6c8de", "#fff3dc", "#ffffff", "#cfd8df", .60, .75, .10, .0, .0],
-  [12.0, "#ffffff", "#fdfcf8", "#eff5f6", "#cfe4ee", "#9cc8e0", "#fffaf0", "#ffffff", "#d5dfe3", .85, .75, .00, .0, .0],
-  [15.0, "#fff6e4", "#fcf1e0", "#f3ece2", "#dce3e4", "#aecad9", "#fff0d2", "#fffdf5", "#d8d4cf", .75, .70, .00, .0, .0],
-  [16.8, "#ffdf9e", "#ffd79f", "#fbd2a8", "#f0ccb0", "#d6bab4", "#ffca75", "#ffedc4", "#d9ac98", 1.0, .70, .15, .0, .0],
-  [17.6, "#ffbd6e", "#ffab6c", "#f7a47d", "#dd9a92", "#a5829f", "#ffa84f", "#ffcf94", "#ab7386", 1.0, .80, .35, .0, .0],
-  [18.1, "#ff985c", "#f58068", "#c66478", "#7f4a78", "#47345f", "#ff854d", "#ffa27c", "#683d66", .90, .85, .40, .0, .1],
-  [18.5, "#e97c68", "#b95f70", "#75446b", "#3a2f58", "#1c1f42", "#ee7262", "#cf6a78", "#33264f", .60, .75, .40, .1, .6],
-  [19.2, "#755f94", "#57508a", "#373f76", "#1f2a59", "#111a3a", "#6f68b0", "#4f5491", "#1d2650", .20, .55, .40, .6, 1.0],
-  [20.4, "#33406f", "#273261", "#1b244c", "#111837", "#090e24", "#44538c", "#2f3a68", "#141a39", .00, .50, .35, 1.0, 1.0],
-  [22.0, "#262f58", "#1d254c", "#141b3c", "#0c122b", "#070a1b", "#3a4778", "#262f58", "#10152f", .00, .45, .35, 1.0, 1.0],
+  [ 3.6, "#ecd9de", "#dfd3e4", "#d1cde6", "#c1c9e4", "#b0bfde", "#e8c9ca", "#f0e3e8", "#bebbd8", .40, .55, .60, .0, .0],
+  [ 4.4, "#f6dcd0", "#ecd3d8", "#dccfe3", "#c8cce7", "#b5c4e1", "#f3cab9", "#f8e6e0", "#c5bedb", .70, .70, .85, .0, .0],
+  [ 5.0, "#fce3cf", "#f8d7cb", "#ebced9", "#d5cee7", "#bdc9e4", "#ffd4b6", "#fceade", "#d0c4dd", .90, .80, .90, .0, .0],
+  [ 5.6, "#fee8d3", "#fbdfcf", "#f4d4d6", "#e0d3e6", "#c7d1e8", "#ffd9ba", "#ffefe1", "#dacbde", 1.0, .80, .85, .0, .0],
+  [ 6.2, "#feeddb", "#fde5d7", "#f8dcda", "#e8daea", "#ced8eb", "#ffdfc2", "#fff3e9", "#dfd1e3", 1.0, .75, .75, .0, .0],
+  [ 7.4, "#fff6ec", "#fdefe8", "#f7ecea", "#ece8f0", "#d9e0ec", "#ffebd3", "#fffbf6", "#dfd9e5", .80, .65, .40, .0, .0],
+  [ 9.0, "#fcf9f4", "#f8f5f2", "#ecf1f5", "#d8e6ef", "#c0d8e7", "#fff5e4", "#ffffff", "#d6dee5", .60, .75, .10, .0, .0],
+  [12.0, "#ffffff", "#fdfcfa", "#f2f7f9", "#dceaf2", "#c2dcea", "#fffaf3", "#ffffff", "#dae3e8", .85, .75, .00, .0, .0],
+  [15.0, "#fff9ee", "#fdf4ea", "#f6eee9", "#e5e8ec", "#c8d9e6", "#fff2dc", "#fffdf8", "#dddad8", .75, .70, .00, .0, .0],
+  [16.8, "#ffebcb", "#fee3c9", "#fbdccd", "#f2d7d3", "#e0cfda", "#ffdfac", "#fff2da", "#e2c5c4", 1.0, .70, .20, .0, .0],
+  [17.6, "#ffdfc1", "#fdd1bc", "#f8c9c3", "#e9c3d1", "#cfbfda", "#ffcfa4", "#ffe4c8", "#d3b4c8", 1.0, .80, .35, .0, .0],
+  [18.1, "#fdd2bc", "#f8c4bb", "#edbccb", "#d4b9d8", "#b8b7db", "#ffbfa2", "#fdd5c4", "#c3a9ca", .90, .85, .40, .0, .1],
+  [18.5, "#f6cfc9", "#ecc5d0", "#ddc3dc", "#cbc5e4", "#bbc4e6", "#f3beb8", "#f1cfd6", "#bdb6d8", .60, .75, .45, .0, .6],
+  [19.2, "#e8d6e6", "#ddd0e8", "#d0cce9", "#c4cae9", "#b8c4e7", "#dccbe8", "#dcd6ee", "#b9bbdc", .30, .55, .45, .0, 1.0],
+  [20.4, "#dfd8ee", "#d6d3ed", "#cbceeb", "#c0c9e9", "#b5c2e6", "#d0ceec", "#d5d6ee", "#b4bbde", .10, .50, .40, .0, 1.0],
+  [22.0, "#dad5ed", "#d1d1ec", "#c6cbea", "#bbc6e7", "#b0bfe3", "#c9cbea", "#cfd3ed", "#aeb7dc", .10, .45, .40, .0, 1.0],
 ];
 const s2l = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, l2s = v => v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055;
 export const lin = h => [1, 3, 5].map(i => s2l(parseInt(h.slice(i, i + 2), 16) / 255));
@@ -59,7 +59,7 @@ export function hour(t) {
   const reach = clamp(.42 * Math.max(.05, Math.abs(sun.up)) ** -1.3, .16, 1.7), lean = clamp((sun.x - .5) * -230 * low, -56, 56);
   const deep = fromLab(mix(sky[3], [.16, .02, -.04], .62));
   return { t, at, sun, low, day, sunCol: fromLab(v[6]), lit: fromLab(v[7]), dark: fromLab(v[8]), glow: v[9], clouds: v[10], mist: v[11], stars: v[12], lamps: v[13],
-    haze: at(.05), earth: mix([.0040, .0050, .0085], [.0130, .0150, .0095], day), shadow: { reach, lean, noon: 1 - smooth(.3, .75, reach), strength: smooth(-.02, .16, sun.up) * (.32 + .2 * (1 - low)), col: hex(deep) } };
+    haze: at(.05), earth: mix([.70, .67, .84], [.80, .75, .76], day), shadow: { reach, lean, noon: 1 - smooth(.3, .75, reach), strength: smooth(-.02, .16, sun.up) * (.23 + .14 * (1 - low)), col: hex(deep) } };
 }
 /* The wall some pages use instead of open sky: pale plaster in the same light. */
 export const wall = h => mix(h.at(.7), h.at(.02), .72).map((v, i) => v * .55 + .45 * [.96, .93, .88][i] * (0.2 + .8 * h.day));

@@ -83,7 +83,7 @@ mdgmakeuphairbrisbane.com.au:
 | `versions/glam/` | 4. Dark Glam: dark luxury theme, story-style lookbook |
 | `versions/signature/` | 5. Signature: built on the reference site's full structure; adds `/bridal`, `/formals-events` and `/privacy-policy` (draft) pages |
 | `versions/cinematic/` | 6. Cinematic: film-style chapters, video and interactive 3D (three.js, self-hosted); swap videos via `build/reels.json` |
-| `versions/first-light/` | 7. First Light: one wedding day of moving Queensland light, drawn live as you scroll; facts and prices come from `versions/shared/mdg.py` |
+| `versions/first-light/` | 7. First Light: one wedding day of moving Queensland light in soft pastels, drawn live as you scroll; facts and prices come from `versions/shared/mdg.py` |
 | `versions/dressing-room/` | 8. The Dressing Room: a bridal morning as one film you scroll, rendered in Blender; facts and prices come from `versions/shared/mdg.py` |
 | `versions/directors-cut/` | 9. Director’s Cut: the current website made cinematic in light, powdery pastels, with a live 3D courtyard built in Blender behind the real pages and short films in the arches; facts and prices come from `versions/shared/mdg.py` |
 

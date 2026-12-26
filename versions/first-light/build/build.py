@@ -68,7 +68,7 @@ def page(key, body, crumb=None, extra=(), wake=None, end=(20.3, 21.2), bodycls="
     fnav = "".join(f'<li><a href="{href(k)}"{cur(k)}>{mdg.PAGES[k]["nav"]}</a></li>' for k in mdg.ORDER)
     logo = f'<picture><source srcset="{A}img/logo.webp" type="image/webp"><img src="{A}img/logo.png" alt="MDG Makeup &amp; Hair" width="{mdg.size(A + "img/logo.png")[0]}" height="{mdg.size(A + "img/logo.png")[1]}"></picture>'
     w = f' data-wake="{wake}"' if wake else ""
-    return mdg.head(key, crumb, extra, theme="#1b2345", scheme="light", assets=pre) + f'''<body class="p-{key} {bodycls}"{w}>
+    return mdg.head(key, crumb, extra, theme="#d2cde6", scheme="light", assets=pre) + f'''<body class="p-{key} {bodycls}"{w}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="head" data-ink="fixed">
 <a class="logo" href="./" aria-label="MDG Makeup &amp; Hair, home">{logo}</a>
@@ -79,7 +79,7 @@ def page(key, body, crumb=None, extra=(), wake=None, end=(20.3, 21.2), bodycls="
 <main id="main">
 {body}
 </main>
-<footer class="foot lt">
+<footer class="foot dk">
 <div class="foot-in"><p class="foot-lead"><a href="{mdg.PHONE_HREF}">{mdg.PHONE_DISPLAY}</a><a href="mailto:{mdg.EMAIL}">{mdg.EMAIL.replace("@", "@<wbr>")}</a></p>
 <nav aria-label="Footer"><ul>{fnav}</ul></nav>
 <div class="foot-end"><p>Mobile makeup and hair across {mdg.AREA}</p><p><a href="{mdg.INSTA}" rel="me">Instagram @mdg_makeup_hair</a></p><p>© 2025 Marike De Groot. All Rights Reserved.</p></div></div>

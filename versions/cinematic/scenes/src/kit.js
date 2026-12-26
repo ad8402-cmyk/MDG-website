@@ -1,33 +1,42 @@
-// kit.js: "The Kit". A studio-lit still life of four procedurally modelled, physically
-// based makeup objects: a lipstick whose bullet twists up and down, a round powder compact
+// kit.js: "The Kit". A studio-lit still life of four physically based makeup objects, modelled
+// in Blender: a lipstick whose bullet twists up and down, a round powder compact
 // with a mirror and a pressed pan, a soft tapered brush, and a small arched palette.
 // Drag to orbit; click an object (or call select) to bring it forward and play its action.
 import {
   Group, Mesh, Color, Vector2, Vector3, Quaternion, Raycaster, MeshBasicMaterial, ShadowMaterial, ShaderMaterial, CustomBlending, ZeroFactor, SrcAlphaFactor, MeshPhysicalMaterial, MeshStandardMaterial, DirectionalLight,
-  CanvasTexture, RepeatWrapping, ClampToEdgeWrapping, SRGBColorSpace, PlaneGeometry, CircleGeometry, CylinderGeometry, ExtrudeGeometry, ShapeGeometry,
-  Path, PCFShadowMap, DoubleSide
+  CanvasTexture, TextureLoader, EqualStencilFunc, AlwaysStencilFunc, ReplaceStencilOp, AlwaysDepth, ClampToEdgeWrapping, RepeatWrapping, SRGBColorSpace, EquirectangularReflectionMapping, PlaneGeometry, PCFShadowMap, DoubleSide
 } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { createApp, attachPointer, Anim, BLUSH, smooth, clamp, lerp, damp, rng, easeInOutCubic, easeInOutSine } from './core.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { createApp, attachPointer, Anim, BLUSH, smooth, clamp, damp } from './core.js';
 import { studioEnvironment } from './env.js';
-import { lathe, bulletGeometry, fibreGeometry, fibreCoreGeometry, tint } from './geometry.js';
-import { archShape } from './panels.js';
 import { contactShadows } from './contact.js';
 
 const NAMES = ['lipstick', 'compact', 'brush', 'palette'];
 const DEFAULT_SHADE = 0xc4677a;
 
-// ---------------------------------------------------------------- procedural textures
+// ---------------------------------------------------------------- textures and models
 function canvasTexture(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; return t;
 }
-// fine pressed-powder grain
-const grainTexture = () => canvasTexture(128, 128, (g, w, h) => {
-  const r = rng(21), d = g.createImageData(w, h);
-  for (let i = 0; i < w * h; i++) { const v = 118 + r() * 40 + (r() < 0.04 ? 40 : 0); d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; }
-  g.putImageData(d, 0, 0);
-});
+// The objects are modelled in Blender (see ../blender/): kit.glb holds one mesh per part, named
+// <group>__<material>, each centred on its pivot. ao.webp is their baked ambient occlusion,
+// relief.webp the embossing of the pressed powders and the compact's engraved lid, and
+// mirror.webp the softly lit dressing room the two mirrors look out on.
+const asset = f => new URL('kit/' + f, import.meta.url).href;
+async function loadKit(renderer) {
+  const tl = new TextureLoader(), max = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const [gltf, ao, relief, room] = await Promise.all([
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(asset('kit.glb')),
+    ...['ao.webp', 'relief.webp', 'mirror.webp'].map(f => tl.loadAsync(asset(f)))
+  ]);
+  ao.flipY = relief.flipY = false; ao.channel = 1; relief.anisotropy = max; ao.anisotropy = 4;
+  room.mapping = EquirectangularReflectionMapping; room.colorSpace = SRGBColorSpace;
+  const parts = {};
+  gltf.scene.traverse(o => { if (o.isMesh) parts[o.name || o.parent.name] = o; });
+  return { parts, ao, relief, room };
+}
 // The canvas is transparent: there is no backdrop and no floor, only what the objects leave
 // on the surface they stand on. This map is how much of the mirrored copies beneath them is
 // kept (the look of polished black acrylic), strongest under the objects and gone well
@@ -46,8 +55,11 @@ const keepTexture = () => {
 };
 
 export async function mountKit(el, { onChange, onReady, shade = DEFAULT_SHADE } = {}) {
-  const app = createApp(el, { fov: 26, exposure: 1.05, transparent: true });
+  const app = createApp(el, { fov: 26, exposure: 1.05, transparent: true, stencil: true });
   const { renderer, scene, camera } = app;
+  let kit;
+  try { kit = await loadKit(renderer); } catch (e) { app.controller({}).destroy(); throw e; }
+  app.disposables.push(kit.ao, kit.relief, kit.room);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
 
   // ---- light: softboxes for reflections, one warm key for the cast shadow
@@ -66,22 +78,31 @@ export async function mountKit(el, { onChange, onReady, shade = DEFAULT_SHADE } 
   scene.add(key, key.target);
 
   // ---- materials
-  const grain = grainTexture(), keep = keepTexture();
-  grain.repeat.set(3, 3);
+  const keep = keepTexture(), { ao, relief, room } = kit;
+  const emboss = s => ({ normalMap: relief, normalScale: new Vector2(s, -s) });       // -y: the texture is stored glTF way up
+  const lacquer = { color: 0x0c0d11, roughness: 0.42, metalness: 0, specularIntensity: 0.4, clearcoat: 1, clearcoatRoughness: 0.07, aoMap: ao };
   const M = {
-    lacquer: new MeshPhysicalMaterial({ color: 0x0d0e12, roughness: 0.45, metalness: 0, specularIntensity: 0.35, clearcoat: 1, clearcoatRoughness: 0.1 }),
-    metal: new MeshPhysicalMaterial({ color: 0xe0c59a, metalness: 1, roughness: 0.34, anisotropy: 0.7 }),
-    polished: new MeshStandardMaterial({ color: 0xe6cda6, metalness: 1, roughness: 0.16 }),
-    mirror: new MeshStandardMaterial({ color: 0xf3f1ee, metalness: 1, roughness: 0.025, envMapIntensity: 0.8 }),
-    bullet: new MeshPhysicalMaterial({ color: shade, roughness: 0.46, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.35, envMapIntensity: 0.75 }),
-    powder: new MeshStandardMaterial({ color: 0xe8c4a8, roughness: 0.96, metalness: 0, bumpMap: grain, bumpScale: 0.6 }),
-    pans: new MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9, metalness: 0, bumpMap: grain, bumpScale: 0.6 }),
-    blush: new MeshStandardMaterial({ color: shade, roughness: 0.94, metalness: 0, bumpMap: grain, bumpScale: 0.6 }),
-    fibre: new MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.78, metalness: 0 })
+    lacquer: new MeshPhysicalMaterial(lacquer),
+    engraved: new MeshPhysicalMaterial({ ...lacquer, ...emboss(0.7), clearcoatNormalMap: relief, clearcoatNormalScale: new Vector2(0.4, -0.4) }),
+    metal: new MeshPhysicalMaterial({ color: 0xe2c398, metalness: 1, roughness: 0.3, anisotropy: 0.6, aoMap: ao }),
+    polished: new MeshStandardMaterial({ color: 0xe8cba0, metalness: 1, roughness: 0.17, aoMap: ao }),
+    mirror: new MeshBasicMaterial({ color: new Color(2.1, 2.7, 3.1), envMap: room }),        // lifted and cooled, so silvered glass doesn't read as brown
+    tube: new MeshPhysicalMaterial({ color: 0xecd0a4, metalness: 1, roughness: 0.32, envMapIntensity: 1.9, aoMap: ao }),   // upright, so it faces less light than the ferrule
+    bullet: new MeshPhysicalMaterial({ color: shade, roughness: 0.44, metalness: 0, clearcoat: 0.3, clearcoatRoughness: 0.3, envMapIntensity: 0.65, aoMap: ao }),
+    powder: new MeshStandardMaterial({ color: 0xe6bf9f, roughness: 0.94, metalness: 0, aoMap: ao, ...emboss(1) }),
+    pans: new MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.82, metalness: 0, aoMap: ao, ...emboss(0.9) }),
+    blush: new MeshStandardMaterial({ color: shade, roughness: 0.9, metalness: 0, aoMap: ao, ...emboss(1) }),
+    fibre: new MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.72, metalness: 0, side: DoubleSide })
   };
+  // Fibres are lit as one soft volume: the shading normal leans outwards, so a back-facing
+  // ribbon must not flip it.
+  M.fibre.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\n normal *= faceDirection;\n#endif'); };
   const pickables = [];
-  const mesh = (geo, mat, name, parent, shadow = true) => {
-    const m = new Mesh(geo, mat); m.castShadow = shadow; m.receiveShadow = true; m.userData.kit = name; pickables.push(m); parent.add(m); return m;
+  // hang a Blender part on a scene group; its own small offset and scale (from the packed
+  // vertex format) stay on the mesh
+  const part = (key, name, parent, shadow = true) => {
+    const m = kit.parts[key]; m.material.dispose(); m.material = M[key.split('__')[1]];
+    m.castShadow = shadow; m.receiveShadow = true; m.userData.kit = name; pickables.push(m); parent.add(m); return m;
   };
 
   // ---- the surface: nothing is drawn for it except shadows and reflections
@@ -111,98 +132,74 @@ export async function mountKit(el, { onChange, onReady, shade = DEFAULT_SHADE } 
   }));
   edge.frustumCulled = false; edge.renderOrder = 100; edge.raycast = () => {}; scene.add(edge);
 
-  // ================================================================ LIPSTICK
-  const lipstick = new Group(); scene.add(lipstick);
-  const lipBase = new Group(); lipstick.add(lipBase);
-  mesh(lathe([[0, 0], [0.1, 0, 0.014], [0.1, 0.36, 0.003], [0.09, 0.36]]), M.lacquer, 'lipstick', lipBase);
-  mesh(lathe([[0.09, 0.357], [0.1035, 0.357, 0.004], [0.1035, 0.402, 0.004], [0.084, 0.402]], 48, 4), M.polished, 'lipstick', lipBase);
-  mesh(lathe([[0.0855, 0.4], [0.0855, 0.66, 0.003], [0.0755, 0.66, 0.002], [0.0755, 0.42]], 48, 4), M.metal, 'lipstick', lipstick);
-  const bullet = mesh(bulletGeometry(0.069, 0.36, 1.0), M.bullet, 'lipstick', lipstick);
+  // ---- the objects
+  const group = parent => { const g = new Group(); parent.add(g); return g; };
+  const lipstick = group(scene), lipBase = group(lipstick), bullet = group(lipstick), cap = group(scene);
+  part('lipBase__lacquer', 'lipstick', lipBase); part('lipBase__polished', 'lipstick', lipBase);
+  part('lip__metal', 'lipstick', lipstick).material = M.tube; part('lipBullet__bullet', 'lipstick', bullet);
+  part('cap__lacquer', 'lipstick', cap); part('cap__polished', 'lipstick', cap);
   const BULLET_DOWN = 0.355, BULLET_TRAVEL = 0.235;
-  // the cap, taken off and laid on its side
-  const cap = new Group(); scene.add(cap);
-  mesh(lathe([[0, 0.39], [0.092, 0.39, 0.004], [0.092, 0.03], [0.1028, 0.03], [0.1028, 0.42, 0.014], [0, 0.42]]), M.lacquer, 'lipstick', cap);
-  mesh(lathe([[0.092, 0.03], [0.092, 0, 0.002], [0.1045, 0, 0.003], [0.1045, 0.03, 0.003], [0.1028, 0.03]], 48, 4), M.polished, 'lipstick', cap);
 
-  // ================================================================ COMPACT
-  const compact = new Group(); scene.add(compact);
-  const CR = 0.39, CH = 0.07;
-  mesh(lathe([[0, 0], [CR, 0, 0.042], [CR, CH, 0.003], [0.352, CH, 0.003], [0.352, 0.044], [0, 0.044]], 72, 6), M.lacquer, 'compact', compact);
-  const hingeGeo = new CylinderGeometry(0.017, 0.017, 0.2, 20); hingeGeo.rotateZ(Math.PI / 2); hingeGeo.translate(0, CH, -CR - 0.008);
-  mesh(mergeGeometries([
-    lathe([[0.389, 0.057], [0.3935, 0.057, 0.002], [0.3935, CH, 0.002], [0.389, CH]], 72, 3),                                     // seam band
-    lathe([[0, 0.0445], [0.343, 0.0445], [0.343, 0.068, 0.003], [0.324, 0.068, 0.003], [0.324, 0.052], [0, 0.052]], 72, 3),       // pan tin
-    hingeGeo
-  ]), M.polished, 'compact', compact);
-  mesh(lathe([[0, 0.052], [0.322, 0.052], [0.322, 0.0605, 0.004], [0, 0.0645]], 72, 3), M.powder, 'compact', compact);
-  const lid = new Group(); lid.position.set(0, CH, -CR - 0.008); compact.add(lid);
-  const inLid = g => g.translate(0, -CH, CR + 0.008);
-  const dome = r => 0.139 - 0.02 * (r / CR) * (r / CR);                    // the lid is very slightly domed so light rolls across it
-  const lidPts = [[0, 0.083], [0.34, 0.083], [0.34, 0.0706], [CR, 0.0706, 0.003], [CR, 0.112, 0.03]];
-  for (let i = 10; i >= 0; i--) { const r = 0.35 * (i / 10); lidPts.push([r, dome(r)]); }
-  mesh(inLid(lathe(lidPts, 72, 6)), M.lacquer, 'compact', lid);
-  const mirrorGeo = new CircleGeometry(0.337, 48); mirrorGeo.rotateX(Math.PI / 2); mirrorGeo.translate(0, 0.0822, 0);
-  mesh(inLid(mirrorGeo), M.mirror, 'compact', lid, false);
-  const ring = (r0, r1) => { const f = (r1 - r0) / 2; return lathe([[r0, dome(r0) - 0.001], [r0, dome(r0) + f * 0.8, f], [r1, dome(r1) + f * 0.8, f], [r1, dome(r1) - 0.001]], 72, 4); };   // half-round bead
-  mesh(inLid(mergeGeometries([
-    ring(0.252, 0.272),                                                               // champagne inlays on the lid
-    lathe([[0.337, 0.083], [0.337, 0.0812], [0.343, 0.0812], [0.343, 0.083]], 72, 2)                     // mirror bezel
-  ])), M.polished, 'compact', lid, false);
+  const compact = group(scene), lid = group(compact);
+  lid.position.set(0, 0.07, -0.398);                                                        // on its hinge
+  for (const m of ['lacquer', 'polished', 'powder']) part('compact__' + m, 'compact', compact);
+  for (const m of ['lacquer', 'engraved', 'polished', 'mirror']) part('compactLid__' + m, 'compact', lid, m === 'lacquer');
 
-  // ================================================================ PALETTE (arched)
-  const palette = new Group(); scene.add(palette);
-  const PW = 0.8, PL = 1.35, PT = 0.07, PB = 0.008;
-  const flat = (g, top) => { g.rotateX(Math.PI / 2); g.translate(0, top, 0); return g; };   // shape y -> +z, extrusion downwards from `top`
-  const wells = [[0, 0.95, 0.262], [-0.19, 0.2, 0.14], [0.19, 0.2, 0.14], [-0.19, 0.5, 0.14], [0.19, 0.5, 0.14]];
-  const plate = archShape(PW - PB * 2, PL - PB * 2, 0);
-  for (const [x, y, r] of wells) { const h = new Path(); h.absarc(x, y - PB, r, 0, Math.PI * 2, true); plate.holes.push(h); }
-  const ext = (shape, depth) => new ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: PB * 0.75, bevelSize: PB, bevelSegments: 3, curveSegments: 28 });
-  const slabG = flat(ext(archShape(PW - PB * 2, PL - PB * 2, 0), 0.026), 0.038); slabG.translate(0, 0, PB);
-  const plateG = flat(ext(plate, 0.018), PT - PB * 0.75); plateG.translate(0, 0, PB);
-  mesh(mergeGeometries([slabG, plateG]), M.lacquer, 'palette', palette);
-  const tins = [], eye = [], eyeCols = [0xe9cfb6, 0xc98f86, 0x94605a, 0x4a2e2c];
-  let blushPan;
-  wells.forEach(([x, z, r], i) => {
-    const ro = r - 0.004, y0 = 0.04, t = lathe([[0, y0], [ro, y0], [ro, PT - 0.003, 0.002], [ro - 0.012, PT - 0.003, 0.002], [ro - 0.012, y0 + 0.008], [0, y0 + 0.008]], 40, 3);
-    t.translate(x, 0, z); tins.push(t);
-    const p = lathe([[0, y0 + 0.008], [ro - 0.013, y0 + 0.008], [ro - 0.013, PT - 0.012, 0.003], [0, PT - 0.009]], 40, 3); p.translate(x, 0, z);
-    if (i === 0) blushPan = p; else eye.push(tint(p, eyeCols[i - 1]));
-  });
-  for (const sx of [-0.22, 0.22]) { const h = new CylinderGeometry(0.014, 0.014, 0.12, 16); h.rotateZ(Math.PI / 2); h.translate(sx, PT + 0.002, -0.004); tins.push(h); }
-  mesh(mergeGeometries(tins), M.polished, 'palette', palette);
-  mesh(mergeGeometries(eye), M.pans, 'palette', palette);
-  mesh(blushPan, M.blush, 'palette', palette);
-  const pLid = new Group(); pLid.position.set(0, PT + 0.002, -0.004); palette.add(pLid);
-  const lidG = flat(ext(archShape(PW - PB * 2, PL - PB * 2, 0), 0.02), 0.02 + PB * 1.5 + 0.002); lidG.translate(0, 0, PB + 0.004);
-  mesh(lidG, M.lacquer, 'palette', pLid);
-  // a fine champagne line set into the lid, echoing the arch
-  const line = archShape(PW, PL, 0.07); line.holes.push(archShape(PW, PL, 0.082, true));
-  const lineG = new ExtrudeGeometry(line, { depth: 0.002, bevelEnabled: false, curveSegments: 28 });
-  lineG.rotateX(Math.PI / 2); lineG.translate(0, 0.02 + PB * 1.5 + 0.002 + PB * 0.75 + 0.0022, PB + 0.004);
-  mesh(lineG, M.metal, 'palette', pLid, false);
-  const pMirror = new ShapeGeometry(archShape(PW, PL, 0.05), 36); pMirror.rotateX(Math.PI / 2); pMirror.translate(0, 0.0012, 0.004);
-  mesh(pMirror, M.mirror, 'palette', pLid, false);
+  const palette = group(scene), pLid = group(palette);
+  pLid.position.set(0, 0.074, -0.004);
+  for (const m of ['lacquer', 'polished', 'pans', 'blush']) part('palette__' + m, 'palette', palette);
+  for (const m of ['lacquer', 'metal', 'mirror']) part('paletteLid__' + m, 'palette', pLid, m === 'lacquer');
 
-  // ================================================================ BRUSH
-  const brush = new Group(); scene.add(brush);
-  const spin = new Group(); brush.add(spin);
-  const hp = [[0, 0], [0.012, 0.0015], [0.019, 0.007]];
-  for (let i = 1; i <= 24; i++) { const t = i / 24; hp.push([lerp(0.022, 0.047, easeInOutSine(clamp(t / 0.78))) - 0.006 * clamp((t - 0.8) / 0.2), 0.012 + t * 1.0]); }
-  mesh(lathe(hp, 40), M.lacquer, 'brush', spin);
-  mesh(lathe([[0.039, 1.0], [0.0445, 1.0, 0.002], [0.0465, 1.022, 0.004], [0.0448, 1.036, 0.004], [0.0472, 1.05, 0.004], [0.0455, 1.064, 0.004], [0.0485, 1.08, 0.004],
-    [0.059, 1.27, 0.003], [0.0545, 1.27], [0.0545, 1.22]], 48, 4), M.metal, 'brush', spin);
-  const head = { r0: 0.054, rMax: 0.14, len: 0.56 };
-  const core = mesh(fibreCoreGeometry(head), M.fibre, 'brush', spin); core.position.y = 1.255;
-  const fibres = new Mesh(fibreGeometry({ count: 1500, ...head }), M.fibre); fibres.position.y = 1.26; fibres.receiveShadow = true; fibres.raycast = () => {}; spin.add(fibres);
+  const brush = group(scene), spin = group(brush);
+  for (const m of ['lacquer', 'metal', 'fibre']) part('brush__' + m, 'brush', spin);
+  const fibres = part('brushHair__fibre', 'brush', spin, false); fibres.raycast = () => {};
 
   // ---- reflections: every object again, upside down beneath the floor, kept in step each frame
   const mirrorRoot = new Group(); mirrorRoot.scale.y = -1; scene.add(mirrorRoot);
-  const pairs = [];
+  const pairs = [], UNSEEN = [M.powder, M.pans, M.blush, M.engraved, M.mirror];        // upward faces the floor never sees
   for (const g of [lipstick, cap, compact, palette, brush]) {
     const c = g.clone(true), a = [], b = [];
     g.traverse(o => a.push(o)); c.traverse(o => b.push(o));
-    a.forEach((o, i) => { b[i].castShadow = b[i].receiveShadow = false; if (o === fibres) b[i].visible = false; else pairs.push([o, b[i]]); });
+    a.forEach((o, i) => { b[i].castShadow = b[i].receiveShadow = false; if (o === fibres || UNSEEN.includes(o.material)) b[i].visible = false; else pairs.push([o, b[i]]); });
     mirrorRoot.add(c);
+  }
+
+  // ---- looking-glasses: each mirror shows the makeup in front of it. The glass marks its own
+  // pixels in the stencil buffer, clears the depth there, and copies of the objects, reflected
+  // through the plane of the glass, are drawn inside the mark; then the depth is put back.
+  const glasses = [];
+  function lookingGlass(glass, ref, groups) {
+    const mark = { stencilWrite: true, stencilRef: ref, stencilFunc: EqualStencilFunc };
+    glass.material = M.mirror.clone(); Object.assign(glass.material, mark, { stencilFunc: AlwaysStencilFunc, stencilZPass: ReplaceStencilOp }); glass.renderOrder = 10 * ref;
+    const depth = far => new ShaderMaterial({
+      vertexShader: 'void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'void main(){ gl_FragColor = vec4(0.0); gl_FragDepth = ' + (far ? '1.0' : 'gl_FragCoord.z') + '; }',
+      colorWrite: false, depthFunc: AlwaysDepth, ...mark });
+    for (const far of [true, false]) {
+      const m = new Mesh(glass.geometry, depth(far)); m.position.copy(glass.position); m.quaternion.copy(glass.quaternion); m.scale.copy(glass.scale);
+      m.renderOrder = 10 * ref + (far ? 1 : 3); m.raycast = () => {}; glass.parent.add(m);
+    }
+    const root = new Group(), mats = new Map(), links = []; root.matrixAutoUpdate = false; scene.add(root);
+    for (const g of groups) g.traverse(o => {
+      if (!o.isMesh || o.material.isShaderMaterial || o.parent === glass.parent || o.material.envMap === room) return;
+      if (!mats.has(o.material)) { const m = o.material.clone(); m.onBeforeCompile = o.material.onBeforeCompile; Object.assign(m, mark); mats.set(o.material, m); }
+      const c = new Mesh(o.geometry, mats.get(o.material)); c.matrixAutoUpdate = false; c.renderOrder = 10 * ref + 2; c.raycast = () => {}; c.receiveShadow = true; root.add(c); links.push([o, c]);
+    });
+    glasses.push({ glass, root, links, mats });
+  }
+  lookingGlass(kit.parts.paletteLid__mirror, 1, [palette, lipstick, cap, brush]);
+  lookingGlass(kit.parts.compactLid__mirror, 2, [compact, brush]);
+  const gp = new Vector3(), gn = new Vector3(), toEye = new Vector3();
+  function updateGlasses() {
+    for (const { glass, root, links, mats } of glasses) {
+      const e = glass.parent.matrixWorld.elements;                      // the glass faces down its lid's -y
+      gn.set(-e[4], -e[5], -e[6]).normalize(); gp.setFromMatrixPosition(glass.matrixWorld);
+      root.visible = toEye.copy(camera.position).sub(gp).dot(gn) > 0; if (!root.visible) continue;
+      const { x, y, z } = gn, d = -2 * gp.dot(gn);
+      root.matrix.set(1 - 2 * x * x, -2 * x * y, -2 * x * z, -d * x, -2 * x * y, 1 - 2 * y * y, -2 * y * z, -d * y, -2 * x * z, -2 * y * z, 1 - 2 * z * z, -d * z, 0, 0, 0, 1);
+      for (const [o, c] of links) c.matrix.copy(o.matrixWorld);
+      for (const [from, to] of mats) if (from.color) to.color.copy(from.color);
+    }
   }
 
   // ---------------------------------------------------------------- staging
@@ -321,9 +318,10 @@ export async function mountKit(el, { onChange, onReady, shade = DEFAULT_SHADE } 
     const fa = focusAmt.update(dt), e = progress - 0.5;
     frameCamera(az + Math.sin(time * 0.21) * 0.035 + e * 0.5, elv + (focused === 'palette' ? 0.14 : 0.05) * fa - e * 0.1, dt);
   };
-  const hidden = [floor, veil, edge, contact.plane, fibres, mirrorRoot];
+  const hidden = [floor, veil, edge, contact.plane, fibres, mirrorRoot, ...glasses.map(g => g.root)];
   app.hooks.render = () => {
     if (dirty > 0) { dirty--; contact.update(hidden); renderer.shadowMap.needsUpdate = true; }
+    camera.updateMatrixWorld(); updateGlasses();
     renderer.render(scene, camera);
   };
 
@@ -335,6 +333,9 @@ export async function mountKit(el, { onChange, onReady, shade = DEFAULT_SHADE } 
       tmpV.project(camera); const r = app.canvas.getBoundingClientRect();
       o.screen[n] = [r.left + (tmpV.x * 0.5 + 0.5) * r.width, r.top + (-tmpV.y * 0.5 + 0.5) * r.height];
     }
+    // everything Blender needs to render the same picture (see ../blender/render_stills.py)
+    o.pose = { fov: camera.fov, aspect: camera.aspect, camera: camera.matrixWorld.toArray(), groups: {} };
+    for (const [n, g] of Object.entries({ lip: lipstick, lipBase, lipBullet: bullet, cap, compact, compactLid: lid, palette, paletteLid: pLid, brush: spin, brushHair: spin })) o.pose.groups[n] = g.matrixWorld.toArray();
     return o;
   };
 

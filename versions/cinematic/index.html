@@ -28,10 +28,10 @@
 <link rel="preload" href="../../assets/fonts/jost-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../assets/fonts/allura-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/motion/motion.css">
-<link rel="stylesheet" href="css/cinematic.css?v=1">
+<link rel="stylesheet" href="css/cinematic.css?v=3">
 <script>document.documentElement.classList.add("js")</script>
 <script src="../../assets/motion/motion.js" defer></script>
-<script src="js/cinematic.js?v=1" defer></script>
+<script src="js/cinematic.js?v=3" defer></script>
 <script type="application/json" id="cine-data">{"stage": [{"id": "reel-bridal", "label": "Bridal", "poster": "../../assets/video/cinematic/reel-bridal.webp", "video": "../../assets/video/cinematic/reel-bridal.mp4"}, {"id": "reel-formals", "label": "Formals & events", "poster": "../../assets/video/cinematic/reel-formals.webp", "video": "../../assets/video/cinematic/reel-formals.mp4"}, {"id": "reel-editorial", "label": "Editorial", "poster": "../../assets/video/cinematic/reel-editorial.webp", "video": "../../assets/video/cinematic/reel-editorial.mp4"}, {"id": "reel-bridal-party", "label": "Bridal party", "poster": "../../assets/video/cinematic/reel-bridal-party.webp", "video": "../../assets/video/cinematic/reel-bridal-party.mp4"}, {"id": "reel-hair", "label": "Hairstyling", "poster": "../../assets/video/cinematic/reel-hair.webp", "video": "../../assets/video/cinematic/reel-hair.mp4"}], "looks": [{"id": "011", "label": "Bridal", "poster": "img/looks/look-011.webp", "href": "make-up-hair#bridal"}, {"id": "068", "label": "Bridal party", "poster": "img/looks/look-068.webp", "href": "make-up-hair#bridal-party"}, {"id": "032", "label": "Formals & events", "poster": "img/looks/look-032.webp", "href": "make-up-hair#formal-event"}, {"id": "132", "label": "Editorial", "poster": "img/looks/look-132.webp", "href": "make-up-hair#editorial"}, {"id": "017", "label": "Hair", "poster": "img/looks/look-017.webp", "href": "make-up-hair#hair"}, {"id": "010", "label": "Bridal", "poster": "img/looks/look-010.webp", "href": "make-up-hair#bridal"}, {"id": "138", "label": "Bridal party", "poster": "img/looks/look-138.webp", "href": "make-up-hair#bridal-party"}, {"id": "059", "label": "Formals & events", "poster": "img/looks/look-059.webp", "href": "make-up-hair#formal-event"}, {"id": "027", "label": "Editorial", "poster": "img/looks/look-027.webp", "href": "make-up-hair#editorial"}, {"id": "046", "label": "Hair", "poster": "img/looks/look-046.webp", "href": "make-up-hair#hair"}]}</script>
 <script type="application/ld+json">
 {
@@ -420,53 +420,11 @@
       <p class="lead">A playful still life of the tools of the trade. Turn it, open it, change the shade.</p>
       <div class="kit-tabs js-only" role="group" aria-label="Choose an object"><button type="button" class="kit-tab is-active" data-kit="lipstick" aria-pressed="true">Lipstick</button><button type="button" class="kit-tab" data-kit="compact" aria-pressed="false">Compact</button><button type="button" class="kit-tab" data-kit="brush" aria-pressed="false">Brush</button><button type="button" class="kit-tab" data-kit="palette" aria-pressed="false">Palette</button></div>
       <ul class="kit-notes" role="list"><li class="kit-note is-active" data-kit-note="lipstick"><h3>Made to last</h3><p>Long-wearing makeup, applied to last all day and night and suited to your features and style.</p></li><li class="kit-note" data-kit-note="compact"><h3>For later</h3><p>Bridal, formal and event appointments include a touch-up kit.</p></li><li class="kit-note" data-kit-note="brush"><h3>Skin first</h3><p>Every appointment begins with luxury skin prep, for thoughtfully prepared skin that looks and feels like skin.</p></li><li class="kit-note" data-kit-note="palette"><h3>The finish</h3><p>Premium lashes for brides, custom lashes for formals and events, with each look personalised to you.</p></li></ul>
-      <div class="kit-shades js-only" role="group" aria-label="Lipstick shade"><span class="kit-shades-l">Shade</span><button type="button" class="swatch is-active" data-shade="#C4677A" style="--c:#C4677A" aria-pressed="true" title="Rose"><span class="vh">Rose</span></button><button type="button" class="swatch" data-shade="#C89C8A" style="--c:#C89C8A" aria-pressed="false" title="Nude"><span class="vh">Nude</span></button><button type="button" class="swatch" data-shade="#8A2C4F" style="--c:#8A2C4F" aria-pressed="false" title="Berry"><span class="vh">Berry</span></button><button type="button" class="swatch" data-shade="#B4202E" style="--c:#B4202E" aria-pressed="false" title="Classic red"><span class="vh">Classic red</span></button><button type="button" class="swatch" data-shade="#F0705A" style="--c:#F0705A" aria-pressed="false" title="Coral"><span class="vh">Coral</span></button><span class="kit-shade-name" data-shade-name aria-live="polite">Rose</span></div>
+      <div class="kit-shades js-only" role="group" aria-label="Lipstick shade"><span class="kit-shades-l">Shade</span><button type="button" class="swatch is-active" data-shade="#C4677A" data-still="rose" style="--c:#C4677A" aria-pressed="true" title="Rose"><span class="vh">Rose</span></button><button type="button" class="swatch" data-shade="#C89C8A" data-still="nude" style="--c:#C89C8A" aria-pressed="false" title="Nude"><span class="vh">Nude</span></button><button type="button" class="swatch" data-shade="#8A2C4F" data-still="berry" style="--c:#8A2C4F" aria-pressed="false" title="Berry"><span class="vh">Berry</span></button><button type="button" class="swatch" data-shade="#B4202E" data-still="red" style="--c:#B4202E" aria-pressed="false" title="Classic red"><span class="vh">Classic red</span></button><button type="button" class="swatch" data-shade="#F0705A" data-still="coral" style="--c:#F0705A" aria-pressed="false" title="Coral"><span class="vh">Coral</span></button><span class="kit-shade-name" data-shade-name aria-live="polite">Rose</span></div>
       <p class="fineprint">An illustration only. We bring a luxury professional kit to every appointment; the objects here are not for sale.</p>
     </div>
     <div class="kit-stage" data-kit-stage>
-      <div class="kit-still"><svg class="kit-art" viewBox="50 100 720 370" role="img" aria-label="Line drawing of a lipstick, a powder compact, a makeup brush and an arched eyeshadow palette">
-  <defs>
-    <linearGradient id="kg-metal" x1="0" x2="1"><stop offset="0" stop-color="#8f7a58"/><stop offset=".35" stop-color="#f1dfbd"/><stop offset=".6" stop-color="#b79c70"/><stop offset="1" stop-color="#6f5d42"/></linearGradient>
-    <linearGradient id="kg-lacq" x1="0" x2="1"><stop offset="0" stop-color="#17181c"/><stop offset=".3" stop-color="#3a3d46"/><stop offset=".5" stop-color="#22242a"/><stop offset="1" stop-color="#0d0e11"/></linearGradient>
-    <linearGradient id="kg-mirror" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a5f6b"/><stop offset=".45" stop-color="#22252c"/><stop offset=".55" stop-color="#3b3f49"/><stop offset="1" stop-color="#15171b"/></linearGradient>
-    <radialGradient id="kg-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FCBCB2" stop-opacity=".22"/><stop offset="1" stop-color="#FCBCB2" stop-opacity="0"/></radialGradient>
-    <linearGradient id="kg-hair" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3a2a22"/><stop offset=".7" stop-color="#a98570"/><stop offset="1" stop-color="#f3d9cc"/></linearGradient>
-  </defs>
-  <ellipse cx="400" cy="440" rx="380" ry="46" fill="url(#kg-glow)"/>
-  <g class="kit-o" data-obj="lipstick">
-    <ellipse cx="150" cy="442" rx="46" ry="8" fill="#000" opacity=".45"/>
-    <path class="kit-shade" d="M130 262V196q0-18 40-44v110z"/>
-    <path d="M130 262V196q0-18 40-44v110z" fill="none" stroke="#f1dfbd" stroke-opacity=".35"/>
-    <rect x="122" y="258" width="56" height="52" rx="3" fill="url(#kg-metal)"/>
-    <rect x="112" y="308" width="76" height="132" rx="6" fill="url(#kg-lacq)" stroke="#d9be94" stroke-opacity=".5"/>
-    <rect x="112" y="322" width="76" height="5" fill="url(#kg-metal)" opacity=".8"/>
-  </g>
-  <g class="kit-o" data-obj="compact">
-    <ellipse cx="330" cy="446" rx="96" ry="10" fill="#000" opacity=".45"/>
-    <ellipse cx="330" cy="318" rx="84" ry="92" fill="url(#kg-lacq)" stroke="#d9be94" stroke-opacity=".6"/>
-    <ellipse cx="330" cy="318" rx="70" ry="78" fill="url(#kg-mirror)" stroke="url(#kg-metal)" stroke-width="2"/>
-    <path d="M286 280q20-36 60-40" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
-    <ellipse cx="330" cy="424" rx="88" ry="22" fill="url(#kg-lacq)" stroke="#d9be94" stroke-opacity=".6"/>
-    <ellipse cx="330" cy="421" rx="68" ry="15" class="kit-pan"/>
-    <ellipse cx="330" cy="421" rx="68" ry="15" fill="none" stroke="url(#kg-metal)" stroke-width="2"/>
-  </g>
-  <g class="kit-o" data-obj="brush">
-    <ellipse cx="520" cy="444" rx="34" ry="6" fill="#000" opacity=".45"/>
-    <path d="M512 440l-4-150h24l-4 150q-8 6-16 0z" fill="url(#kg-lacq)" stroke="#d9be94" stroke-opacity=".5"/>
-    <path d="M506 292l-6-46h40l-6 46z" fill="url(#kg-metal)"/>
-    <path d="M500 246q-22-60 20-122q42 62 20 122z" fill="url(#kg-hair)"/>
-    <path d="M512 244q-8-56 8-104M528 244q8-56-8-104M520 244v-112" fill="none" stroke="#fff" stroke-opacity=".16"/>
-  </g>
-  <g class="kit-o" data-obj="palette">
-    <ellipse cx="680" cy="446" rx="78" ry="8" fill="#000" opacity=".45"/>
-    <path d="M612 440V268a68 68 0 0 1 136 0v172z" fill="url(#kg-lacq)" stroke="#d9be94" stroke-opacity=".7"/>
-    <path d="M624 428V270a56 56 0 0 1 112 0v158z" fill="none" stroke="url(#kg-metal)" stroke-width="1.5"/>
-    <circle cx="680" cy="262" r="30" class="kit-pan"/>
-    <rect x="636" y="308" width="40" height="34" rx="4" fill="#e9c7b4"/><rect x="684" y="308" width="40" height="34" rx="4" fill="#c99a82"/>
-    <rect x="636" y="350" width="40" height="34" rx="4" fill="#a87461"/><rect x="684" y="350" width="40" height="34" rx="4" fill="#7c5147"/>
-    <rect x="636" y="392" width="40" height="26" rx="4" fill="#d9be94"/><rect x="684" y="392" width="40" height="26" rx="4" fill="#4a3431"/>
-  </g>
-</svg></div>
+      <div class="kit-still"><img class="kit-img" data-kit-img src="img/kit/rose.webp" width="1120" height="868" alt="Still life of a rose lipstick, a powder compact, a soft makeup brush and an open palette with a mirror" loading="lazy" decoding="async"></div>
       <div class="scene scene-kit" data-scene="kit" aria-hidden="true"></div>
     </div>
   </div>

@@ -220,11 +220,9 @@ html:not(.js) .looks-bar .looks-caption { display: none; }
 .kit-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
 .kit-stage { position: relative; aspect-ratio: 8 / 6.2; width: 100%; }
 .kit-still { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity 1.2s var(--ease); }
-.kit-art { width: 100%; height: auto; max-height: 100%; --shade: #C4677A; }
-.kit-shade, .kit-pan { fill: var(--shade); transition: fill .7s var(--ease); }
-.kit-o { transition: opacity .6s var(--ease), transform .8s var(--ease); cursor: pointer; }
-.js .kit-o:not(.is-active) { opacity: .5; }
-.js .kit-o.is-active { transform: translateY(-12px); }
+.kit-img { width: 100%; height: 100%; object-fit: contain; transition: opacity .35s var(--ease); -webkit-mask-image: linear-gradient(90deg, transparent 1%, #000 8%, #000 92%, transparent 99%); mask-image: linear-gradient(90deg, transparent 1%, #000 8%, #000 92%, transparent 99%); }
+.kit-copy > .title { margin-bottom: .55em; }
+.kit-img.is-swapping { opacity: 0; }
 .has-live-scene > .kit-still { opacity: 0; pointer-events: none; }
 .kit-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
 .kit-tab { min-height: 44px; padding: 8px 20px; border-radius: 999px; border: 1px solid rgba(255, 251, 243, .35); background: none; font: 400 .76rem/1 "Jost", sans-serif; letter-spacing: .2em; text-transform: uppercase; transition: background .4s, color .4s, border-color .4s; }

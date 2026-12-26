@@ -63,7 +63,7 @@ export function supported() {
 //   render()          optional custom render (default: renderer.render(scene, camera))
 //   layout(w, h)      called on resize (camera framing)
 //   onPause/onResume  e.g. to pause video decoding
-export function createApp(el, { fov = 30, exposure = 1, transparent = false } = {}) {
+export function createApp(el, { fov = 30, exposure = 1, transparent = false, stencil = false } = {}) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.tabIndex = -1;
@@ -72,7 +72,7 @@ export function createApp(el, { fov = 30, exposure = 1, transparent = false } = 
 
   let renderer;
   try {
-    renderer = new WebGLRenderer({ canvas, antialias: true, alpha: transparent, premultipliedAlpha: true, stencil: false, powerPreference: 'high-performance' });
+    renderer = new WebGLRenderer({ canvas, antialias: true, alpha: transparent, premultipliedAlpha: true, stencil, powerPreference: 'high-performance' });
   } catch (e) { throw new Error('WebGL2 is not available'); }
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;

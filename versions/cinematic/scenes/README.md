@@ -2,7 +2,7 @@
 
 `scenes.min.js` is one self-contained ES module (three.js 0.188.0 bundled, MIT: see
 `THREE-LICENSE.txt`). It makes no network requests of its own beyond the poster and video
-URLs it is given. Load it lazily: `const scenes = await import('./scenes/scenes.min.js')`.
+URLs it is given, plus the Kit's own four files in `kit/`. Load it lazily: `const scenes = await import('./scenes/scenes.min.js')`.
 
     supported()                                     // false: no WebGL2, reduced motion, or Save-Data
     await mountStage(el,   { items, onReady })
@@ -44,8 +44,21 @@ Notes for whoever integrates:
 
 - `src/` readable source: `core.js` (renderer, loop, pausing, pointer input, teardown), `env.js`
   (studio lighting made in code), `panels.js` (arched panel, picture shader, video budget, motes),
-  `stage.js`, `gallery.js`, `kit.js`, `geometry.js` (lathe profiles, lipstick bullet, brush fibres),
-  `contact.js` (contact shadows).
+  `stage.js`, `gallery.js`, `kit.js`, `contact.js` (contact shadows). `geometry.js` belonged to the
+  first, code-drawn kit; it is no longer bundled.
+- `kit/` what the Kit loads: `kit.glb` (Blender models), `ao.webp` (baked soft shading), `relief.webp`
+  (embossing and engraving) and `mirror.webp` (the room its mirrors look out on).
+- `blender/` how those are made, with Blender's Python module (`pip install bpy==5.3.1`):
+
+      python model_kit.py <out>            # models, relief map, baked shading, kit.blend
+      python mirror_room.py <out>          # the room in the mirrors
+      blender/pack.sh <out> <folder with node_modules/@gltf-transform>    # writes kit/
+      python render_stills.py <out> rose nude berry red coral compact brush palette
+
+  The last line path-traces the still pictures in `../img/kit/`, shown when 3D is off (reduced motion,
+  data saver, no WebGL, no JavaScript). `poses.json` in the out folder holds the camera and object
+  positions, copied from the live scene's `_debug.state()`, so stills and live scene match.
+- The Kit draws at most about 115 calls and 450,000 triangles a frame, only while something moves.
 - `build.sh` rebuilds the bundle:
 
       THREE=/path/to/three-0.188.0/package ESBUILD=/path/to/node_modules/.bin/esbuild ./build.sh

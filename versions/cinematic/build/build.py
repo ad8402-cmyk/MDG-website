@@ -20,7 +20,7 @@ PHONE_HREF = "tel:+61410616408"
 INSTA = "https://www.instagram.com/mdg_makeup_hair"
 SUBJECT = "MDG Makeup & Hair | Booking Enquiry"
 AREA = "Greater Brisbane &amp; surrounds"
-CSS_V = "1"
+CSS_V = "3"
 
 e = lambda s: html.escape(s, quote=True)
 PHOTOS = json.load(open(os.path.join(ASSETS_DIR, "data", "photos.json")))
@@ -427,49 +427,10 @@ def testimonials_section(n="07"):
 '''
 
 # ---------------------------------------------------------------- The Kit (still fallback is an inline drawing)
-KIT_SVG = '''<svg class="kit-art" viewBox="50 100 720 370" role="img" aria-label="Line drawing of a lipstick, a powder compact, a makeup brush and an arched eyeshadow palette">
-  <defs>
-    <linearGradient id="kg-metal" x1="0" x2="1"><stop offset="0" stop-color="#8f7a58"/><stop offset=".35" stop-color="#f1dfbd"/><stop offset=".6" stop-color="#b79c70"/><stop offset="1" stop-color="#6f5d42"/></linearGradient>
-    <linearGradient id="kg-lacq" x1="0" x2="1"><stop offset="0" stop-color="#17181c"/><stop offset=".3" stop-color="#3a3d46"/><stop offset=".5" stop-color="#22242a"/><stop offset="1" stop-color="#0d0e11"/></linearGradient>
-    <linearGradient id="kg-mirror" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a5f6b"/><stop offset=".45" stop-color="#22252c"/><stop offset=".55" stop-color="#3b3f49"/><stop offset="1" stop-color="#15171b"/></linearGradient>
-    <radialGradient id="kg-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FCBCB2" stop-opacity=".22"/><stop offset="1" stop-color="#FCBCB2" stop-opacity="0"/></radialGradient>
-    <linearGradient id="kg-hair" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3a2a22"/><stop offset=".7" stop-color="#a98570"/><stop offset="1" stop-color="#f3d9cc"/></linearGradient>
-  </defs>
-  <ellipse cx="400" cy="440" rx="380" ry="46" fill="url(#kg-glow)"/>
-  <g class="kit-o" data-obj="lipstick">
-    <ellipse cx="150" cy="442" rx="46" ry="8" fill="#000" opacity=".45"/>
-    <path class="kit-shade" d="M130 262V196q0-18 40-44v110z"/>
-    <path d="M130 262V196q0-18 40-44v110z" fill="none" stroke="#f1dfbd" stroke-opacity=".35"/>
-    <rect x="122" y="258" width="56" height="52" rx="3" fill="url(#kg-metal)"/>
-    <rect x="112" y="308" width="76" height="132" rx="6" fill="url(#kg-lacq)" stroke="#d9be94" stroke-opacity=".5"/>
-    <rect x="112" y="322" width="76" height="5" fill="url(#kg-metal)" opacity=".8"/>
-  </g>
-  <g class="kit-o" data-obj="compact">
-    <ellipse cx="330" cy="446" rx="96" ry="10" fill="#000" opacity=".45"/>
-    <ellipse cx="330" cy="318" rx="84" ry="92" fill="url(#kg-lacq)" stroke="#d9be94" stroke-opacity=".6"/>
-    <ellipse cx="330" cy="318" rx="70" ry="78" fill="url(#kg-mirror)" stroke="url(#kg-metal)" stroke-width="2"/>
-    <path d="M286 280q20-36 60-40" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
-    <ellipse cx="330" cy="424" rx="88" ry="22" fill="url(#kg-lacq)" stroke="#d9be94" stroke-opacity=".6"/>
-    <ellipse cx="330" cy="421" rx="68" ry="15" class="kit-pan"/>
-    <ellipse cx="330" cy="421" rx="68" ry="15" fill="none" stroke="url(#kg-metal)" stroke-width="2"/>
-  </g>
-  <g class="kit-o" data-obj="brush">
-    <ellipse cx="520" cy="444" rx="34" ry="6" fill="#000" opacity=".45"/>
-    <path d="M512 440l-4-150h24l-4 150q-8 6-16 0z" fill="url(#kg-lacq)" stroke="#d9be94" stroke-opacity=".5"/>
-    <path d="M506 292l-6-46h40l-6 46z" fill="url(#kg-metal)"/>
-    <path d="M500 246q-22-60 20-122q42 62 20 122z" fill="url(#kg-hair)"/>
-    <path d="M512 244q-8-56 8-104M528 244q8-56-8-104M520 244v-112" fill="none" stroke="#fff" stroke-opacity=".16"/>
-  </g>
-  <g class="kit-o" data-obj="palette">
-    <ellipse cx="680" cy="446" rx="78" ry="8" fill="#000" opacity=".45"/>
-    <path d="M612 440V268a68 68 0 0 1 136 0v172z" fill="url(#kg-lacq)" stroke="#d9be94" stroke-opacity=".7"/>
-    <path d="M624 428V270a56 56 0 0 1 112 0v158z" fill="none" stroke="url(#kg-metal)" stroke-width="1.5"/>
-    <circle cx="680" cy="262" r="30" class="kit-pan"/>
-    <rect x="636" y="308" width="40" height="34" rx="4" fill="#e9c7b4"/><rect x="684" y="308" width="40" height="34" rx="4" fill="#c99a82"/>
-    <rect x="636" y="350" width="40" height="34" rx="4" fill="#a87461"/><rect x="684" y="350" width="40" height="34" rx="4" fill="#7c5147"/>
-    <rect x="636" y="392" width="40" height="26" rx="4" fill="#d9be94"/><rect x="684" y="392" width="40" height="26" rx="4" fill="#4a3431"/>
-  </g>
-</svg>'''
+# The kit stills are Blender renders posed exactly like the live 3D scene (scenes/blender/render_stills.py).
+# js/cinematic.js swaps them when an object or shade is chosen and the live scene isn't running.
+KIT_STILL = '<img class="kit-img" data-kit-img src="img/kit/rose.webp" width="1120" height="868" alt="Still life of a rose lipstick, a powder compact, a soft makeup brush and an open palette with a mirror" loading="lazy" decoding="async">'
+
 KIT = [  # key, button label, heading, factual line
     ("lipstick", "Lipstick", "Made to last", "Long-wearing makeup, applied to last all day and night and suited to your features and style."),
     ("compact", "Compact", "For later", "Bridal, formal and event appointments include a touch-up kit."),
@@ -521,7 +482,7 @@ def page_index():
     look_alts = "; ".join(l["alt"] for l in looks[:5])
     kit_tabs = "".join(f'<button type="button" class="kit-tab{" is-active" if i == 0 else ""}" data-kit="{k}" aria-pressed="{"true" if i == 0 else "false"}">{lab}</button>' for i, (k, lab, _, _) in enumerate(KIT))
     kit_notes = "".join(f'<li class="kit-note{" is-active" if i == 0 else ""}" data-kit-note="{k}"><h3>{h}</h3><p>{t}</p></li>' for i, (k, _, h, t) in enumerate(KIT))
-    swatches = "".join(f'<button type="button" class="swatch{" is-active" if i == 0 else ""}" data-shade="{hx}" style="--c:{hx}" aria-pressed="{"true" if i == 0 else "false"}" title="{n.capitalize()}"><span class="vh">{n.capitalize()}</span></button>' for i, (n, hx) in enumerate(SHADES))
+    swatches = "".join(f'<button type="button" class="swatch{" is-active" if i == 0 else ""}" data-shade="{hx}" data-still="{n.split()[-1]}" style="--c:{hx}" aria-pressed="{"true" if i == 0 else "false"}" title="{n.capitalize()}"><span class="vh">{n.capitalize()}</span></button>' for i, (n, hx) in enumerate(SHADES))
     return head("index", data=data) + f'''<section class="hero" data-hero aria-labelledby="hero-h">
   <div class="hero-pin lb" data-chapter>
     <div class="hero-media">
@@ -600,7 +561,7 @@ def page_index():
       <p class="fineprint">An illustration only. We bring a luxury professional kit to every appointment; the objects here are not for sale.</p>
     </div>
     <div class="kit-stage" data-kit-stage>
-      <div class="kit-still">{KIT_SVG}</div>
+      <div class="kit-still">{KIT_STILL}</div>
       <div class="scene scene-kit" data-scene="kit" aria-hidden="true"></div>
     </div>
   </div>

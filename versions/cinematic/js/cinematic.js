@@ -139,13 +139,13 @@
         if (h.name === "stage") setProgress();
       });
     }).catch(function () {
-      h.state = "failed"; live(h, false);
+      h.state = "failed"; live(h, false); if (h.name === "kit") kitStill();
       if (h.name === "stage") releaseHeroClip();
     });
   }
   function unmount(h) {
     if (h.state === "live" && h.api) { try { h.api.destroy(); } catch (e) {} }
-    if (h.state === "live" || h.state === "mounting") { h.api = null; h.state = "idle"; live(h, false); }
+    if (h.state === "live" || h.state === "mounting") { h.api = null; h.state = "idle"; live(h, false); if (h.name === "kit") kitStill(); }
   }
   function onScreen(h) { var r = h.el.getBoundingClientRect(); return r.bottom > 0 && r.top < w.innerHeight; }
   function arbitrate() {
@@ -312,28 +312,39 @@
 
   /* ---------- the kit ---------- */
   var kitEl = $("[data-kit-chapter]"), kitName = "lipstick", shadeHex = "";
+  // the matching Blender still, for when the live scene isn't running (reduced motion, no WebGL, data saver)
+  function kitStill() {
+    var img = kitEl && $("[data-kit-img]", kitEl), k = hostBy("kit"); if (!img || (k && k.state === "live")) return;
+    var sw = $("[data-shade].is-active", kitEl), key = kitName === "lipstick" ? (sw ? sw.getAttribute("data-still") : "rose") : kitName;
+    var src = "img/kit/" + key + ".webp"; if (img.getAttribute("src") === src) { img._want = null; return; } if (img._want === src) return;
+    var next = new Image(); img._want = src;
+    next.onload = function () {
+      if (img._want !== src) return;
+      img.classList.add("is-swapping");
+      setTimeout(function () { img.classList.remove("is-swapping"); if (img._want === src) { img.src = src; img._want = null; } }, 300);
+    };
+    next.src = src;
+  }
   function selectKit(name, from) {
     if (!kitEl || !$('[data-kit="' + name + '"]', kitEl)) return;
     kitName = name;
     $$("[data-kit]", kitEl).forEach(function (b) { var on = b.getAttribute("data-kit") === name; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
     $$("[data-kit-note]", kitEl).forEach(function (n) { n.classList.toggle("is-active", n.getAttribute("data-kit-note") === name); });
-    $$("[data-obj]", kitEl).forEach(function (o) { o.classList.toggle("is-active", o.getAttribute("data-obj") === name); });
+    kitStill();
     var k = hostBy("kit");
     if (from !== "scene" && k && k.state === "live" && k.api) k.api.select(name);
   }
   if (kitEl) {
     selectKit("lipstick", "init");
     $$("[data-kit]", kitEl).forEach(function (b) { b.addEventListener("click", function () { selectKit(b.getAttribute("data-kit")); }); });
-    $$("[data-obj]", kitEl).forEach(function (o) { o.addEventListener("click", function () { selectKit(o.getAttribute("data-obj")); }); });
     $$("[data-shade]", kitEl).forEach(function (b) {
       b.addEventListener("click", function () {
         shadeHex = b.getAttribute("data-shade");
         $$("[data-shade]", kitEl).forEach(function (x) { var on = x === b; x.classList.toggle("is-active", on); x.setAttribute("aria-pressed", String(on)); });
         $("[data-shade-name]", kitEl).textContent = b.getAttribute("title");
-        var art = $(".kit-art", kitEl); if (art) art.style.setProperty("--shade", shadeHex);
         var k = hostBy("kit");
         if (k && k.state === "live" && k.api) { k.api.select("shade:" + shadeHex); }
-        if (kitName !== "lipstick") selectKit("lipstick");
+        if (kitName !== "lipstick") selectKit("lipstick"); else kitStill();
       });
     });
   }

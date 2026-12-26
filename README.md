@@ -72,7 +72,7 @@ mdgmakeuphairbrisbane.com.au:
 
 ## Website versions (drafts for review)
 
-`versions/index.html` compares eight versions; each is a complete 7-page site:
+`versions/index.html` compares nine versions; each is a complete 7-page site:
 
 | Folder | Version |
 |---|---|
@@ -84,6 +84,7 @@ mdgmakeuphairbrisbane.com.au:
 | `versions/signature/` | 5. Signature: built on the reference site's full structure; adds `/bridal`, `/formals-events` and `/privacy-policy` (draft) pages |
 | `versions/cinematic/` | 6. Cinematic: film-style chapters, video and interactive 3D (three.js, self-hosted); swap videos via `build/reels.json` |
 | `versions/first-light/` | 7. First Light: one wedding day of moving Queensland light, drawn live as you scroll; facts and prices come from `versions/shared/mdg.py` |
+| `versions/dressing-room/` | 8. The Dressing Room: a bridal morning as one film you scroll, rendered in Blender; facts and prices come from `versions/shared/mdg.py` |
 
 The four new versions are SEO-optimised (see `SEO-GUIDE.md`, also as a PDF: `docs/MDG-SEO-Guide.pdf`) and use the same page addresses as the
 Wix site. Each has a `build/build.py` that regenerates its pages from `assets/data/photos.json`;

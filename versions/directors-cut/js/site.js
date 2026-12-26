@@ -234,9 +234,9 @@
     /* the live picture says where each arch is; a plain layer over it opens the same photo as the real link beside the words */
     function taps(s) {
       if (!w.__set || !w.__set.rect || !s.links.length) return;
-      if (!s.taps) { const box = el("div", "taps"); s.taps = s.links.map(a => { const t = el("div", "tap", "<i></i>"); t.addEventListener("click", () => a.click()); box.append(t); return { t, a, k: "" }; }); s.stage.append(box); }
+      if (!s.taps) { const box = el("div", "taps"); s.taps = s.links.map(a => { const t = el("div", "tap", "<i></i>"); t.addEventListener("click", () => a.click()); box.append(t); return { t, a, st: s.steps.find(q => q.n.contains(a)), k: "" }; }); s.stage.append(box); }
       const live = has("live"); s.taps.forEach(o => {
-        const r = live && w.__set.rect(o.a.dataset.rect), ok = r && r.on && r.w > 40, k = ok ? [r.x, r.y, r.w, r.h].map(Math.round).join() : ""; if (k === o.k) return; o.k = k; o.t.style.cssText = ok ? `display:block;width:${Math.round(r.w)}px;height:${Math.round(r.h)}px;transform:translate3d(${Math.round(r.x)}px,${Math.round(r.y)}px,0)` : "";
+        const r = live && w.__set.rect(o.a.dataset.rect), ok = r && r.on && r.w > 40 && (!o.st || o.st.on), k = ok ? [r.x, r.y, r.w, r.h].map(Math.round).join() : ""; if (k === o.k) return; o.k = k; o.t.style.cssText = ok ? `display:block;width:${Math.round(r.w)}px;height:${Math.round(r.h)}px;transform:translate3d(${Math.round(r.x)}px,${Math.round(r.y)}px,0)` : "";
       });
     }
 

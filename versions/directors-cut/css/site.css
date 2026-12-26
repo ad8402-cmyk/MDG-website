@@ -111,7 +111,7 @@ main{position:relative;z-index:1}main:focus{outline:0}
 .centre{align-items:start;text-align:center}.centre .lay{justify-self:center;width:100%;max-width:none}.centre .acts{justify-content:center}
 .still.on{background:var(--tw)}
 /* the script word is rose on petal and pearl; on every other colour it is written in ink like the words around it */
-.s-court .script,.s-dusk .script,.p-photography .shot .script{color:inherit}.hero .script,.s-water .script{color:var(--rose-deep)}   /* a shadow of leaves, the pink of the evening water: a deeper rose stays readable */
+.s-court .script,.s-dusk .script,.p-photography .shot .script{color:inherit}.hero .script,.s-water .script,.s-gallery .script{color:var(--rose-deep)}   /* a shadow of leaves, the pink of the evening water, the marble of the gallery: a deeper rose stays readable */
 
 .hero .eyebrow{margin-bottom:clamp(14px,2.4svh,30px)}
 .hero .acts{margin-top:clamp(20px,3.4svh,46px)}
@@ -216,7 +216,7 @@ main{position:relative;z-index:1}main:focus{outline:0}
 .film .under .stage{margin-bottom:-100vh;margin-bottom:-100svh}
 .film .still{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;min-height:0;opacity:0;transition:opacity .55s linear;pointer-events:none}
 /* windows narrower than the picture: keep the three doors (or exactly two), and never cut a face in the gallery */
-.film .s-forecourt .still img,.film .s-gallery .still img{object-position:100% 50%}
+.film .s-forecourt .still img,.film .s-gallery .still img{object-position:100% 50%}@media (min-aspect-ratio:158/100){.film #top.s-gallery .still img{object-position:50% 50%}}   /* as a banner with words the corridor stands in the middle, as in the live picture that follows */
 @media (min-aspect-ratio:115/100) and (max-aspect-ratio:152/100){.film .s-forecourt .still img{object-position:min(0px,100vw - 141lvh) 50%}}
 @media (min-aspect-ratio:115/100) and (max-aspect-ratio:147/100){.film .s-gallery .still img{object-position:min(0px,100vw - 131lvh) 50%}}
 @media (min-aspect-ratio:141/100) and (max-aspect-ratio:152/100){.film .s-forecourt .still img{inset:-4.5% auto auto 0;width:106%;height:106%;max-width:none}}
@@ -292,14 +292,14 @@ html:not(.film) .taps{display:none}
 .arch picture{display:block;height:100%}
 .arch video{position:absolute;inset:0;opacity:0;transition:opacity .4s linear}.arch.plays video{opacity:1}
 .leaf{display:none}
-.doors{perspective:1500px}
-.doors .leaf{display:block;position:absolute;top:0;bottom:0;width:50.2%;z-index:2;background:var(--champagne);backface-visibility:hidden;will-change:transform}
+.doors{perspective:1500px}.doors :is(picture,video){clip-path:inset(1px round 999px 999px 0 0)}   /* behind closed doors the photo ends one pixel earlier, so that nothing of it shows round the arch */
+.doors .leaf{display:block;position:absolute;top:0;bottom:0;width:calc(50% + 2.5px);z-index:2;background:var(--champagne);backface-visibility:hidden;will-change:transform}
 .doors .leaf-l{left:-2px;transform-origin:0 50%;border-right:1px solid var(--hair)}.doors .leaf-r{right:-2px;transform-origin:100% 50%;border-left:1px solid var(--light)}
 .wait{opacity:0}.line-mask{padding:.34em .12em;margin:-.34em -.12em}.line-mask+.line-mask{margin-top:-.68em}
 
 /* two tiles */
 .tiles{padding:0;display:grid;grid-template-columns:1fr 1fr;background:none}.film .tiles{min-height:calc(100vh + 2px);min-height:calc(100lvh + 2px)}
-.tiles.has-edge::before{background:linear-gradient(90deg,var(--petal) 50%,var(--pearl) 50%)}
+.tiles.has-edge::before{background:linear-gradient(90deg,var(--petal) 50%,var(--pearl) 50%),url(../img/plaster.webp)}
 .tile{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:end;gap:clamp(18px,2.4vw,48px);padding:clamp(48px,5vw,96px) clamp(24px,3.4vw,84px) 0 var(--edge);text-decoration:none}
 .tile::before{content:"";position:absolute;z-index:-2;inset:0;background:var(--g) url(../img/plaster.webp);background-blend-mode:multiply}
 .tile-a{--g:var(--petal)}.tile-b{--g:var(--pearl);grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);padding-inline:clamp(24px,3.4vw,84px) var(--edge)}
@@ -423,7 +423,7 @@ html:not(.film) .taps{display:none}
 
 /* ---------- footer: the evening of the same place. The lists stand on a sheet of plain sky; below it the letters rise from the water ---------- */
 .foot{position:relative;z-index:3;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(58svh,1fr);overflow:hidden;overflow:clip;background:var(--sky-w);border-top:1px solid var(--hair)}
-.foot-top{position:relative;z-index:1;background:var(--sky-w)}
+.foot-top{position:relative;z-index:1;background:var(--sky-w)}.foot .foot-top{background-image:linear-gradient(var(--sky),rgb(230 238 243/0))}   /* after a page of paper the evening begins as pale as the other blue grounds and deepens downwards */
 .foot-top::after{content:"";position:absolute;inset:calc(100% - 1px) 0 auto;height:clamp(20px,3.4svh,48px);background:linear-gradient(var(--sky-w),transparent);pointer-events:none}
 .foot-in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;padding:clamp(48px,5vw,96px) var(--edge) 0;width:100%;max-width:2100px;margin-inline:auto}
 .foot-nav{display:grid;grid-template-columns:1fr 1fr;gap:24px}
@@ -445,7 +445,7 @@ dialog{border:0;padding:0;max-width:none;max-height:none;color:var(--ink);backgr
 .viewer{grid-template:minmax(0,1fr) auto/minmax(0,1fr)}.viewer[open]{display:grid}
 .v-pic{position:relative;overflow:hidden;touch-action:pan-y pinch-zoom}
 .v-pic img{position:absolute;inset:clamp(12px,3svh,40px) clamp(0px,7vw,110px) 0;width:calc(100% - 2*clamp(0px,7vw,110px));height:calc(100% - clamp(12px,3svh,40px));object-fit:contain}
-.v-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.v-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px clamp(12px,2.4vw,40px);padding:10px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .v-nav{display:flex;align-items:center;gap:8px}.v-count{min-width:84px;text-align:center;font-size:15px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .v-cap{font-size:15px;line-height:1.4;max-width:70ch;text-wrap:balance}.v-close{justify-self:end}
 .v-btn{width:48px;height:48px;border:1px solid var(--field);border-radius:50%;display:grid;place-items:center;background:var(--pearl);transition:background-color .3s,border-color .3s}.v-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}

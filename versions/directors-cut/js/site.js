@@ -214,7 +214,7 @@
     const shots = $$(".shot").map(box => {
       const cam = (box.dataset.cam || "0 1").split(" ").map(Number), stage = $(".stage", box);
       const steps = $$(".step", box).map(n => ({ n, no: +n.dataset.step, a: num(n, "from", 0), b: num(n, "to", 1), lay: $(".lay", n), y: gsap.quickSetter($(".lay", n), "y", "px"), beats: $$(".beat", n).map(b => ({ n: b, a: num(b, "from", 0), b: num(b, "to", 1) })), on: n.classList.contains("on") }));
-      return { box, stage, cam, name: box.dataset.shot, steps, stills: $$(".still", box), jump: $$(".jump button", box), links: $$("[data-rect]", box), slab: $(".slab", box), taps: null, still: 0, free: 0, near: false, p: 0, h: 0, top: 0, len: 1 };
+      return { box, stage, cam, name: box.dataset.shot, steps, stills: $$(".still", box), jump: $$(".jump button", box), links: $$("[data-rect]", box), slab: $(".slab", box), taps: null, still: 0, free: 0, near: box.classList.contains("near"), p: 0, h: 0, top: 0, len: 1 };
     });
     shots.forEach((s, i) => { s.walk = i > 0 && shots[i - 1].box.nextElementSibling === s.box; s.come = s.name === "dusk" ? .9 : s.walk ? .86 : .5; s.next = shots[i + 1] && s.box.nextElementSibling === shots[i + 1].box ? shots[i + 1] : null; });
     const foot = $(".foot[data-foot]"), last = foot ? { name: foot.dataset.foot, box: foot, top: 0 } : null, solid = $$("main > :not(.shot), .foot").map(box => ({ box, top: 0, len: 1 }));
@@ -282,7 +282,7 @@
       const im = $("img", o.pic), W = im.offsetWidth, H = im.offsetHeight, up = /-tall\./.test(im.currentSrc), [nw, nh] = up ? [860, 1864] : [1920, 1080], k = Math.max(W / nw, H / nh), cs = getComputedStyle(im), m = cs.maskImage || cs.webkitMaskImage, dots = Math.min(devicePixelRatio || 1, 1.5); if (!W || !im.currentSrc) return;
       const [ox, oy] = cs.objectPosition.split(" ").map((v, i) => /%$/.test(v) ? parseFloat(v) / 100 * (i ? H - nh * k : W - nw * k) : parseFloat(v)), cut = up && o.pic.dataset.cut ? o.pic.dataset.cut.split(" ").map(Number) : null; o.box.style.cssText = `left:${im.offsetLeft}px;top:${im.offsetTop}px;width:${W}px;height:${H}px` + (m && m !== "none" ? `;-webkit-mask-image:${m};mask-image:${m}` : "");
       o.pic.dataset[up ? "tall" : "wide"].split(";").forEach((q, i) => {
-        const [x, y, a, b] = q.split(" ").map(Number), c = o.parts[i], w_ = a * nw * k, h_ = b * nh * k; c.style.cssText = `left:${ox + x * nw * k}px;top:${oy + y * nh * k}px;width:${w_}px;height:${h_}px`; const A = c.width = Math.round(w_ * dots), B = c.height = Math.round(h_ * dots), e = Math.max(1, A * .0065), arch = c.arch = new Path2D(); arch.moveTo(e, B - 1.6 * e); arch.lineTo(e, A / 2); arch.arc(A / 2, A / 2, A / 2 - e, Math.PI, 0); arch.lineTo(A - e, B - 1.6 * e); arch.closePath();
+        const [x, y, a, b] = q.split(" ").map(Number), c = o.parts[i], w_ = a * nw * k, h_ = b * nh * k; c.style.cssText = `left:${ox + x * nw * k}px;top:${oy + y * nh * k}px;width:${w_}px;height:${h_}px`; const A = c.width = Math.round(w_ * dots), B = c.height = Math.round(h_ * dots), e = Math.max(.5, 1.2 * k * dots), foot = B - 3.4 * k * dots, arch = c.arch = new Path2D(); arch.moveTo(e, foot); arch.lineTo(e, A / 2); arch.arc(A / 2, A / 2, A / 2 - e, Math.PI, 0); arch.lineTo(A - e, foot); arch.closePath();
         c.cut = null; if (cut) { c.cut = new Path2D(); c.cut.ellipse(cut[0] * A, cut[1] * B, cut[2] * A, cut[3] * B, 0, 0, 7); }
       }); draw(o);
     }
@@ -326,7 +326,7 @@
       for (const s of shots) {
         const near = y + vh * 2.4 > s.top && y < s.top + s.len + vh * .8; if (near !== s.near) { s.near = near; s.box.classList.toggle("near", near); }
         if (s.top < y + vh - 1) now = s; if (!near) continue;
-        s.h = clamp(1 - (s.top - y) / vh); s.p = clamp((y - s.top) / Math.max(1, s.len - vh)); const gone = s.next && s.next.top < y + vh * .9, came = s.h > s.come || !shots.indexOf(s);
+        s.h = clamp(1 - (s.top - y) / vh); s.p = clamp((y - s.top) / Math.max(1, s.len - vh)); const gone = s.next && s.next.top < y + vh * .96, came = s.h > s.come || !shots.indexOf(s);
         for (const st of s.steps) {
           const on = came && !gone && s.p >= st.a && (s.p < st.b || st.b === 1) && !(aim && aim.s === s && (aim.p < st.a || aim.p >= st.b)); turn(s, st, on);
           if (on || Math.abs(s.p - (st.a + st.b) / 2) < .3) { const t = st.a === 0 && !shots.indexOf(s) ? -s.p / st.b : .5 - (s.p - st.a) / (st.b - st.a), lift = Math.round(clamp(t, -1, .5) * vh * (wide ? .07 : .028) * 10) / 10; if (lifts.get(st) !== lift) { lifts.set(st, lift); st.y(lift); } }

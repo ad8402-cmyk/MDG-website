@@ -56,7 +56,8 @@ class Engine {
     const P = this.path, order = [...WALK, 'water', 'dusk']; this.span = {};
     for (const [z, [[a, pa], [b, pb]]] of Object.entries(SPAN)) {
       const i = order.indexOf(a), j = order.indexOf(b), on = P.shots.filter(o => { const n = order.indexOf(o.base); return n >= i && n <= j; }); if (!on.length) continue;
-      const f = on[0], l = on[on.length - 1], pos = (o, p) => o.s + clamp((p - o.from) / o.span) * o.L; const n = P.shots[l.i + 1]; this.span[z] = [f.base === a && pa > 0 ? pos(f, pa) : f.s - (f.i ? f.on ? 1 : .5 : 0) - .001, l.base === b && pb < 1 ? pos(l, pb) : l.s + l.L + (n && !n.on ? .5 : 0) + .001];
+      const f = on[0], l = on[on.length - 1], pos = (o, p) => o.s + clamp((p - o.from) / o.span) * o.L, m = P.shots[f.i - 1], n = P.shots[l.i + 1];      // where the walk itself goes on, the two places share the whole way; where the picture changes, each has its half
+      this.span[z] = [f.base === a && pa > 0 ? pos(f, pa) : f.s - (m ? m.run === f.run ? 1 : .5 : 0) - .001, l.base === b && pb < 1 ? pos(l, pb) : l.s + l.L + (n && n.run !== l.run ? .5 : 0) + .001];
     }
   }
   aim(first) {
@@ -148,7 +149,7 @@ class Engine {
       if (this.write === null) this.write = freeze || !c.q.i || c.p > .6 ? 1.1 : 0; if (paused || c.p > .8) this.write = 1.1;
       else if (this.write < 1.1 && (this.write > 0 || (this.box(c.q)?.top ?? 0) < this.sh * .45)) this.write = Math.min(1.1, this.write + dt / 2.6); S.write = this.write; S.lamp = smooth(.05, 1.05, this.write);
     }
-    S.level = 0; S.pool = G.pool;
+    S.level = 0; S.pool = G.pool || GRADE.water.pool;
     S.dip[0] = .985; S.dip[1] = .965; S.dip[2] = .95; S.dip[3] = c.dip || .17 * glare;              // dazzled for a moment: a thin veil of light over everything
     S.flares.length = 0; this.flash(S); S.strip = this.satin(S);
   }

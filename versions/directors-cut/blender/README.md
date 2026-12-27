@@ -3,6 +3,7 @@
 | file | what it does |
 |---|---|
 | `setlib.py` | building blocks: walls cut from outlines with soft edges, paving, light, camera |
+| `craft.py` | the joiner's and the florist's work: mouldings swept along a line, pilasters, keystones, dentils, urns with roses, lanterns, chandelier, benches |
 | `sets.py` | the six places, their lights and suggested cameras; all measures are constants at the top of each part |
 | `objects.py`, `objects_kit.py` | the six giant objects of the beauty kit |
 | `bake.py` | turns one place into files for the page |
@@ -76,6 +77,7 @@ The material name, and `extras.kind` of the node, say what a mesh is made of:
 | `brass` | hinges: warm metal, may use env.webp |
 | `water` | flat water plane, no thickness: the page draws the mirror |
 | `glow` | the script line |
+| `fine` | small pieces (`fine-<material>-<place>`). They have no light map: `bake.py` measures the light at every corner and writes it into the two texture coordinates (soft light red, green, blue and the sun, as square roots; the scale is `fine` in `zones.json`). The materials are in `STUFF` in `src/world.js` |
 
 Nodes: `wall-*`, `floor-*`, `stair`, `ceil-*`, `print-*`, `arch-*`, `portrait-*`, `letters`, `script`, `water-*`.
 

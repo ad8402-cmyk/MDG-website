@@ -13,7 +13,7 @@ const EVENING = [[1.95, 1.22, .86, 0], [1.45, .96, .86, .06], [1.02, .80, .96, .
  *  pool: colour of the depth, height of the ripple, how much of a mirror; mist: where the far end melts into the air, and where the mirror gives way to clear water in front of the visitor. */
 export const GRADE = {
   day: { amb: [1.13, 1.09, 1.11], sun: [.78, .90, 1.05], exp: .98, sky: MORNING, cloud: .30, vig: .05, bloom: .42 },
-  gallery: { exp: 1.06, light: .95, vig: .05, bloom: .45 },
+  gallery: { exp: .93, light: .95, vig: .05, bloom: .45 },
   water: { amb: [1.10, 1.07, 1.10], sun: [.78, .90, 1.05], exp: 1.0, sky: POOLSIDE, cloud: .30, vig: .05, bloom: .40, pool: { deep: [.76, .88, .92], wave: .7, glass: .66, mist: [11.6, 18.8, -4.5, 2.5] } },
   dusk: { amb: [2.5, 2.5, 2.8], sun: [0, 0, 0], exp: 1.02, sky: EVENING, cloud: .30, vig: .05, bloom: .55, pool: { deep: [.70, .66, .74], wave: .5, glass: 1, mist: [90, 99, 98, 99] } },
 };
@@ -21,6 +21,7 @@ export const GRADE = {
 /** The openings between the places: left, right, foot, crown and the wall's front. What lies behind is painted only inside them, so no hair-thin edge of the next room can ever shine through a wall. */
 const GATES = [[-1.12, 1.12, .43, 4.80, -.025, ['court', 'gallery']], [1.47, 4.13, .43, 4.87, 14.975, ['gallery', 'arcade', 'objects']], [1.37, 4.23, .43, 4.58, 38, ['arcade', 'objects']]];
 
+const NOTHING = [0, 0, 0, 0], NOTHING3 = [0, 0, 0];
 /** The light a petal wall throws back at whatever has no wall of its own. */
 const PETAL = [1.35, 1.02, .94];
 
@@ -88,11 +89,11 @@ export class View {
     const q = p.plan;
     if (q.slab) {                                                                    // of the walls behind a floor only those that can show in it: the three nearest
       const x = this.C.eye[0], b = this.backs ||= new Float32Array(12), t = this.tones ||= new Float32Array(9), off = w => Math.max(w[0] - x, x - w[1], 0); let n = 0; for (const w of q.backs.length > 3 ? [...q.backs].sort((v, w) => off(v) - off(w)).slice(0, 3) : q.backs) { b.set(w.slice(0, 4), n * 4); t.set(w[4], n * 3); n++; }
-      P.f('uSlab', q.slab[0], q.slab[1], q.slab[2], q.slab[3]).f('uInlay', q.slab[4]).i('uBacks', n).a('uBack[0]', 4, b).a('uTone[0]', 3, t);
+      P.v('uBand', q.band || NOTHING).v('uMedal', q.medal || NOTHING3).f('uSlab', q.slab[0], q.slab[1], q.slab[2], q.slab[3]).f('uInlay', q.slab[4]).i('uBacks', n).a('uBack[0]', 4, b).a('uTone[0]', 3, t);
     } else { P.i('uMoulded', q.wall ? 1 : 0); if (q.wall) { P.v('uWall', q.wall).a('uPanels[0]', 4, q.panels).a('uArches[0]', 4, q.arches); this.gl.uniform2i(P.u('uCount'), q.count[0], q.count[1]); } }
   }
   /** What a place brings to the light on it. */
-  place(P, z, S) { const g = S.grade.sun, s = z.sun, o = GRADE[z.name]?.light || S.out; P.f('uScale', z.scale * o).f('uTop', z.top).f('uSun', s[0] * g[0] * o, s[1] * g[1] * o, s[2] * g[2] * o); this.bind(0, z.tex.amb); this.bind(1, z.tex.sun || S.black); }
+  place(P, z, S) { const g = S.grade.sun, s = z.sun, o = GRADE[z.name]?.light || S.out; P.f('uScale', z.scale * o * (z.name === 'court' ? 1.12 : 1)).f('uTop', z.top).f('uSun', s[0] * g[0] * o, s[1] * g[1] * o, s[2] * g[2] * o); this.bind(0, z.tex.amb); this.bind(1, z.tex.sun || S.black); }
   leaves(P, S, on) { const L = S.leaf; P.f('uLeaf', on && L ? L.k : 0).i('tLeaf', 5).i('tLeaf2', 6); if (on && L) { P.v('uLeafA', L.a).v('uLeafB', L.b).v('uLeafC', L.c); this.bind(5, L.tex); this.bind(6, L.tex2); } }
 
   /** Walls, pictures, objects, script of the given places. raw = into the mirror. */
@@ -103,7 +104,7 @@ export class View {
       for (const stone of [false, true]) {                                             // plaster first, then marble
         let P = null; for (const p of z.parts) {
           if (p.kind !== 'wall' || !!p.plan.slab !== stone || (!raw && p.leaf < 0 && !this.sees(C, p))) continue;
-          if (!P) { P = this.lit(this.prog(fore ? stone ? 'steps' : 'fore' : lamp ? 'lamp' : stone ? 'floor' : 'wall'), C, S, raw, clip); this.place(P, z, S); P.f('uLift', 0); if (fore) { P.f('uSpill', S.door * S.spill); this.leaves(P, S, true); } if (lamp) { P.i('tLamp', 4).f('uLamp', S.lamp).f('uLampScale', z.lampScale).v('uHaze', S.grade.haze); this.bind(4, z.tex.lamp); } }
+          if (!P) { P = this.lit(this.prog(fore ? stone ? 'steps' : 'fore' : lamp ? 'lamp' : stone ? 'floor' : 'wall'), C, S, raw, clip); this.place(P, z, S); P.f('uLift', 0); if (stone) { const g = !raw && this.shiny === z.floor ? S.gloss : 0; P.f('uGloss', g).i('tMirror', 3).f('uRes', this.w, this.h); this.bind(3, g ? this.mirror.tex : S.black); } if (fore) { P.f('uSpill', S.door * S.spill); this.leaves(P, S, true); } if (lamp) { P.i('tLamp', 4).f('uLamp', S.lamp).f('uLampScale', z.lampScale).v('uHaze', S.grade.haze); this.bind(4, z.tex.lamp); } }
           this.finishOf(P, p); if (p.leaf >= 0) P.f('uLift', p.leaf === 1 ? S.door : 0); this.part(P, p, p.leaf < 0 ? p.m : this.door(p, S)); if (p.leaf >= 0) P.f('uLift', 0);
         }
       }
@@ -121,6 +122,11 @@ export class View {
     for (const z of zones) { let P = null; if (raw || this.gate(z, C)) for (const p of z.parts) if ((p.kind === 'object' || p.kind === 'brass') && (raw || p.leaf >= 0 || this.sees(C, p))) {
       if (!P) { P = this.lit(this.prog('object'), C, S, raw, clip); this.place(P, z, S); P.i('tCol', 3).f('uTime', S.time).a('uSky[0]', 4, S.skyArr).f('uCloud', S.grade.cloud).f('uPale', 0).f('uDrift', S.time + 400); this.bind(3, z.tex.col || S.white); }
       P.v('uMat', p.stuff).v('uWall', p.near || PETAL); this.part(P, p, p.leaf < 0 ? p.m : this.door(p, S));
+    } }
+    // what is small and round in the house: every corner carries its light
+    for (const z of zones) { let P = null; if (z.fine && (raw || this.gate(z, C))) for (const p of z.parts) if (p.kind === 'fine' && (raw ? !p.soft || !S.lean : this.sees(C, p))) {
+      if (!P) { P = this.lit(this.prog('fine'), C, S, raw, clip); this.place(P, z, S); P.f('uScale', z.fine * (GRADE[z.name]?.light || S.out) * (z.name === 'court' ? 1.12 : 1)).a('uSky[0]', 4, S.skyArr).f('uCloud', S.grade.cloud).f('uPale', 0).f('uDrift', S.time + 400).v('uWall', PETAL); }
+      P.v('uMat', p.stuff); this.part(P, p);
     } }
     gl.disable(gl.SCISSOR_TEST);
     for (const z of zones) for (const p of z.parts) if (p.kind === 'script') { const P = this.lit(this.prog('script'), C, S, raw, clip); P.f('uWrite', S.write); this.part(P, p); }
@@ -167,8 +173,13 @@ export class View {
       const g = this.glass(), h = S.level, M = { ...C, vp: M4.mul(C.vp, new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 2 * h, 0, 1])), ray: [C.ray[0], -C.ray[1], C.ray[2], -C.ray[3]] };
       g.begin(); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); this.set(S, M, 1, h - .02); this.sky(S, M, 1); g.end();
     }
+    // a polished floor inside the house: the room once more, seen from below it
+    this.shiny = null; const top = S.cam.y < -.3 ? 0 : .45; if (!wet && S.gloss > 0 && S.zones.some(z => z.floor === top)) {
+      const g = this.glass(), M = { ...C, vp: M4.mul(C.vp, new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 2 * top, 0, 1])), ray: [C.ray[0], -C.ray[1], C.ray[2], -C.ray[3]] }, all = S.zones;
+      if (all.length > 1) S.zones = all.filter(z => z.name === 'objects' ? S.cam.y > 34 : z.floor === top); g.begin(); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); this.set(S, M, 1, top + .012); this.sky(S, M, 1); g.end(); S.zones = all; this.shiny = top; gl.enable(gl.DEPTH_TEST);
+    }
     this.scene.begin(); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    this.set(S, C); if (wet) this.water(S, C); this.sky(S, C, 0); this.sheen(S, C); this.flares(S, C); if (S.strip) this.cloth_(S, C);
+    this.set(S, C); if (wet) this.water(S, C); this.sky(S, C, 0); if (this.shiny === null) this.sheen(S, C); this.flares(S, C); if (S.strip) this.cloth_(S, C);
     this.scene.end(); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(this.none); this.finish(S);
   }
   finish(S) {

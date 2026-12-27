@@ -53,7 +53,7 @@ To put in your own clip, for example a reel from a shoot, export it without soun
 - `js/site.js` works out how far each shot has been scrolled, shows the words of the current stop and tells the live picture where to stand. It also runs the menu, the photo viewer, the film player, the filters, the forms' long jumps, the pause button and the sound button.
 - `js/set.min.js` is the live picture (source in `src/`, models and light in `set/`, made by the scripts in `blender/`). It loads after the page is complete. Until then, and on devices that cannot show it, the stills are used in the same places.
 - `.ground` is solid plaster. It slides in over the last picture with a straight or an arched edge.
-- On upright screens the words lie on the floor below the picture. In the courtyard the blue wall comes forward for them (`.slab`).
+- On upright screens the words lie on the floor below the picture. In the foyer the blue wall comes forward for them (`.slab`).
 - The enquiry forms open the visitor's email app (`../shared/enquiry.js`). The note above each form shows what to change for a form service.
 
 ## When things are switched off

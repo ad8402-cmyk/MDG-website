@@ -114,6 +114,7 @@ vec3 gilt(vec3 n, vec3 v, vec3 amb, float sun){ vec3 r = reflect(-v, n); float u
 
 // ------------------------------------------------------------------ marble, and the skin of the plaster
 // One tile, made once: r the fine veins of the stone, g the clouds between them; b, a the relief a trowel leaves in plaster, as its slope to the right and upwards.
+// The marble picks its step of the tile by the average width of a pixel on the floor (.0053144 = .27 to the fourth, the size of the tile): half the price of letting the card look along both directions.
 const LATTICE = `
 float h(vec2 p){ vec3 a = fract(vec3(p.xyx)*.1031); a += dot(a, a.yzx + 33.33); return fract((a.x + a.y)*a.z); }
 float v(vec2 p, vec2 n){ vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6. - 15.) + 10.); return mix(mix(h(mod(i, n)), h(mod(i + vec2(1, 0), n)), f.x), mix(h(mod(i + vec2(0, 1), n)), h(mod(i + 1., n)), f.x), f.y); }
@@ -130,15 +131,28 @@ void main(){
   o = vec4(max(veins, mist*.22), clamp((fbm(p + w*.1, vec2(3.), 5, .55) - .5)*1.7 + .5, 0., 1.), .5 + 2.*vec2(rise(p, vec2(1., 0.)), rise(p, vec2(0., 1.))));
 }`;
 const MARBLE = `
-uniform vec4 uSlab, uBack[3]; uniform vec3 uTone[3]; uniform float uInlay; uniform int uBacks;
+uniform vec4 uSlab, uBack[3], uBand; uniform vec3 uTone[3], uMedal; uniform float uInlay, uGloss; uniform int uBacks; uniform sampler2D tMirror; uniform vec2 uRes;
+const vec3 ROSE = vec3(.66, .48, .45), DOVE = vec3(.60, .61, .64);
+/** The star under the chandelier: rings and sixteen facets, light and shade side by side. q from its middle, in radii. */
+vec4 star(vec2 q, float e, out float gold){
+  float r = length(q), a = atan(q.y, q.x)/6.2831853*8., f = fract(a) - .5, g = fract(a + .5) - .5, A = clamp((mix(.80, .20, min(abs(g)*2., 1.)) - r)/e + .5, 0., 1.), B = clamp((mix(.60, .18, min(abs(f)*2., 1.)) - r)/e + .5, 0., 1.); vec3 c = vec3(.93, .89, .84);
+  c = mix(c, f > 0. ? vec3(.86, .80, .75) : DOVE*1.18, B); c = mix(c, g > 0. ? ROSE*1.22 : ROSE*.92, A); c = mix(c, ROSE, clamp((r - .885)/e + .5, 0., 1.)); c = mix(c, vec3(.93, .89, .84), clamp((.125 - r)/e + .5, 0., 1.)); c = mix(c, ROSE*.95, clamp((.075 - r)/e + .5, 0., 1.));
+  gold = max(max(hair(r - .885, .006, e), hair(r - .995, .007, e)), max(hair(r - .84, .003, e), hair(r - .125, .004, e))); return vec4(c, clamp((1. - r)/e + .5, 0., 1.));
+}
 /** Colour of the floor at p. No vein runs on across a joint; at the corners of the slabs lies a small rose stone with a hair of gold round it. */
 vec3 marble(vec3 c, vec2 p, vec2 dx, vec2 dy, out float gold){
   vec2 at = (p - uSlab.zw)/uSlab.xy, id = floor(at), turn = vec2(ign(id.yx*7.13 + 3.) > .5 ? 1. : -1., ign(id*5.71 + 1.) > .5 ? 1. : -1.)*.27, from = vec2(ign(id*11.3 + 2.), ign(id.yx*13.7 + 5.));
-  vec2 s = textureGrad(tSkin, p*turn + from, dx*turn, dy*turn).rg; c *= vec3(1.19, 1.15, 1.10)*mix(vec3(1.), vec3(.70, .645, .62), s.r*.80)*(1. + (s.g - .5)*.10); gold = 0.;
+  float lod = .25*log2(max(dot(dx, dx)*dot(dy, dy)*.0053144, 1e-12)) + log2(float(textureSize(tSkin, 0).x)); vec2 s = textureLod(tSkin, p*turn + from, lod).rg, b = textureLod(tSkin, (p*turn).yx*.43 + from.yx, lod - 1.2).rg; gold = 0.;
+  c *= vec3(1.16, 1.12, 1.075)*mix(vec3(1.), vec3(.60, .565, .56), clamp(s.r*.62 + b.r*.78, 0., 1.))*(1. + (s.g - .5)*.10 + (b.g - .5)*.13);
   if (uInlay > 0.) {
     vec2 k = abs(fract(at + .5) - .5), way = sign(fract(at + .5) - .5)/uSlab.xy; float d = k.x + k.y, e = abs(dot(way, dx)) + abs(dot(way, dy)), far = fade(.030, .110, e);
-    c = mix(c, vec3(.70, .54, .50)*(1. + (s.g - .5)*.35 - s.r*.12), clamp((.0555 - d)/e + .5, 0., 1.)*(1. - far)); gold = hair(d - .0588, .0033, e)*(1. - far);
+    c = mix(c, ROSE*(1. + (s.g - .5)*.35 - s.r*.12), clamp((.0555 - d)/e + .5, 0., 1.)*(1. - far)); gold = hair(d - .0588, .0033, e)*(1. - far);
   }
+  float px = length(dx) + length(dy), grain = 1. + (s.g - .5)*.30 - s.r*.16 - b.r*.10;
+  if (uBand.y > uBand.x) {                                                             // a border of rose stone along the walls
+    float d = min(min(p.x - uBand.x, uBand.y - p.x), min(p.y - uBand.z, uBand.w - p.y)), k = clamp((d - .30)/px + .5, 0., 1.)*clamp((.46 - d)/px + .5, 0., 1.); c = mix(c, ROSE*grain, k); gold = max(gold*(1. - k), max(hair(d - .295, .0045, px), hair(d - .465, .0045, px)));
+  }
+  if (uMedal.z > 0.) { vec2 q = (p - uMedal.xy)/uMedal.z; if (dot(q, q) < 1.05) { float g; vec4 m = star(q, px/uMedal.z, g); c = mix(c, pow(m.rgb, vec3(1.35))*vec3(1.05, 1.02, .99)*grain, m.a); gold = mix(gold, g, m.a); } }
   return c;
 }
 /** The flatter one looks at polished stone, the more it shows of what stands behind it. */
@@ -167,7 +181,7 @@ uniform sampler2D tLamp; uniform vec3 uHaze; uniform float uLamp, uLampScale;
 void main(){
   if (vP.y < uClip) discard;
   vec3 n = normalize(vN), a = abs(n), dx = dFdx(vP), dy = dFdy(vP), v = normalize(uEye - vP), c = vC, gn = n; bool flr = a.y > max(a.x, a.z), side = a.x > a.z;
-  vec3 amb = texture(tAmb, vL).rgb; amb *= amb*uScale; float al = lum(amb), sun = texture(tSun, vL).r, gold = 0.; amb = mix(vec3(al), amb, .66*smoothstep(-.02, .34, al));      // the eye takes most of the colour out of bounced light
+  vec3 amb = texture(tAmb, vL).rgb; amb *= amb*uScale; amb = max(amb, vec3(.20)); float al = lum(amb), sun = texture(tSun, vL).r, gold = 0.; amb = mix(vec3(al), amb, .66*smoothstep(-.02, .34, al));      // the eye takes most of the colour out of bounced light
 #ifdef STONE
   c = flr ? marble(c, vP.xz, dx.xz, dy.xz, gold) : side ? marble(c, vP.zy, dx.zy, dy.zy, gold) : marble(c, vP.xy, dx.xy, dy.xy, gold); if (!flr) gold = 0.;
 #else
@@ -197,12 +211,19 @@ void main(){
 #endif
   c *= l; if (gold > 0.) c = mix(c, gilt(gn, v, amb, sun), gold);
 #ifdef STONE
-  if (n.y > .5) c = mix(c, behind(vP, vec3(-v.x, v.y, -v.z)), polish(v.y));
+  if (n.y > .5 && uGloss <= 0.) c = mix(c, behind(vP, vec3(-v.x, v.y, -v.z)), polish(v.y));
 #endif
 #ifdef LAMP
   vec3 k = texture(tLamp, vL).rgb; k *= k*uLampScale*uLamp; k /= 1. + lum(k)*1.15; c += vC*vec3(1., .86, .74)*k*1.1; c = mix(c, uHaze, 1. - exp(-max(distance(uEye, vP) - 14., 0.)*.050));
 #endif
   o = finish(c);
+#ifdef STONE
+  if (n.y > .5 && uGloss > 0.) {                                                       // a polished floor holds the whole room upside down: clear at its feet, softer the higher it reaches
+    vec2 u = gl_FragCoord.xy/uRes, w = (texture(tSkin, vP.xz*.31).ba - .5)*.012; float jig = ign(gl_FragCoord.xy) - .5, sp = .0035 + .006*v.y; vec3 m = vec3(0.); float t = 0.;
+    for (int i = 0; i < 5; i++) { float k = (float(i) - 2. + jig)*1.35, q = exp(-k*k*.16); vec3 r = textureLod(tMirror, clamp(u + w*vec2(.6, 1.) + vec2(ign(gl_FragCoord.yx + float(i)*7.) - .5, k)*vec2(.0012, sp), .002, .998), 1.5 + abs(k)*.45).rgb; m += r*r*q; t += q; }
+    float F = uGloss*(.055 + .80*pow(1. - max(v.y, 0.), 4.2))*(1. - gold*.6); o.rgb = sqrt(mix(o.rgb*o.rgb, m/t, clamp(F, 0., .72)));
+  }
+#endif
 }`;
 
 // ------------------------------------------------------------------ photographs and films
@@ -245,12 +266,14 @@ vec3 sky(vec3 d){
 
 // ------------------------------------------------------------------ the kit: gold, lacquer, pearl, glass
 // What stands around it is worked out, not painted: open sky, the pale floor in the sun, the soft line where they meet, and the wall behind.
-const object = HEAD + RESPONSE + SKYLIB + `
-in vec3 vP; centroid in vec3 vN, vC; centroid in vec2 vL; out vec4 o;
+/** FINE: the small pieces of the house. They have no light map: every corner brings its own light along. */
+const things = (...kinds) => HEAD + kinds.map(k => `#define ${k}\n`).join('') + RESPONSE + SKYLIB + `
+in vec3 vP; centroid in vec3 vN, vC; centroid in vec2 vL, vU; out vec4 o;
 uniform sampler2D tAmb, tSun, tCol; uniform vec3 uAmb, uSun, uEye, uWall; uniform float uScale, uClip, uTime;
 uniform vec4 uMat;      // metal, roughness, edge strength, kind: 0 plain, 1 pearl, 2 mirror, 3 glass, 4 soft, 5 shell
 vec3 around(vec3 d, float r){
   float s = mix(.010, .50, r); vec3 up = air(clamp(d.y + s*.3, 0., 1.)), low = vec3(1.42, 1.22, 1.08)*mix(.46, 1., smoothstep(-1., -.10, d.y));
+  float indoors = smoothstep(15.2, 15.8, -vP.z)*step(-vP.z, 38.1); up = mix(up, vec3(1.62, 1.40, 1.20)*mix(.42, 1.30, smoothstep(.15, .85, d.y)), indoors); low *= 1. - .30*indoors;      // in the gallery it is a warm ceiling, not the sky
   vec3 c = mix(low, up, smoothstep(-s, s, d.y)); c *= 1. - .34*(1. - r*.7)*exp(-pow((d.y + .012)/(.030 + s*.9), 2.));
   // walls on both sides and open light between them: what turns a round shape into metal
   float side = atan(d.x, d.z), k = 1. - smoothstep(.55, .95, abs(d.y)), e = .05 + s*.8;
@@ -262,7 +285,17 @@ vec3 around(vec3 d, float r){
 void main(){
   if (vP.y < uClip) discard;
   vec3 n = normalize(vN), v = normalize(uEye - vP); if (dot(n, v) < 0.) n = -n; float nv = max(dot(n, v), 1e-3), rough = uMat.y, kind = uMat.w;
-  vec3 amb = texture(tAmb, vL).rgb; amb *= amb*uScale; float al = lum(amb), sun = texture(tSun, vL).r; amb = mix(vec3(al), amb, .75); vec3 li = amb*uAmb + sun*uSun, c = vC*toLin(texture(tCol, vL).rgb);
+#ifdef FINE
+  vec3 amb = vec3(vU, vL.x); float sun = 1. - vL.y;
+#else
+  vec3 amb = texture(tAmb, vL).rgb; float sun = texture(tSun, vL).r;
+#endif
+  amb *= amb*uScale; float al = lum(amb); amb = mix(vec3(al), amb, .75); vec3 li = amb*uAmb + sun*uSun, c = vC;
+#ifdef FINE
+  if (kind > 5.5) { o = finish(vec3(1.62, 1.44, 1.24)*(.78 + .30*nv)); return; }                    // opal glass with a lamp behind it
+#else
+  c *= toLin(texture(tCol, vL).rgb);
+#endif
   float nl = dot(n, SUN), lit = smoothstep(.02, .30, sun/max(nl, .10))*step(0., nl), open = clamp(al*1.35 + .08, 0., 1.); nl = max(nl, 0.);
   vec3 r = reflect(-v, n), h = normalize(v + SUN); float nh = max(dot(n, h), 0.);
   float a = max(rough*rough, .0045), d = nh*nh*(a*a - 1.) + 1., spec = a*a/(3.14159*d*d)*.25/max(nl*(1. - a) + a, .1)*nl*lit;
@@ -291,9 +324,11 @@ void main(){
   vec2 n = (a*1.15 + b*.62 + c*.16)*uWave;
   float near = fade(26., 4., d); vec2 u = gl_FragCoord.xy/uRes;
   vec2 off = vec2(n.x*.030, n.y*.075)*(.35 + .65*near);
-  // nine looks into the mirror, spread upwards and downwards as real ripples do
-  vec4 r = vec4(0.); float jig = ign(gl_FragCoord.xy) - .5, sp = (.0036 + .0050*(1. - near))*uWave, sum = 0.; for (int i = 0; i < 9; i++) { float k = (float(i) - 4. + jig*.9)*.5, q = exp(-k*k*.42); vec4 m = textureLod(tMirror, clamp(u + off*(1. + k*.22) + vec2(0., k*sp), .002, .998), .30 + abs(k)*.45); r += vec4(m.rgb*m.rgb, m.a)*q; sum += q; } r /= sum;
-  float nv = clamp(v.y + n.y*.35, .0, 1.), F = clamp(.13 + .87*pow(1. - nv, 2.9), 0., .94)*uGlass*(1. - .90*smoothstep(uMist.z, uMist.w, vP.z)); vec3 body = finish(uDeep*(1. + (a.x + b.y)*.30)).rgb;
+  // five looks into the mirror, spread upwards and downwards as real ripples do
+  vec4 r = vec4(0.); float jig = ign(gl_FragCoord.xy) - .5, sp = (.0036 + .0050*(1. - near))*uWave, sum = 0.; for (int i = 0; i < 5; i++) { float k = float(i) - 2. + jig*.9, q = exp(-k*k*.42); vec4 m = textureLod(tMirror, clamp(u + off*(1. + k*.22) + vec2(0., k*sp), .002, .998), .30 + abs(k)*.45); r += vec4(m.rgb*m.rgb, m.a)*q; sum += q; } r /= sum;
+  float nv = clamp(v.y + n.y*.35, .0, 1.), F = clamp(.13 + .87*pow(1. - nv, 2.9), 0., .94)*uGlass*(1. - .90*smoothstep(uMist.z, uMist.w, vP.z)); // long, low ripples: seen from here they are lines, not clouds
+  float rip = (texture(tNoise, w*vec2(.09, .55) + uTime*vec2(.004, .010)).g - .5)*.9 + (texture(tNoise, w*vec2(.21, 1.35) - uTime*vec2(.006, .013)).b - .5)*.7*near;
+  vec3 body = finish(uDeep*(1. + (a.x + b.y)*.10 + rip*.30)).rgb;
   o = vec4(mix(sqrt(mix(body*body, r.rgb*vec3(.965, .98, 1.), F)), finish(air(0.)).rgb, fade(uMist.x, uMist.y, d)) + grain(), r.a*F);
 }`;
 
@@ -302,7 +337,7 @@ const script = HEAD + RESPONSE + `
 in vec3 vP; centroid in vec3 vN; centroid in vec2 vU; out vec4 o; uniform vec3 uEye; uniform float uWrite, uClip;
 void main(){
   if (vP.y < uClip || vU.x > uWrite) discard; vec3 n = normalize(vN), v = normalize(uEye - vP), r = reflect(-v, n); float up = smoothstep(-.6, .8, r.y), tip = exp(-pow((uWrite - vU.x)*60., 2.))*step(uWrite, 1.01);
-  vec3 g = vec3(.80, .56, .33)*(mix(vec3(.42, .34, .30), vec3(1.9, 1.7, 1.5), up) + pow(max(dot(r, normalize(vec3(-.55, .62, .56))), 0.), 14.)*3.2);
+  vec3 g = vec3(.60, .37, .18)*(mix(vec3(.42, .34, .30), vec3(1.9, 1.7, 1.5), up) + pow(max(dot(r, normalize(vec3(-.55, .62, .56))), 0.), 14.)*3.2);
   o = finish(g + vec3(3., 2.2, 1.5)*tip*1.3); o.a = max(o.a, tip*.8);
 }`;
 
@@ -353,7 +388,7 @@ void main(){
   float band = max(dot(normalize(n.xz), normalize(h.xz)), 0.), d = smoothstep(.20, .98, dot(n, L)), glow = .50*pow(band, 10.) + .50*pow(band, 60.);
   vec3 c = mix(vec3(.760, .535, .500), vec3(.925, .770, .722), d); c = mix(c, vec3(1., .950, .915), glow*.92*(.30 + .70*d)); c = mix(c, vec3(.93, .80, .76), pow(1. - max(dot(n, v), 0.), 2.)*.35);
   c *= 1. - .10*fade(.010, 0., abs(vQ.y - .945)) + .06*fade(.965, .985, vQ.y);                                                                            // a narrow hem, stitched
-  float ink = texture(tWords, vec2(vQ.x*uWordK + uSlide + g.x*.0010, vQ.y + g.y*.008)).r*uWords; c = mix(c, uInk*(.80 + .4*d), ink); o = mix(o, vec4(shown(c).rgb, 1.), over);
+  float ink = texture(tWords, vec2(vQ.x*uWordK + uSlide + g.x*.0010, vQ.y + g.y*.008), -.5).r; ink = min(ink*uWords, 1.); c = mix(c, uInk*(.80 + .4*d)/max(uWords, 1.), ink); o = mix(o, vec4(shown(c).rgb, 1.), over);
 }`;
 
 // ------------------------------------------------------------------ after the lens
@@ -376,7 +411,7 @@ const noise = HEAD + LATTICE + `in vec2 vT; out vec4 o;
 void main(){ vec2 p = vT; float w = fbm(p, vec2(4.), 3, .5); o = vec4(fbm(p, vec2(32.), 3, .75), (fbm(p + .03*w, vec2(12.), 5, .62) - .5)*1.35 + .5, (fbm(p + .10*w, vec2(4.), 5, .5) - .5)*1.7 + .5, h(gl_FragCoord.xy + 3.7)); }`;
 
 export const SHADERS = {
-  wall: [VS, surface()], floor: [VS, surface('STONE')], fore: [VS, surface('FORE')], steps: [VS, surface('FORE', 'STONE')], lamp: [VS, surface('LAMP')], picture: [VS, picture], object: [VS, object],
+  wall: [VS, surface()], floor: [VS, surface('STONE')], fore: [VS, surface('FORE')], steps: [VS, surface('FORE', 'STONE')], lamp: [VS, surface('LAMP')], picture: [VS, picture], object: [VS, things()], fine: [VS, things('FINE')],
   sky: [SKYVS, skyfs], water: [VS, water], script: [VS, script], sheen: [SHEENVS, sheen], flare: [FLAREVS, flare], strip: [STRIPVS, strip],
   pick: [FULL, pick], down: [FULL, down], up: [FULL, up], final: [FULL, final], noise: [FULL, noise], skin: [FULL, skin], lines: [FULL, lines],
 };

@@ -140,8 +140,8 @@ def one_mesh(name, D, keep, door=False):
     they are lit in their closed place, but no light is ever blocked by them."""
     V, F, U, C, N = [], [], [], [], []; k = 0
     for d in D:
-        if d['o']['kind'] in ('glow', 'water') or bool(d['o'].get('open')) != door: continue
-        for f in np.nonzero((d['keep'] & (d['bed'] == 0)) if keep else (~d['keep'] & (d['bed'] == 0)))[0]:
+        if d['o']['kind'] in ('glow', 'water') or (keep and d['o']['kind'] == 'fine') or bool(d['o'].get('open')) != door: continue
+        for f in np.nonzero((d['keep'] & (d['bed'] == 0)) if keep else ((~d['keep'] | (d['o']['kind'] == 'fine')) & (d['bed'] == 0)))[0]:
             s, c = d['st'][f], d['ct'][f]; r = slice(s, s + c); V.append(d['P'][r]); U.append(d['uv'][r]); C.append(d['C'][r]); N.append(d['N'][r]); F.append(tuple(range(k, k + c))); k += c
     if not V: return None
     V, U, C, N = [np.concatenate(a) for a in (V, U, C, N)]; me = bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in V], [], F); l = me.uv_layers.new(name='light'); l.data.foreach_set('uv', U.astype('f').ravel())
@@ -157,12 +157,27 @@ def bake_one(o, W, H, spp, direct, indirect, bounces=6):
         t = m.node_tree; n = t.nodes.get('target') or t.nodes.new('ShaderNodeTexImage'); n.name = 'target'; n.image = im; t.nodes.active = n
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; f = set(); f |= {'DIRECT'} if direct else set(); f |= {'INDIRECT'} if indirect else set(); t0 = time.time()
     bpy.ops.object.bake(type='DIFFUSE', pass_filter=f, margin=0, use_clear=True, target='IMAGE_TEXTURES'); a = np.empty(W * H * 4, 'f'); im.pixels.foreach_get(a); bpy.data.images.remove(im); log('baked', '+'.join(sorted(f)), spp, 'spp', round(time.time() - t0), 's'); return a.reshape(H, W, 4)[..., :3].copy()
+def fine_mesh(D):
+    """All small pieces of the place as one object with loose corners: the light is measured at each of them."""
+    V, N = [], []; F = []; k = 0
+    for d in D:
+        if d['o']['kind'] != 'fine': continue
+        V.append(d['P']); N.append(d['N']); F += [tuple(range(k + s, k + s + c)) for s, c in zip(d['st'], d['ct'])]; k += len(d['P'])
+    if not k: return None
+    V, N = np.concatenate(V), np.concatenate(N); me = bpy.data.meshes.new('fine'); me.from_pydata([tuple(v) for v in V + N * .0015], [], F); me.attributes.new('Col', 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', np.full(k * 4, .8, 'f')); me.color_attributes.new('Lit', 'FLOAT_COLOR', 'CORNER'); me.polygons.foreach_set('use_smooth', [True] * len(F)); me.update(); me.normals_split_custom_set([tuple(v) for v in N]); me.color_attributes.active_color = me.color_attributes['Lit']; o = add('fine-bake', me, paint()); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; return o
+def fine_light(o, spp, direct, indirect, bounces):
+    """Light at the corners of the small pieces."""
+    s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = spp; s.cycles.use_adaptive_sampling = False; s.cycles.max_bounces = s.cycles.diffuse_bounces = bounces; s.cycles.sample_clamp_indirect = 6; s.render.threads_mode = 'FIXED'; s.render.threads = THREADS; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; f = ({'DIRECT'} if direct else set()) | ({'INDIRECT'} if indirect else set()); t0 = time.time()
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter=f, target='VERTEX_COLORS'); n = len(o.data.loops); a = np.empty(n * 4, 'f'); o.data.color_attributes['Lit'].data.foreach_get('color', a); a = a.reshape(n, 4)[:, :3].astype('f8'); log('small pieces', '+'.join(sorted(f)), spp, 'spp', n, 'corners', round(time.time() - t0), 's'); return a
+def share(D, a):
+    """Corners in the same place that face the same way share their average: that takes most of the noise away."""
+    P = np.concatenate([d['P'] for d in D if d['o']['kind'] == 'fine']); N = np.concatenate([d['N'] for d in D if d['o']['kind'] == 'fine']); _, i = np.unique(np.c_[np.round(P, 3), np.round(N, 1)], axis=0, return_inverse=True); i = i.ravel(); c = np.bincount(i); return np.stack([np.bincount(i, a[:, k]) / c for k in range(a.shape[1])], 1)[i]
 def coverage(D, W, H):
     """Which texel centres lie on an island face, and on which island."""
     ids = np.zeros((H, W), 'i'); n = 0
     for d in D:
         for i in np.unique(d['isl'][d['keep']]):
-            if not d['meta'][i]['bake'] or d['o']['kind'] == 'water': continue
+            if not d['meta'][i]['bake'] or d['o']['kind'] in ('water', 'fine'): continue
             n += 1
             for f in np.nonzero(d['keep'] & (d['isl'] == i))[0]:
                 q = d['uv'][d['st'][f]:d['st'][f] + d['ct'][f]] * (W, H)
@@ -212,12 +227,61 @@ def trusted(ids, ok, a=None):
             if own(3).sum() < 4 and own(11).sum() > 5 and y[i, j] < .6 * np.median(y[w(11)][own(11)]): out.append((i, j))
         for i, j in out: keep[i, j] = False
     return keep
+def veiled(ids, ok, a, share=.25, reach=8):
+    """What lies behind an arch frame or a skirting still gets a tenth of the light, and beside open wall that reads as a dark ragged edge. A texel counts as hidden when it shows less than
+    a quarter of the brightest calm light a few texels away and its neighbours are as dark; a single dark speck is only noise and stays a witness."""
+    y = np.where(ids > 0, a.mean(2), 0); s, n = y.copy(), (ids > 0).astype('f4')
+    for at, same in beside(ids): s += at(y) * same; n += same & (ids > 0)
+    top = s / np.maximum(n, 1)
+    for _ in range(reach):
+        q = top.copy()
+        for at, same in beside(ids): q = np.maximum(q, at(top) * same)
+        top = q
+    dark = (ids > 0) & ((y < share * top) | (y <= 3e-7)); near = np.zeros(ids.shape, 'i1')
+    for at, same in beside(ids): near += at(dark) & same
+    near2 = np.zeros(ids.shape, 'i1'); firm = dark & (near >= 3)
+    for at, same in beside(ids): near2 += at(firm) & same
+    hid = (firm & (near2 >= 2)) | ((ids > 0) & (near2 >= 6)); return (ids > 0) & ~hid & (ok | (y > 0))
+def opened(ids, ok):
+    """Specks of noise inside an open surface (most of their neighbours are good) count as good."""
+    n = np.zeros(ids.shape, 'i1')
+    for at, same in beside(ids): n += at(ok) & same
+    return (ids > 0) & (n >= 5)
+def straight(ids, ok, wide=5):
+    """The border between seen and hidden runs straight in the building; in the noise single texels jump to the other side of it and would draw dots. Not on islands of a few texels' width."""
+    n = int(ids.max()) + 1; y, x = np.nonzero(ids > 0); k = ids[y, x]; lo = np.full((n, 2), 10 ** 9); hi = np.zeros((n, 2), 'i8')
+    for j, v in enumerate((y, x)): np.minimum.at(lo[:, j], k, v); np.maximum.at(hi[:, j], k, v)
+    big = (np.bincount(k, minlength=n) / np.maximum((hi - lo + 1).max(1), 1) >= wide)[ids] & (ids > 0); m = ok
+    for _ in range(4):
+        c = np.zeros(ids.shape, 'i1')
+        for at, same in beside(ids): c += at(m) & same
+        m = np.where(big, (c >= 5) | (m & (c >= 4)), m)
+    return m
+def rims(ids, ok, wide=12):
+    """The outermost row of an island lies half under its neighbour (a skirting on the floor, a wall behind a skirting) and still catches stray light, so it passes for a good one:
+    on islands that are wide enough it is left out and takes the light of the row beside it."""
+    n = int(ids.max()) + 1; y, x = np.nonzero((ids > 0) & ok); k = ids[y, x]; lo = np.full((n, 2), 10 ** 9); hi = np.zeros((n, 2), 'i8')
+    for j, v in enumerate((y, x)): np.minimum.at(lo[:, j], k, v); np.maximum.at(hi[:, j], k, v)
+    area = np.bincount(k, minlength=n); big = area / np.maximum((hi - lo + 1).max(1), 1) >= wide; rim = np.zeros(ids.shape, bool); g = (ids > 0) & ok; most = g.astype('i1') * 0
+    for at, same in beside(ids): most += at(g) & same
+    g = (ids > 0) & (most >= 4)                                            # a single dark speck of noise is no edge
+    for at, same in beside(ids): rim |= ~same | ~at(g)
+    deep = g & ~rim                                                         # not where the wall itself is only a few texels wide (between a frame and an arch): every one is needed there
+    for _ in range(3):
+        q = deep.copy()
+        for at, same in beside(ids): q &= at(deep) & same
+        deep = q
+    for _ in range(4):
+        q = deep.copy()
+        for at, same in beside(ids): q |= at(deep) & same
+        deep = q
+    return ok & ~(rim & big[ids] & deep)
 def mirrored(ids, ok):
     """While the noise is taken out every island seems to go on past its edge: the margin shows its own texels mirrored at the edge. Returns where each texel looks, and the island it then counts for."""
     H, W = ids.shape; near = spread(ids, ok); Y, X = np.divmod(np.arange(H * W), W); y, x = np.divmod(near, W); y, x = 2 * y - Y, 2 * x - X; inside = (y >= 0) & (y < H) & (x >= 0) & (x < W); at = np.where(inside, y * W + x, near); flat = ids.ravel(); return np.where(ok.ravel()[at] & (flat[at] == flat[near]), at, near), flat[near].reshape(H, W)
 def clean(a, ids, ok, even=True):
     """From the noisy bake to the finished picture: borders, noise, last blotches and narrow strips; then the margin gets the finished light of the edge beside it."""
-    px = lambda a, i: a.reshape(-1, a.shape[-1])[i].reshape(a.shape); ok = trusted(ids, ok, a); at, home = mirrored(ids, ok); a = denoise(px(a, at), home); a, take = strips(along(calm(a, ids), ids, ok), ids, ok) if even else (a, ids > 0); return soften(px(a, spread(ids, take)), ids)
+    px = lambda a, i: a.reshape(-1, a.shape[-1])[i].reshape(a.shape); ok = trusted(ids, ok, a); at, home = mirrored(ids, ok); a = denoise(px(a, at), home); a, take = strips(along(calm(a, ids), ids, ok), ids, ok) if even else (a, ids > 0); seen = np.bincount(ids[ok], minlength=ids.max() + 1) > 0; return soften(px(a, spread(ids, take & (ok | ~seen[ids]) if even else take)), ids)
 def up2(a):
     for ax in (0, 1): a = np.moveaxis(a, ax, 0); p = np.concatenate([a[:1], a, a[-1:]]); a = np.moveaxis(np.stack([p[1:-1] * .75 + p[:-2] * .25, p[1:-1] * .75 + p[2:] * .25], 1).reshape(-1, *a.shape[1:]), 0, ax)
     return a
@@ -284,7 +348,7 @@ def denoise(img, ids):
 def layout_mark(D):
     """Short mark of the light-map layout: written into the geometry and beside the light, so that nobody can pair the wrong two."""
     import hashlib; h = hashlib.md5()
-    for d in D: h.update(np.round(np.asarray(d['uv'], 'f8') * np.repeat(d['keep'], d['ct'])[:, None], 5).astype('<f4').tobytes())
+    for d in [d for d in D if d['o']['kind'] != 'fine']: h.update(np.round(np.asarray(d['uv'], 'f8') * np.repeat(d['keep'], d['ct'])[:, None], 5).astype('<f4').tobytes())
     return h.hexdigest()[:12]
 def write_glb(path, D, moved=None):
     """Plain glTF binary, one node per object (doors: an empty node on the hinge with its parts as children). moved(name) = metres to the right to add in the file."""
@@ -298,7 +362,7 @@ def write_glb(path, D, moved=None):
     for d in D:
         o = d['o']; K = np.nonzero(d['keep'])[0]
         if not len(K): continue
-        L = np.concatenate([np.arange(d['st'][f], d['st'][f] + d['ct'][f]) for f in K]); pic = o['kind'] in ('picture', 'glow'); W = np.c_[np.round(d['local'][L], 5), np.round(d['Nl'][L], 3), np.round(d['uv'][L], 6), np.round(d['C'][L], 5), np.round(d['U'][L], 5) if pic else np.zeros((len(L), 2))]
+        L = np.concatenate([np.arange(d['st'][f], d['st'][f] + d['ct'][f]) for f in K]); pic = o['kind'] in ('picture', 'glow', 'fine'); W = np.c_[np.round(d['local'][L], 5), np.round(d['Nl'][L], 3), np.round(d['uv'][L], 6), np.round(d['C'][L], 5), np.round(d['U'][L], 5) if pic else np.zeros((len(L), 2))]
         W[:, 0] += moved(o.name) if moved else 0.; u, inv = np.unique(W, axis=0, return_inverse=True); inv = inv.ravel(); T = []; k = 0
         for f in K:
             c = d['ct'][f]; T += [(inv[k], inv[k + t], inv[k + t + 1]) for t in range(1, c - 1)]; k += c
@@ -325,7 +389,7 @@ def keep_parts(D, name):
 def develop(zone, raw):
     """The finished light of one place from its raw bake (kept as <zone>-raw.npz, so that this step can be repeated: --post)."""
     ids, id2, ok = raw['ids'].astype('i4'), raw['id2'].astype('i4'), raw['ok']; H, W = ids.shape
-    if ZONES[zone].get('hung'): ok = lit(id2, ok, raw['amb'].astype('f4'))
+    far = lit(id2, ok, raw['amb'].astype('f4'), .06 if ZONES[zone].get('hung') else .03); ok = veiled(id2, ok, raw['amb'].astype('f4')); ok = rims(id2, straight(id2, ok & (far | opened(id2, far))))
     h2, w2 = id2.shape; out = dict(ids=raw['id2'], **{k: clean(raw[k].astype('f4'), id2, ok) for k in ('amb', 'lamp') if k in raw})
     if 'sun' in raw: hid = ((id2 > 0) & ~trusted(id2, ok))[np.linspace(0, h2 - 1e-3, H).astype(int)][:, np.linspace(0, w2 - 1e-3, W).astype(int)]; out['sun'] = np.clip(clean(np.repeat(raw['sun'].astype('f4'), 3, 2), ids, (ids > 0) & ~hid, False).mean(2), 0, 1)
     np.savez(os.path.join(WORK, zone + '.npz'), **out)
@@ -344,6 +408,20 @@ def run(zone, W, H, spp, final, soft=1.):
         bg.inputs[1].default_value = 0.; [setattr(x, 'hide_render', True) for x in X]; S = bake(rec, W, H, 16, True, False, 1); col = np.array(L.data.color) * L.data.energy / math.pi; S = (S / col).mean(2, keepdims=True); bg.inputs[1].default_value = power; [setattr(x, 'hide_render', False) for x in X]; L.hide_render = True
     A = bake(rec, w2, h2, spp, True, False, 1)
     if L: L.hide_render = False
+    Fo = fine_mesh(D); fine_top = 0
+    if Fo:
+        n = 160 if final else 48; fs = np.zeros((len(Fo.data.loops), 1))
+        if L: bg.inputs[1].default_value = 0.; [setattr(x, 'hide_render', True) for x in X]; fs = (fine_light(Fo, 12, True, False, 1) / col).mean(1, keepdims=True); bg.inputs[1].default_value = power; [setattr(x, 'hide_render', False) for x in X]; L.hide_render = True
+        fa = fine_light(Fo, n, True, False, 1)
+        if L: L.hide_render = False
+        fa = share(D, np.c_[fa + fine_light(Fo, n, False, True, bn), fs]); k = 0
+        for d in D:                                                        # a corner that sticks in a wall or in its neighbour is black: it takes the light of its piece instead
+            if d['o']['kind'] != 'fine': continue
+            m = len(d['P']); part = fa[k:k + m, :3]; lum_ = part.mean(1); mid = np.median(lum_); low_ = mid * (.62 if d['o'].name.split('-')[1] in ('plaster', 'stone') else .34); usual = np.median(part[lum_ >= mid * .5], 0) * .75; part *= (np.maximum(lum_, low_) / np.maximum(lum_, 1e-6))[:, None]; part[lum_ < mid * .02] = usual; k += m
+        fine_top = float(np.quantile(fa[:, :3].max(1), .999)) * 1.02; q = np.round(np.c_[np.sqrt(np.clip(fa[:, :3] / fine_top, 0, 1)), np.clip(fa[:, 3:], 0, 1)] * 65535 / 512) * 512 / 65535; k = 0
+        for d in D:
+            if d['o']['kind'] == 'fine': m = len(d['P']); d['U'] = q[k:k + m, :2]; d['uv'] = q[k:k + m, 2:]; k += m
+        bpy.data.objects.remove(Fo); write_glb(os.path.join(WORK, zone + '.glb'), D, Z.get('moved'))
     amb = A + bake(rec, w2, h2, spp, False, True, bn); raw = dict(ids=ids.astype('i2'), id2=id2.astype('i2'), amb=amb.astype('f2'), ok=(id2 > 0) & (amb.sum(2) > 1e-6))
     if L: raw['sun'] = S.astype('f2')
     if lampobj:
@@ -351,11 +429,11 @@ def run(zone, W, H, spp, final, soft=1.):
         if L: L.hide_render = True
         for x in X: x.hide_render = True
         bg.inputs[1].default_value = 0.; raw['lamp'] = bake(rec, w2, h2, spp, True, True, bn).astype('f2')
-    np.savez(os.path.join(WORK, zone + '-raw.npz'), **raw); develop(zone, raw); keep_parts(D, zone); r = w.node_tree.nodes.get('Color Ramp') or next(n for n in w.node_tree.nodes if n.type == 'VALTORGB'); el = r.color_ramp.elements; info = dict(layout=layout_mark(D), size=[W, H], sun=[round(float(v), 5) for v in (col if L else np.zeros(3))], sunDir=[round(v, 5) for v in SUN], sky=dict(low=[round(v, 5) for v in el[0].color[:3]], top=[round(v, 5) for v in el[1].color[:3]], split=round(el[1].position, 4), strength=round(power, 4)), bounds=[[round(float(v), 3) for v in q] for q in (lo, hi)], faces=int(tri), quality='final' if final else 'quick')
+    np.savez(os.path.join(WORK, zone + '-raw.npz'), **raw); develop(zone, raw); keep_parts(D, zone); r = w.node_tree.nodes.get('Color Ramp') or next(n for n in w.node_tree.nodes if n.type == 'VALTORGB'); el = r.color_ramp.elements; info = dict(layout=layout_mark(D), size=[W, H], sun=[round(float(v), 5) for v in (col if L else np.zeros(3))], sunDir=[round(v, 5) for v in SUN], sky=dict(low=[round(v, 5) for v in el[0].color[:3]], top=[round(v, 5) for v in el[1].color[:3]], split=round(el[1].position, 4), strength=round(power, 4)), bounds=[[round(float(v), 3) for v in q] for q in (lo, hi)], faces=int(tri), fine=round(fine_top, 6), quality='final' if final else 'quick')
     json.dump(info, open(os.path.join(WORK, zone + '.json'), 'w'))
     if TEST: log(zone, 'light kept in the work folder only'); return
     publish(zone); log(zone, 'done in', round(time.time() - t0), 's')
 if __name__ == '__main__':
     a = sys.argv[1:]; opt = lambda n, d: type(d)(a[a.index('--' + n) + 1]) if '--' + n in a else d; final = '--final' in a; DRY = '--dry' in a; TEST = '--test' in a; THREADS = opt('threads', 3)
-    if '--post' in a: [(develop(z, dict(np.load(os.path.join(WORK, z + '-raw.npz')))), publish(z)) for z in a[0].split(',')]; sys.exit()
+    if '--post' in a: os.environ['LIGHT_ONLY'] = '1'; [(develop(z, dict(np.load(os.path.join(WORK, z + '-raw.npz')))), publish(z)) for z in a[0].split(',')]; sys.exit()
     for z in a[0].split(','): size = ZONES[z].get('size', (2048, 2048)); k = opt('size', 2048 if final else 1024) / 2048; run(z, int(size[0] * k), int(size[1] * k), opt('spp', 48 if final else 32), final, opt('soft', .75 if final else 1.))

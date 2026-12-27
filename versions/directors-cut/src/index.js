@@ -48,7 +48,7 @@ class Engine {
     const cw = canvas.clientWidth || W.innerWidth, ch = canvas.clientHeight || W.innerHeight, st = els[0]?.querySelector('.stage'), sh = Math.min(ch, st?.offsetHeight || ch) || ch;
     this.cw = cw; this.ch = ch; this.sh = sh; this.aspect = cw / sh; this.below = ch / sh;
     const key = els.map(e => e.offsetHeight).join() + sh; if (key !== this.lay) { this.lay = key; const list = els.map((e, i) => ({ name: e.dataset.shot, len: Math.max(100.5, e.offsetHeight / sh * 100 || 220), cam: e.dataset.cam, joined: i > 0 && els[i - 1].nextElementSibling === e })); if (freeze && !list.some(o => o.name === freeze.shot)) list.push({ name: freeze.shot, len: 220 }); this.path = new Path(this.files.cams, list); this.shaped = 0; }
-    if (this.shaped !== this.aspect) { this.shaped = this.aspect; this.lead = null; this.path.shape(this.aspect); this.spans(); this.world.fit((shot, z) => reach(this.files.cams, shot, 0, this.aspect, -z)); this.stripKey = ''; }
+    if (this.shaped !== this.aspect) { this.shaped = this.aspect; this.lead = null; this.path.shape(this.aspect); this.spans(); this.panels(); this.stripKey = ''; }
     const dpr = Math.min(W.devicePixelRatio || 1, small || touch ? 1.5 : 1.75), k = dpr * [1, .84, .7, .58][this.level], big = Math.sqrt(Math.min(1, 5.4e6 / (cw * ch * k * k)));   // very large windows: soft enough at five million points
     this.ratio = +(q.get('dpr') || k * big); this.view.resize(Math.max(2, Math.round(cw * this.ratio)), Math.max(2, Math.round(ch * this.ratio)), { samples: this.level > 2 ? 2 : 4, mirror: [.6, .5, .4, .33][this.level] });
   }
@@ -68,7 +68,7 @@ class Engine {
   }
   box(q) { return els[q.i]?.getBoundingClientRect(); }
   inView(q) { const r = this.box(q); return !!r && r.bottom > 4 && r.top < this.sh - 4; }
-  jump() { if (this.s === this.goal) return; this.lead = null; this.s = this.goal; this.v = 0; this.exp = null; this.write = null; this.need = true; }
+  jump() { if (this.s === this.goal) return; this.part(); this.s = this.goal; this.v = 0; this.exp = null; this.write = null; this.need = true; }
   covered(b) { if (b) this.films.stop(); else { this.cut = true; this.jump(); this.last = 0; if (this.live && !this.whole()) this.show(false); } this.need = true; }
   dirty() { this.need = true; }
 
@@ -77,7 +77,7 @@ class Engine {
   musts(s) { return Object.keys(this.span).filter(z => s >= this.span[z][0] && s <= this.span[z][1]); }
   feed(now) {
     const w = this.world, must = this.musts(this.goal), here = this.musts(this.s); for (const z of [...here, ...must]) this.load(z, now);
-    if (!this.live || !(this.moved || now - this.shownAt > 2500)) return; this.view.have(REST);
+    if (this.live) this.view.have(INSIDE); if (!this.live || !(this.moved || now - this.shownAt > 2500)) return; this.view.have(REST);
     // one stop ahead, and on small machines the places left behind are let go
     const ahead = this.musts(this.goal + 1.15), soon = this.musts(this.goal + 2.2); if (this.moved || !small) for (const z of this.moved ? [...ahead, ...soon] : ahead.concat(this.goal < .3 ? ['court'].filter(z => this.span[z]) : [])) { if (Object.values([...w.zones.values()]).some(o => o.state === 'loading')) break; this.load(z, now); }
     const far = small ? 1.4 : 3.2; for (const [n, z] of w.zones) if (z.state !== 'loading' && !here.includes(n) && !must.includes(n) && !ahead.includes(n) && !soon.includes(n) && this.span[n] && Math.min(Math.abs(this.s - this.span[n][0]), Math.abs(this.s - this.span[n][1])) > far) w.free(n);
@@ -89,6 +89,8 @@ class Engine {
   // ---------------------------------------------------------------- one step of the clock
   tick(ms) {
     if (dead || this.lost) return; const now = performance.now();
+    // at rest a fast screen (120 a second and more) gets every second picture only: nobody sees the difference, the battery does
+    if (this.live && !freeze && !this.need && !this.lead && this.s === this.goal && ms - this.last < 9.5) return;
     if (canvas.clientWidth !== this.cw || canvas.clientHeight !== this.ch) this.resize();
     if (covered || D.hidden) { this.last = 0; if (covered && !D.hidden) { this.s = this.goal; this.moved = true; this.feed(now); this.world.serve(2); } return; }
     const gap = this.last ? ms - this.last : 16; this.last = ms; const dt = clamp(gap / 1000, 0, .05); if (!freeze) this.measureTouch();
@@ -103,32 +105,45 @@ class Engine {
     if (this.live && !freeze) this.quality(gap);
   }
   measureTouch() { const e = 1 - Math.exp(-.05); this.ex += (this.px - this.ex) * e; this.ey += (this.py - this.ey) * e; }
-  /** The first live frame stands exactly where the still in the page was photographed. When the still has faded, the camera goes to its own place by itself, softly. */
+  /** The first live frame lies exactly on the still the page shows. Which one that is and how the page crops it is read from the page itself. When the still has faded, the camera goes
+   *  to its own place by itself, softly; only over a long way (deep in the gallery) the picture simply changes. */
   meet(now) {
-    this.lead = null; const w = want, o = w && this.path.find(w.shot), a = o && STILL[o.base]; if (!a || paused || w.h < 1) return;
-    const one = new Path(this.files.cams, STILLWALK.map(([name, len, joined]) => ({ name, len, joined }))); one.shape(this.aspect); const A = one.at(one.s(one.find(o.base), a[Math.min(a.length - 1, Math.floor(w.p * a.length))])), B = this.path.at(this.s), d = {}; for (const k of LENS) d[k] = A[k] - B[k];
-    if (Math.hypot(d.x, d.y, d.z) < .6) this.lead = { d, at: now };
+    this.part(); const w = want, o = w && this.path.find(w.shot), img = o && els[o.i]?.querySelector('.still.on img'), n = img?.naturalWidth && /([a-z]+)(?:-(\d))?-(?:wide|tall)\./.exec(img.currentSrc), p = n ? STILL[n[1]]?.[(n[2] || 1) - 1] : undefined; if (p === undefined || paused || w.h < 1) return;
+    const shape = img.naturalWidth / img.naturalHeight, one = new Path(this.files.cams, STILLWALK.map(([name, len, joined]) => ({ name, len, joined }))); one.shape(shape); const own = this.path.at(this.s), its = this.path.at(this.path.s(o, p));
+    const l = { img, shape, own, at: now, from: one.at(one.s(one.find(o.base), p)), d: {}, k: 1, away: 1 }; if (Math.hypot(its.x - own.x, its.y - own.y, its.z - own.z) < 3 && this.meets(l)) this.lead = l;
   }
+  /** The camera of that still in this window: a picture drawn larger is a longer lens, a picture drawn beside the middle a shifted one. */
+  meets(l) {
+    const { img, from, own, d } = l, r = img.getBoundingClientRect(), w0 = img.naturalWidth, h0 = img.naturalHeight; if (!r.height) return false; const m = Math.max(r.width / w0, r.height / h0), room = [r.width - w0 * m, r.height - h0 * m], z = r.width / img.offsetWidth, [px, py] = getComputedStyle(img).objectPosition.split(' ').map((v, i) => v.endsWith('%') ? parseFloat(v) / 100 * room[i] : parseFloat(v) * z), k = l.k = h0 * m / this.sh;
+    for (const n of LENS) d[n] = from[n] - own[n]; d.f = from.f * k - own.f; d.sx = from.sx * k - (r.left + px + w0 * m / 2 - this.cw / 2) / this.sh - own.sx; d.sy = from.sy * k + (r.top + py + h0 * m / 2 - this.sh / 2) / this.sh - own.sy; return true;
+  }
+  /** One step of the way from there to here. While the still fades it is followed to the pixel: its own opening may still be running. */
+  leave() { const l = this.lead, t = performance.now() - l.at; if (t < 700) this.meets(l); l.away = 1 - smooth(700, 3400, t); if (l.away > 0) this.panels(l); else this.part(); }
+  part() { if (this.lead) { this.lead = null; this.panels(); } }
+  led(c) { const l = this.lead; if (l) for (const k of LENS) c[k] += l.d[k] * l.away; return c; }
+  /** The panels that carry words end a hand's breadth inside the window, or, as long as it is on its way, where they ended in the still. */
+  panels(l) { const see = a => (shot, z) => reach(this.files.cams, shot, 0, a, -z), own = see(this.aspect), its = l && see(l.shape); this.world.fit(l ? (shot, z) => { const a = own(shot, z), b = its(shot, z); return a.map((v, i) => lerp(v, b[i], l.away)); } : own); }
   /** Weight: the camera is pulled by a soft spring and never overshoots. It does not walk into a place that is not there yet. */
   move(dt) {
     let goal = this.goal; const wait = this.barrier(); if (wait !== null) goal = Math.min(goal, wait); this.stuck = goal !== this.goal; const T = .27, o = 2 / T, x = o * dt, e = 1 / (1 + x + .48 * x * x + .235 * x * x * x), d = this.s - goal, t = (this.v + o * d) * dt; this.v = (this.v - o * t) * e; let n = goal + (d + t) * e;
     if ((goal > this.s) === (n > goal) || (Math.abs(n - goal) < 4e-4 && Math.abs(this.v) < .01)) { n = goal; this.v = 0; } if (Math.abs(n - this.s) > 1e-5) this.moved = this.moved || Math.abs(this.goal) > .02; this.s = n;
   }
-  barrier() { let b = null; for (const [z, [a]] of Object.entries(this.span)) if (a > this.s && a <= this.goal && !this.world.ready(z)) b = b === null ? a - .002 : Math.min(b, a - .002); return b; }
+  barrier() { let b = null; for (const [z, [a]] of Object.entries(this.span)) if (a > this.s && a <= this.goal && !this.ready(z)) b = b === null ? a - .002 : Math.min(b, a - .002); return b; }
+  /** A place can be drawn: its files are there, and the programs for its walls and floors. */
+  ready(z) { return this.world.ready(z) && (z === 'fore' || this.view.have(INSIDE)); }
   waiting(now) { if (!this.holes) { this.holes = now; } return now - this.holes < 120; }
   /** Is everything there that this picture needs? */
   whole() {
     if (!this.view.have(FIRST)) return false; if (!this.view.noise) this.view.craft(small);
     if ((this.stuck && this.goal - this.s > .35 && (this.held ||= performance.now()) && performance.now() - this.held > 1400)) { this.jump(); this.held = 0; return false; } if (!this.stuck) this.held = 0;
-    const z = this.musts(this.s); if (!z.every(n => this.world.ready(n)) || !this.view.have(z.includes('water') || z.includes('dusk') ? ['water', 'script', 'lamp'] : [])) return false;
+    const z = this.musts(this.s); if (!z.every(n => this.ready(n)) || !this.view.have(z.includes('water') || z.includes('dusk') ? ['water', 'script', 'lamp'] : [])) return false;
     if (freeze && this.files.shade?.length && !this.leaf.length) return false; this.holes = 0; return true;
   }
   show(b) { if (this.live === b) return; this.live = b; api.ready = b; root.classList.toggle('live', b); if (b) this.shownAt ||= performance.now(); }
 
   // ---------------------------------------------------------------- the state of the picture at this moment
   drive(dt) {
-    const c = this.cam = this.path.at(this.s), S = this.S || (this.S = { zones: [], flares: [], skyArr: new Float32Array(20), dip: [0, 0, 0, 0], leaf: null, white: this.world.white, black: this.world.black }), t = this.time, n = c.q.base; let away = 0;
-    if (this.lead) { away = 1 - smooth(700, 3400, performance.now() - this.lead.at); if (away > 0) for (const k of LENS) c[k] += this.lead.d[k] * away; else this.lead = null; } const y = c.y;
+    if (this.lead) this.leave(); const away = this.lead?.away || 0, c = this.cam = this.led(this.path.at(this.s)), S = this.S || (this.S = { zones: [], flares: [], skyArr: new Float32Array(20), dip: [0, 0, 0, 0], leaf: null, white: this.world.white, black: this.world.black }), t = this.time, n = c.q.base, y = c.y;
     // breath, and a few centimetres for the hand
     const br = freeze || paused ? 0 : 1 - away, near = n === 'gallery' ? .6 : 1; S.cam = { x: c.x + br * near * (.012 * Math.sin(t * .43) + .006 * Math.sin(t * .97 + 1)) + this.ex * .045 * near, y: c.y + br * .008 * Math.sin(t * .31 + 2), z: c.z + br * (.009 * Math.sin(t * .57 + .6)) - this.ey * .022, f: c.f, sx: c.sx, sy: c.sy };
     // a hand moves the eye, not the subject: the picture plane goes back by the same amount for things about nine metres away
@@ -137,7 +152,7 @@ class Engine {
     // exposure: the eye opens a little in the corridor, and on the way out the morning is a touch too bright for a moment
     const G = n === 'water' ? GRADE.water : n === 'dusk' ? GRADE.dusk : GRADE.day, inside = WALK.includes(n) ? smooth(12.8, 17.5, y) * (1 - smooth(35.5, 40.2, y)) : 0, aimE = lerp(G.exp, GRADE.gallery.exp, inside); this.exp = this.exp === null || freeze ? aimE : this.exp + (aimE - this.exp) * (1 - Math.exp(-dt / (aimE < this.exp ? .5 : .75)));
     const glare = clamp((this.exp - aimE) / (GRADE.gallery.exp - G.exp)), E = this.E ||= {}; S.exp = this.exp * (1 + .10 * glare); S.out = lerp(1, .88, inside); E.amb = G.amb; E.sun = G.sun; E.cloud = G.cloud; E.haze = G.sky[0].slice(0, 3); E.vig = lerp(G.vig, GRADE.gallery.vig, inside); E.bloom = lerp(G.bloom, GRADE.gallery.bloom, inside) * (1 - .55 * glare); S.grade = E; G.sky.forEach((v, i) => S.skyArr.set(v, i * 4));
-    if (n === 'dusk') { const k = clamp(.28 + .87 / c.f, .5, 1); for (let i = 1; i < 4; i++) S.skyArr[i * 4 + 3] *= k; }                // the longer the lens, the closer together: every window shows the whole evening, from apricot to blue
+    if (n === 'dusk') { const k = clamp(.28 + .87 * lerp(1, this.lead?.k || 1, away) / c.f, .5, 1); for (let i = 1; i < 4; i++) S.skyArr[i * 4 + 3] *= k; }                // the longer the lens, the closer together: every window shows the whole evening, from apricot to blue
     // the middle door
     const fore = this.path.find('forecourt'), pf = n === 'forecourt' ? c.p : WALK.indexOf(n) > 0 ? 1 : 0; S.door = fore ? smooth(DOOR, .60, pf) : 1; S.swing = 2.62; S.spill = .9; S.sway = i => paused || freeze ? 0 : .0042 * Math.sin(t * (.71 + i * .13) + i * 2.1) * (i === 1 ? 1 - S.door : 1);
     S.leaf = this.leaf.length ? { tex: this.leaf[0], tex2: this.leaf[1] || this.leaf[0], k: 1, ...this.boughs() } : null;
@@ -149,14 +164,14 @@ class Engine {
       if (this.write === null) this.write = freeze || !c.q.i || c.p > .6 ? 1.1 : 0; if (paused || c.p > .8) this.write = 1.1;
       else if (this.write < 1.1 && (this.write > 0 || (this.box(c.q)?.top ?? 0) < this.sh * .45)) this.write = Math.min(1.1, this.write + dt / 2.6); S.write = this.write; S.lamp = smooth(.05, 1.05, this.write);
     }
-    S.level = 0; S.pool = G.pool || GRADE.water.pool;
+    S.gloss = this.level > 2 || q.has('matt') ? 0 : 1; S.lean = small || this.level > 0; S.level = 0; S.pool = G.pool || GRADE.water.pool;
     S.dip[0] = .985; S.dip[1] = .965; S.dip[2] = .95; S.dip[3] = c.dip || .17 * glare;              // dazzled for a moment: a thin veil of light over everything
     S.flares.length = 0; this.flash(S); S.strip = this.satin(S);
   }
   boughs() { return this.aspect >= WIDE ? BOUGH.wide : BOUGH.tall; }
   shine(p, S) {
     const o = this.lamp ||= { glow: 0, air: 0, sun: 0, dim: 1 }, z = p.zone.name; o.dim = 1;
-    if (z === 'gallery') { o.glow = .94; o.air = o.sun = 0; } else { o.glow = .60; o.air = .27; o.sun = .42; }      // the prints of the corridor hang in even light, the arches stand in the sun
+    if (z === 'gallery') { o.glow = 1.06; o.air = o.sun = 0; } else { o.glow = .60; o.air = .27; o.sun = .42; }      // the prints of the corridor hang in even light, the arches stand in the sun
     return o;
   }
   /** Once, as the camera passes, the compact's mirror throws the sun back. */
@@ -164,12 +179,13 @@ class Engine {
   satin(S) {
     const st = this.strip; if (!st || q.has('bare') || S.zones[0]?.name !== 'fore' || this.cam.q.base !== 'forecourt' || this.cam.p > .5) return null;
     const drop = Math.round(this.ch - this.sh + st.el.offsetHeight * .14), key = [this.cw, this.sh, drop, this.fonts].join(); if (!this.fonts) return null;
-    if (key !== this.stripKey) { this.stripKey = key; if (!st.draw(drop, Math.min(2, this.ratio * 1.15))) return null; }
-    if (!st.tex) return null; const a = this.path.shots.find(o => o.base === 'forecourt'), k = this.path.at(a.s), dist = 4.2, m = 2 * dist / k.f / this.sh, h = st.el.offsetHeight + drop, r = st.el.getBoundingClientRect(), stage = st.el.closest('.stage')?.getBoundingClientRect() || { top: 0 }, top = r.top - stage.top, wide = this.cw * 1.5;
+    if (key !== this.stripKey) { this.stripKey = key; if (!st.draw(drop, 2)) return null; }
+    if (!st.tex) return null; const a = this.path.shots.find(o => o.base === 'forecourt'), k = this.led(this.path.at(a.s)), dist = 4.2, m = 2 * dist / k.f / this.sh, h = st.el.offsetHeight + drop, r = st.el.getBoundingClientRect(), stage = st.el.closest('.stage')?.getBoundingClientRect() || { top: 0 }, top = r.top - stage.top, wide = this.cw * 1.5;
     // the first live words lie exactly on the page's own, which fade away over them; only then the band begins to travel
     if (this.slide === undefined || (this.live && !this.took)) { this.took = this.live; this.slide = (-(wide - this.cw) / 2 - st.x0 - st.moved()) / st.period; }
     const o = this.band ||= { band: [0, 0, 0, 0], at: [0, 0, 0] }; if (!paused && !freeze) this.slide += 55 * (S.time - (this.slid || S.time)) * smooth(700, 2600, S.now - this.shownAt) / st.period; this.slid = S.time;
-    const cx = k.x + 2 * k.sx * dist / k.f, cy = k.z + 2 * k.sy * dist / k.f, mid = top + h / 2; o.band[0] = wide * m; o.band[1] = h * m; o.band[2] = 1; o.band[3] = 1; o.at[0] = cx; o.at[1] = cy + (.5 - mid / this.sh) * 2 * dist / k.f; o.at[2] = -(k.y + dist); o.tex = st.tex; o.ink = st.ink; o.words = q.has('blank') ? 0 : 1; o.k = wide / st.period; o.slide = this.slide; return o;
+    const cx = k.x + 2 * k.sx * dist / k.f, cy = k.z + 2 * k.sy * dist / k.f, mid = top + h / 2; o.band[0] = wide * m; o.band[1] = h * m; o.band[2] = 1; o.band[3] = 1; o.at[0] = cx; o.at[1] = cy + (.5 - mid / this.sh) * 2 * dist / k.f; o.at[2] = -(k.y + dist); o.tex = st.tex; o.ink = st.ink; o.words = q.has('blank') ? 0 : clamp(2.1 / this.ratio, 1, 2.6);      // fine strokes get thin and pale on a coarse picture: there they are drawn fuller
+    o.k = wide / st.period; o.slide = this.slide; return o;
   }
 
   // ---------------------------------------------------------------- films: what is in the picture plays, what comes next is fetched
@@ -195,11 +211,11 @@ class Engine {
   rect(name) { const k = name.replace(/__.*$/, ''); for (const z of this.S?.zones || []) for (const p of z.parts) if (p.w && p.key === k) return this.live ? this.view.box(p, this.S, this.cw, this.ch) : null; return null; }
   info() { const f = {}; for (const [n, z] of this.world.zones) f[n] = z.state + (z.why ? ': ' + z.why : ''); return { live: this.live, s: this.s, goal: this.goal, shot: this.cam?.q.name, p: this.cam?.p, h: this.cam?.h, cam: this.S?.cam, dip: this.cam?.dip, write: this.write, exp: this.exp, zones: f, need: this.s === null ? [] : this.musts(this.s), films: [...this.films.all.values()].filter(f => f.state !== 'none').map(f => `${f.name}:${f.state}${f.live ? '*' : ''}`), playing: this.playing, level: this.level, ratio: this.ratio, size: [this.view.w, this.view.h], aspect: this.aspect, frames: this.frames, calls: this.view.calls, stuck: !!this.stuck, small, paused, covered, pictures: this.world.pictures.size, time: this.time, leaf: this.leaf.length }; }
 }
-const REST = ['flare', 'water', 'lamp', 'script'], LENS = ['x', 'y', 'z', 'f', 'sx', 'sy'];
+const INSIDE = ['wall', 'floor'], REST = ['flare', 'water', 'lamp', 'script'], LENS = ['x', 'y', 'z', 'f', 'sx', 'sy'];
 /** Where each shot's stills were photographed, and the walk they were photographed on (name, length, joined to the one before): the same numbers as in the tool that takes them. */
 const STILLWALK = [['forecourt', 220], ['court', 200, 1], ['gallery', 260, 1], ['arcade', 520, 1], ['founder', 160], ['water', 420, 1], ['dusk', 160]];
 const STILL = { forecourt: [0], court: [.12], gallery: [.05], arcade: [.1, .3, .5, .7, .9], founder: [.4], water: [.125, .375, .625, .875], dusk: [.1] };
-const FIRST = ['noise', 'skin', 'lines', 'fore', 'steps', 'wall', 'floor', 'picture', 'object', 'sky', 'sheen', 'pick', 'down', 'up', 'final', 'strip'];
+const FIRST = ['noise', 'skin', 'lines', 'fore', 'steps', 'picture', 'object', 'fine', 'sky', 'sheen', 'pick', 'down', 'up', 'final', 'strip'];
 const LOOK = { sun: [1.0, .90, .80], air: [1, 1, 1] };
 const BOUGH = { wide: { a: [-4.5, .5, 6.6, .10], b: [-3.2, 1.2, 5.0, -.5], c: [-3.2, -4.6, .72] }, tall: { a: [-1.6, 3.0, 6.0, .10], b: [-3.6, 1.6, 5.6, -.5], c: [40, 41, 1] } };
 const PICS = {}; for (let i = 1; i <= 14; i++) PICS['print-' + String(i).padStart(2, '0')] = `img/pic/print-${String(i).padStart(2, '0')}.webp`; for (let i = 1; i <= 4; i++) PICS['portrait-' + i] = `img/pic/portrait-${i}.webp`; PICS.small = true;

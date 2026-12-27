@@ -23,8 +23,8 @@ SERVICES = [
      ("photography", "See photography"), "gallery/photography-020.jpg", "photography", "Photography", ALT["gallery/photography-020.jpg"]),
 ]
 SLAB = '<i class="slab" aria-hidden="true"></i>'                           # small screens: the blue wall comes forward and carries the words
-COURT = "A powder blue wall with white mouldings in a sunlit courtyard, with an arch beyond it leading to a gallery"
-GALLERY = "A bright pearl white gallery lined with large portraits of MDG clients, an arch at the far end"
+COURT = "A sunlit hall under a glass roof, with a powder blue wall, a pearl chandelier, a marble staircase and an arch leading to a gallery"
+GALLERY = "A row of rooms in soft powder colours, seen through white arches, with gilt-framed portraits of MDG clients"
 EVENING = "Tall white letters, MDG, standing at a pool under a pale evening sky, with Makeup & Hair written across them in fine gold"
 HEADS = ["Lasted all day and night", "Like a princess", "Beautiful and confident", "Brought my ideas to life"]
 
@@ -204,7 +204,7 @@ def make_up_hair():
     count = {k: len(mdg.by_cat(k)) for k, *_ in mdg.CATS}
     btn = f'<button type="button" data-cat="all" aria-pressed="true">All <span>{len(mdg.PORTFOLIO)}</span></button>' + "".join(f'<button type="button" data-cat="{k}" aria-pressed="false">{e(l)} <span>{count[k]}</span></button>' for k, l, _ in mdg.CATS)
     return "\n".join([head("make-up-hair", "Portfolio", first="gallery"), header("make-up-hair"), '<main id="main" tabindex="-1">',
-        banner("make-up-hair", "gallery", "gallery", title(f"Make-up &amp; {S('Hair')}"), GALLERY, "low", cam="0 0.3"),
+        banner("make-up-hair", "gallery", "gallery", title(f"Make-up &amp; {S('Hair')}"), GALLERY, "low", cam="0 0.2"),
         ground(f'<div class="wrap wrap-wide"><div class="filters" role="group" aria-label="Show">{btn}</div><p class="vh" role="status" data-count></p>{wall(mdg.PORTFOLIO, "portfolio", "photography", "Photography")}</div>', "pearl", "folio", 'id="photos" aria-label="Portfolio"'),
         cta(), "</main>", footer()])
 

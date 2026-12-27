@@ -161,7 +161,7 @@ main{position:relative;z-index:1}main:focus{outline:0}
   .svc-head .h-1{font-size:clamp(30px,min(3.5vw,6.2svh),84px)}
   .svc .h-3{font-size:clamp(22px,min(2.2vw,4.2svh),54px)}
   .svc .say,.svc .cost li{font-size:clamp(16px,min(1.25vw,2.15svh),25px)}
-  .right.step{padding-bottom:calc(var(--top-s) + 4svh)}
+  .right.step{padding-bottom:max(0px,calc(var(--top-s) - 1.2svh))}
   .right .h-1{font-size:clamp(32px,min(3.9vw,6.6svh),84px)}
   .right .beat{font-size:clamp(16px,min(1.16vw,1.92svh),23px);line-height:1.56}
   /* the evening: the words stand still in the sky between the header and the letters */
@@ -638,3 +638,4 @@ html:not(.film) .title.low.step{padding-bottom:calc(var(--arc) + 4svh)}
 /* from page to page the header stays and the picture changes softly (switched on in the head of every page) */
 .bar-in{view-transition-name:bar}.menu .bar-in{view-transition-name:none}   /* an open menu goes with the old page */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.42s}
+@media (min-aspect-ratio:115/100) and (max-height:480px){.film .hero.step{padding-top:26.4svh;padding-bottom:17.6svh}}

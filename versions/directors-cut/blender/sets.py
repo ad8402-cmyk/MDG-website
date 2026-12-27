@@ -4,6 +4,7 @@ Every surface is a Solid from setlib.py: it carries its colour and its own light
 renders, the baker (bake.py) and the files for the page. Constants first: other files read them."""
 import re
 from setlib import *
+from craft import *
 GX = 2.8                                    # centre line of the gallery
 BAY = 9.; ARC_Y = 50.; ARC = [GX + BAY * i for i in range(5)]; FOUND_X = ARC[-1] + 7.4
 WATER = 100.; DUSK = 160.
@@ -42,9 +43,26 @@ def drain(S, x0, x1, y, z, w=.05):
 def gutter(x0, x1, y, w=.05): return (x0, x1, y - w / 2 - .09, y + w / 2 + .09)
 
 # ------------------------------------------------------------------ forecourt
+PLAN_ = lambda z: ((0, 0, z), (1, 0, 0), (0, 1, 0), (0, 0, -1))
+def around(S, path, sect, z, closed=False, **k):
+    """A moulding along the walls, drawn on the plan: left of the way is the room. It turns its corners as a joiner would."""
+    run(S, path, [(h, d) for d, h in sect][::-1], PLAN_(z), closed, **k)
+def surround(S, K, c, foot_z, w, crown, frame, key=True, rgb=None):
+    """Moulded frame of an arch, a bead of gold in it, a keystone with a shell."""
+    P = hoop_path(c, foot_z, w, crown); run(S, P, SURROUND, frame, rgb=rgb); O, A, B, C = [Vector(v) for v in frame]; Q = hoop_path(c, foot_z, w + .062, crown + .031, 34); K.brass.tube([O + A * a + B * b - C * .055 for a, b in Q], .0075, 6)
+    if key: keystone(K, c, crown + .02, frame, rgb=rgb)
 def forecourt(doors=(0, 0, 0)):
-    s, w, h = DOOR; X0, X1, T = -17, 9, .5
-    S = Solid('wall-facade', 'petal'); prism(S, [rect(X0, X1, .03, TOP)] + [arch(c, s - .06, w, h + .06, 48) for c in DOORS], T, FRONT(0)); block(S, X0, X1, -.025, T + .025, TOP - .03, TOP + .045, .006, rgb=tint('pearl', 1.)); foot(S, X0, X1, 0, T, 0); [prism(S, [hoop(c, s - .03, w + .012, h + .036, .028)], .032, FRONT(y0), .004, 1) for c in DOORS for y0 in (.200,)]; S.done()
+    s, w, h = DOOR; X0, X1, T = -17, 9, .5; K = Kit('fore'); white = tint('pearl', 1.)
+    S = Solid('wall-facade', 'petal'); prism(S, [rect(X0, X1, .03, TOP)] + [arch(c, s - .06, w, h + .06, 48) for c in DOORS], T, FRONT(0)); block(S, X0, X1, -.30, T + .025, TOP - .012, TOP + .045, .006, rgb=white); foot(S, X0, X1, 0, T, 0); [prism(S, [hoop(c, s - .03, w + .012, h + .036, .028)], .032, FRONT(y0), .004, 1) for c in DOORS for y0 in (.200,)]; S.done()
+    S = Solid('wall-order-fore', 'pearl'); cz = TOP - .015 - .74
+    for a, b in ((-17, -11.2), (-11.2, -4.9), (-4.9, 0.), (0., 4.9), (4.9, 9)): around(S, [(b, 0), (a, 0)], cornice(.74, .30), cz, caps=False)
+    around(S, [(-5.41, 0), (-17, 0)], SKIRT, .0); around(S, [(9, 0), (5.41, 0)], SKIRT, .0)
+    for c in DOORS: surround(S, K, c, s, w, s + h, FRONT(0))
+    for c in (-4.5, -1.5, 1.5, 4.5): pilaster(S, K, c, .36, s, cz, FRONT(0))
+    S.done(); dentils(K, -12.2, 7.2, cz + .398, FRONT(0), .080, .064, .080, (.066, .112))
+    for c in (-1.5, 1.5): lantern(K, c, 2.95, FRONT(-.075), 1.15)
+    for c, q in ((-4.5, 3), (4.5, 8)): urn(K, (c, -.29, s), .74, .235, q)
+    K.done()
     for i in range(3):
         y = -1.5 + .5 * i; S = Solid(f'floor-step{i}', 'marble'); block(S, -5.38, 5.38, y, -.001, .15 * i + (.004 if i else 0), .15 * i + .11, .004, 1)
         if i < 2: block(S, -5.41, 5.41, y - .028, y + .53, .15 * i + .11, .15 * (i + 1), .007)
@@ -76,49 +94,106 @@ def door_crop(i):
     w, h = DOOR[1:]; im = 1536 / 910; third = im / 3; b = w / h; u = min(1, b / third) / 3; cx = (i + .5) / 3; v = min(1, third / b); return (cx - u / 2, 0, cx + u / 2, v)
 
 # ------------------------------------------------------------------ court
+def bar(F, p, q, w, h, n=6, rgb=None):
+    """A straight glazing bar from p to q, w wide and h high, in n lengths so that shadows can fall across it."""
+    p, q = Vector(p), Vector(q); d = (q - p).normalized(); a = d.cross(Vector((0, 0, 1))); a = (a.normalized() if a.length > 1e-3 else Vector((1, 0, 0))) * w / 2; b = a.cross(d).normalized() * h / 2; R = [[p.lerp(q, i / n) + e for e in (-a - b, a - b, a + b, -a + b)] for i in range(n + 1)]
+    for s, t in zip(R, R[1:]):
+        for i in range(4): j = (i + 1) % 4; f = [s[i], s[j], t[j], t[i]]; m = (f[1] - f[0]).cross(f[3] - f[0]).normalized(); o = (f[0] + f[1]) / 2 - (s[0] + s[2]) / 2; f = f if m.dot(o) > 0 else f[::-1]; F.tri(f, m if m.dot(o) > 0 else -m, rgb)
+RIDGE = 8.1
+def orangery(K, y0, y1):
+    """The glass roof of the foyer: slender white ribs over a ridge, and a fan of bars in the far gable."""
+    for y in np.linspace(y0, y1, 14):
+        for s in (-1, 1): bar(K.plaster, (s * 6.5, y, TOP + .04), (0, y, RIDGE), .055, .13, 7)
+    for t in (.33, .66):
+        for s in (-1, 1): bar(K.plaster, (s * 6.5 * (1 - t), y0, TOP + (RIDGE - TOP) * t), (s * 6.5 * (1 - t), y1, TOP + (RIDGE - TOP) * t), .045, .07, 14)
+    bar(K.plaster, (0, y0, RIDGE), (0, y1, RIDGE), .11, .16, 14)
+    for a in np.linspace(.12, math.pi - .12, 11):
+        d = Vector((math.cos(a), 0, math.sin(a))); t = min((RIDGE - TOP - .04) / (d.z + abs(d.x) * (RIDGE - TOP) / 6.5), 99); bar(K.plaster, Vector((0, y1 + .1, TOP + .04)) + d * .62, Vector((0, y1 + .1, TOP + .04)) + d * t, .04, .05, 4)
+    P = [(.62 * math.cos(a), y1 + .1, TOP + .04 + .62 * math.sin(a)) for a in np.linspace(0, math.pi, 13)]; [bar(K.plaster, p, q, .05, .05, 1) for p, q in zip(P, P[1:])]
+def stairs(K):
+    """Marble treads on a white string, a runner of rose wool held by brass rods, turned balusters and a brass rail."""
+    n = 32; ri = (TOP - F0) / n; tr = .294; t = .15; fy = 13.7; x0 = 5.05; A = [(fy, F0)]
+    for i in range(n): A += [(fy - tr * i, F0 + ri * (i + 1) - .035), (fy - tr * (i + 1), F0 + ri * (i + 1) - .035)]
+    low = lambda y: F0 + (fy - y) / tr * ri - .30; B = [(fy - .30 / ri * tr, F0), (A[-1][0], low(A[-1][0]))]; L = [(-y, z) for y, z in A + B[::-1]]; S = Solid('stair', 'pearl'); prism(S, [L], 1.45, LEFT(x0), .006); S.done(); S = Solid('wall-string', 'pearl'); run(S, [(-B[0][0], B[0][1]), (-B[1][0], B[1][1])], [(.0, 0), (.0, .016), (.05, .016), (.062, .006), (.075, .006), (.075, 0)], LEFT(x0)); S.done(); T = Solid('stone-treads', 'marble'); R = Solid('stair-runner', '#d5a9a8')
+    for i in range(n):
+        y, z = fy - tr * i, F0 + ri * (i + 1); block(T, x0 - .035, 6.5, y - tr - .004, y + .032, z - .035, z, .010, 2); a, b = 5.36, 6.22; g = .007
+        for q in ([(b, y + .040, z - ri + g), (a, y + .040, z - ri + g), (a, y + .040, z + g), (b, y + .040, z + g)], [(b, y + .040, z + g), (a, y + .040, z + g), (a, y - tr + .034, z + g), (b, y - tr + .034, z + g)]): R.quad(q, None, .3)
+        K.brass.tube([(a - .03, y + .050, z - ri + .018), (b + .03, y + .050, z - ri + .018)], .006, 6)
+        for f in (.25, .75):
+            by = y - tr * f; top = .90 + ri * (f - .5) + .03; k = top / .90; K.plaster.lathe((x0 + .045, by, z), [(.020, 0), (.020, .10 * k), (.012, .115 * k), (.019, .135 * k), (.010, .155 * k), (.017, .26 * k), (.021, .36 * k), (.014, .50 * k), (.009, .62 * k), (.016, .645 * k), (.009, .665 * k), (.013, .70 * k), (.010, .90 * k)], 8, sharp=50)
+    T.done(); R.done(); rail = [(x0 + .045, fy - tr * i, F0 + ri * (i + 1) + .925) for i in range(0, n + 1)]; b = K.brass; b.tube([(x0 + .045 - .02, fy + .24, F0 + ri + .86), (x0 + .045, fy + .12, F0 + ri + .87)] + rail, .026, 8)
+    b2 = (x0 + .045 - .02, fy + .22, F0); K.stone.brick(b2[0] - .085, b2[0] + .085, b2[1] - .085, b2[1] + .085, F0, F0 + .16, skip='d'); K.stone.lathe((b2[0], b2[1], F0 + .16), [(.075, 0), (.075, .02), (.055, .04), (.062, .07), (.044, .10), (.058, .30), (.066, .48), (.046, .70), (.034, .78), (.052, .80), (.052, .82), (.036, .84), (.036, .87)], 20); b.ball((b2[0], b2[1], F0 + .16 + .93), .068, 18, 12)
 def court():
-    y1 = 15.; S = Solid('floor-court', 'marble'); free = (-5.7, .35, 8.6, 9.05); under = (-5.6, .25, 8.7, 8.95); cut = [(-6.5, 1.42, y1 + .08, 16), (4.18, 6.5, y1 + .08, 16), under]; paving(S, -6.58, 6.58, .5, y1 + .5, F0, (1.625, 1.6), (0, .6), holes=cut, parts=[(-6.58, 6.58, .5, 5.4, .8), (-6.58, 6.58, 5.4, 10.2, 1.), (-6.58, 6.58, 10.2, 15.5, 1.)], seed=5); S.done()
+    y1 = 15.; K = Kit('court'); white = tint('pearl', 1.); S = Solid('floor-court', 'marble'); free = (-5.7, .35, 8.6, 9.05); under = (-5.6, .25, 8.7, 8.95); cut = [(-6.5, 1.42, y1 + .08, 16), (4.18, 6.5, y1 + .08, 16), under]; paving(S, -6.58, 6.58, .5, y1 + .5, F0, (1.625, 1.6), (0, .6), holes=cut, parts=[(-6.58, 6.58, .5, 5.4, .8), (-6.58, 6.58, 5.4, 10.2, 1.), (-6.58, 6.58, 10.2, 15.5, 1.)], seed=5); S.done()
     S = Solid('wall-court-l', 'pearl'); prism(S, [rect(.5, y1, F0 - .03, TOP)], .4, RIGHT(-6.5)); S.done()
     S = Solid('wall-court-r', 'pearl'); prism(S, [rect(-y1, -.5, F0 - .03, TOP)], .4, LEFT(6.5)); S.done()
-    S = Solid('wall-court-far', 'petal'); prism(S, [gate(-6.9, 6.9, F0 + .03, TOP, GX, 2.6, F0 + 4.4)], .5, FRONT(y1)); block(S, -6.9, 6.9, y1 - .025, y1 + .525, TOP - .03, TOP + .045, .006, rgb=tint('pearl', 1.)); foot(S, -6.9, GX - 1.3, y1, y1 + .5, F0); foot(S, GX + 1.3, 6.9, y1, y1 + .5, F0); S.done()
-    S = Solid('wall-free', 'powder'); prism(S, [rect(free[0], free[1], F0 + .03, 5.2)], .45, FRONT(free[2])); foot(S, *free, F0); S.done()
-    n = 32; ri = (TOP - F0) / n; tr = .294; t = .15; foot_y = 13.7; A = [(foot_y, F0)]
-    for i in range(n): A += [(foot_y - tr * i, F0 + ri * (i + 1)), (foot_y - tr * (i + 1), F0 + ri * (i + 1))]
-    B = [(y - t, z - t) for y, z in A[1:]]; B[0] = (foot_y - t, F0); L = [(-y, z) for y, z in A + B[::-1]]; S = Solid('stair', 'petal'); prism(S, [L], 1.45, LEFT(5.05), .008); S.done()
+    S = Solid('wall-court-far', 'petal'); prism(S, [gate(-6.9, 6.9, F0 + .03, TOP, GX, 2.6, F0 + 4.4)], .5, FRONT(y1)); foot(S, -6.9, GX - 1.3, y1, y1 + .5, F0); foot(S, GX + 1.3, 6.9, y1, y1 + .5, F0); S.done()
+    S = Solid('wall-order-court', 'pearl'); c0 = TOP - .70
+    around(S, [(6.5, .5), (6.5, y1), (-.6, y1)], cornice(.70, .28), c0); around(S, [(-.6, y1), (-6.5, y1), (-6.5, .5)], cornice(.70, .28), c0); around(S, [(6.5, 13.9), (6.5, y1), (4.70, y1)], SKIRT, F0); around(S, [(.90, y1), (-6.5, y1), (-6.5, .5)], SKIRT, F0)
+    surround(S, K, GX, F0, 2.6, F0 + 4.4, FRONT(y1)); dentils(K, -.8, 6.25, c0 + .377, FRONT(y1), .072, .058, .072, (.062, .104)); dentils(K, -14.7, -3., c0 + .377, LEFT(6.5), .072, .058, .072, (.062, .104))
+    for c in (1.09, 4.51): pilaster(S, K, c, .34, F0, c0, FRONT(y1)); lantern(K, c, 2.95, FRONT(y1 - .075), 1.)
+    for a, b, up in ((1.1, 4.0, 5.05), (4.5, 7.4, 3.65), (7.9, 10.8, 0)):                         # (each frame ends below the stairs)
+        if up: run(S, oblong(-b, -a, 1.35, up), FRAME, LEFT(6.5), True)
+        run(S, oblong(-b, -a, .80, 1.12), FRAME, LEFT(6.5), True)
+    S.done()
+    S = Solid('wall-free', 'powder'); prism(S, [rect(free[0], free[1], F0 + .03, 5.2)], .45, FRONT(free[2])); foot(S, *free, F0); S.done(); S = Solid('wall-order-free', 'pearl'); box_ = [(free[0], free[3]), (free[1], free[3]), (free[1], free[2]), (free[0], free[2])]; box_ = [box_[1], box_[2], box_[3], box_[0]]
+    around(S, box_, cornice(.56, .20), 5.2 - .56 + .012, weight=1.6); dentils(K, free[2] + .03, free[3] - .02, 4.652 + .301, RIGHT(free[1]), .060, .048, .056, (.044, .074)); around(S, box_, SKIRT, F0); block(S, free[0] - .20, free[1] + .20, free[2] - .20, free[3] + .20, 5.2, 5.245, .006); pilaster(S, K, .15, .30, F0, 5.2 - .55, FRONT(free[2])); S.done(); dentils(K, free[0], free[1], 4.652 + .301, FRONT(free[2]), .060, .048, .056, (.044, .074))
+    bench(K, -3.1, 8.22, F0, 1.7, .46, .46); urn(K, (.70, 13.95, F0), .86, .27, 5); urn(K, (-.62, 8.12, F0), .62, .20, 11); urn(K, (5.95, 9.7, F0), .90, .25, 31); chandelier(K, (2.8, 10.4, 4.32), .66, 3.2, strands=22); orangery(K, .7, 14.95); stairs(K); K.done()
 
-# ------------------------------------------------------------------ gallery
+# ------------------------------------------------------------------ gallery: rooms in the colours of face powder, one seen through the other
+HALF = 3.2; Y0, Y1 = 15.5, 38.; FIRST_, PITCH, THICK = 19.9, 2.7, .34; WALLS_ = [FIRST_ + PITCH * k for k in range(7)]; TONES = ['petal', 'lilac', 'powder', 'champagne', 'celadon', 'petal', 'lilac', 'powder']
+ROOMS = [(a, b) for a, b in zip([Y0] + [y + THICK for y in WALLS_], WALLS_ + [Y1])]; OPEN = (1.12, .66)                                  # half size of the glass in every ceiling
+def pendant(K, at, top):
+    """A globe of opal glass in a brass ring on a slender rod."""
+    at = Vector(at); b = K.brass; K.lamp.ball(at, .135, 18, 12); b.lathe(at + Vector((0, 0, .098)), [(.094, 0), (.100, .006), (.096, .018), (.060, .040), (.022, .056), (.012, .09), (.012, .12), (0, .125)], 18); b.tube([at + Vector((0, 0, .2)), Vector((at.x, at.y, top))], .0055, 6); b.grid([[tuple(at + Vector(((.150 + .006 * math.cos(v)) * math.cos(u), (.150 + .006 * math.cos(v)) * math.sin(u), .007 * math.sin(v)))) for u in np.linspace(0, TAU, 30, endpoint=False)] for v in np.linspace(math.pi, 3 * math.pi, 7)], None, True); b.ball(at - Vector((0, 0, .15)), .016, 8, 6)
 def gallery(prints=True):
-    x0, x1, y0, y1, z0, h = GX - 2.6, GX + 2.6, 15.5, 38., F0, 4.7; t = z0 + h; gap = .3
-    S = Solid('floor-gallery', 'marble'); paving(S, x0 - .06, x1 + .06, y0, y1 + .5, z0, (1.3, 1.3), (GX, y0), holes=[(x0 - .06, GX - 1.46, y1 + .08, y1 + 1), (GX + 1.46, x1 + .06, y1 + .08, y1 + 1)], parts=[(x0 - .06, x1 + .06, y0, y0 + 6.5, 1.), (x0 - .06, x1 + .06, y0 + 6.5, y0 + 13, 1.), (x0 - .06, x1 + .06, y0 + 13, y1 + .5, 1.)], seed=9); S.done()
-    for k, a, b in (('a', x0 - .3, GX - gap), ('b', GX + gap, x1 + .3)): S = Solid('ceil-' + k, 'pearl'); block(S, a, b, y0, y1, t, t + .3, .01); S.done()
-    S = Solid('wall-gal-l', 'pearl'); prism(S, [rect(y0, y1, z0, t)], .3, RIGHT(x0), .004); S.done(); S = Solid('wall-gal-r', 'pearl'); prism(S, [rect(-y1, -y0, z0, t)], .3, LEFT(x1), .004); S.done()
-    S = Solid('wall-gal-end', 'pearl'); prism(S, [gate(x0 - .3, x1 + .3, z0, 5.45, GX, 2.8, z0 + 4.1)], .5, FRONT(y1)); S.done()
-    for i in range(14):
-        side = -1 if i % 2 == 0 else 1; k = i // 2; a = y0 + .7 + 2.95 * k + (0 if side < 0 else 1.45); run, out = 1.9, 1.35; wx = x0 if side < 0 else x1; P = [(wx, a), (wx - side * out, a + run), (wx, a + run + .02)]
-        S = Solid(f'wall-fin{i + 1:02d}', 'pearl'); prism(S, [P], h, UP(t), .012); S.done()
-        d = Vector((P[1][0] - P[0][0], P[1][1] - P[0][1], 0)).normalized(); nrm = Vector((d.y, -d.x, 0)) * (1 if side < 0 else -1); mid = Vector(((P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2, z0 + 1.95)); w, hh = 1.62, 2.16; r = d * (1 if side < 0 else -1); up = Vector((0, 0, 1)); m = .022; f = f'img/slide-{i + 1}.jpg'
-        S = Solid(f'wall-frame{i + 1:02d}', 'gold'); prism(S, [rect(-w / 2 - m, w / 2 + m, -hh / 2 - m, hh / 2 + m)], .04, (mid + nrm * .045, r, up, -nrm), .004, 1, rgb=lin('#edd3b2')); S.done()
-        picture(f'print-{i + 1:02d}', rect(-w / 2, w / 2, -hh / 2, hh / 2), (mid + nrm * .0465, r, up, -nrm), f, fill(f, w, hh, .5, .4), .5, weight=.35)
+    x0, x1, z0, h = GX - HALF, GX + HALF, F0, 4.7; t = z0 + h; K = Kit('gallery'); white = tint('pearl', 1.)
+    S = Solid('floor-gallery', 'marble'); paving(S, x0 - .06, x1 + .06, Y0, Y1 + .5, z0, (1.4, 1.35), (GX - .7, FIRST_ + .17), holes=[(x0 - .06, GX - 1.46, Y1 + .08, Y1 + 1), (GX + 1.46, x1 + .06, Y1 + .08, Y1 + 1)], parts=[(x0 - .06, x1 + .06, Y0, Y0 + 5, 1.), (x0 - .06, x1 + .06, Y0 + 5, Y0 + 13, 1.), (x0 - .06, x1 + .06, Y0 + 13, Y1 + .5, 1.)], seed=9); S.done()
+    for k, (a, b) in enumerate(ROOMS):
+        col = TONES[k]; my = (a + b) / 2; S = Solid(f'wall-gal-room{k}', col); prism(S, [rect(a - .001, b + .001, z0, t)], .3, RIGHT(x0), .004); prism(S, [rect(-b - .001, -a + .001, z0, t)], .3, LEFT(x1), .004)
+        last = k == 7; w, crown = (2.8, z0 + 4.1) if last else (2.8, z0 + 4.0); prism(S, [gate(x0 - .3, x1 + .3, z0, t + .3, GX, w, crown)], .5 if last else THICK, FRONT(b), side_rgb=white); S.done()
+        C = Solid(f'ceil-{k}', 'pearl'); oy = min(OPEN[1], (b - a) / 2 - .42) if k else 1.25; ov = [(GX - OPEN[0], -my - oy), (GX + OPEN[0], -my - oy), (GX + OPEN[0], -my + oy), (GX - OPEN[0], -my + oy)]; under = ((0, 0, t), (1, 0, 0), (0, -1, 0), (0, 0, 1)); prism(C, [rect(x0 - .3, x1 + .3, -b, -a), ov], .34, under, .006)
+        run(C, oblong(GX - OPEN[0], GX + OPEN[0], -my - oy, -my + oy), [(0, 0), (0, .022), (.02, .030), (.05, .030), (.07, .014), (.09, .014), (.09, 0)], under, True); C.done()
+        for x in np.linspace(-1, 1, 5)[1:-1]: bar(K.plaster, (GX + x * OPEN[0], my - oy, t + .20), (GX + x * OPEN[0], my + oy, t + .20), .030, .05, 3)
+        for y in ((-.33, .33) if k else (-.5, 0, .5)): bar(K.plaster, (GX - OPEN[0], my + y * oy, t + .20), (GX + OPEN[0], my + y * oy, t + .20), .030, .05, 4)
+        O = Solid(f'wall-order-gal{k}', 'pearl'); around(O, [(x0, a), (x1, a), (x1, b), (x0, b)], ROOM, t - .22, True, weight=.3)
+        for sect, z in ((SKIRT, z0), (RAIL, z0 + .86)): around(O, [(x1, a), (x1, b), (GX + w / 2 + .166, b)], sect, z, weight=.3); around(O, [(GX - w / 2 - .166, b), (x0, b), (x0, a)], sect, z, weight=.3)
+        surround(O, K, GX, z0, w, crown, FRONT(b))
+        for s in (-1, 1):
+            u, v = sorted((GX + s * 1.68, GX + s * 3.09)); run(O, oblong(u, v, z0 + .29, z0 + .74), FRAME, FRONT(b), True, weight=.3)
+            for q0, q1 in ((a + .14, b - .14),): run(O, oblong(*((q0, q1) if s < 0 else (-q1, -q0)), z0 + 1.08, t - .42), FRAME, RIGHT(x0) if s < 0 else LEFT(x1), True, weight=.3); run(O, oblong(*((q0, q1) if s < 0 else (-q1, -q0)), z0 + .29, z0 + .74), FRAME, RIGHT(x0) if s < 0 else LEFT(x1), True, weight=.3)
+        O.done(); pendant(K, (GX, my, z0 + 3.62), t + .2)
+        if last: continue
+        for s in (-1, 1):
+            i = 2 * k + (s > 0); cx = GX + s * 2.385; cz = z0 + 2.02; pw, ph = 1.20, 1.60; f = f'img/slide-{i + 1}.jpg'; m = .055                       # the photograph, its white mount, its gilded frame
+            M = Solid(f'wall-mount{i + 1:02d}', '#fbf8f4'); prism(M, [rect(cx - pw / 2 - m, cx + pw / 2 + m, cz - ph / 2 - m, cz + ph / 2 + m)], .02, FRONT(b - .022), .002, 1); M.done()
+            G = Solid(f'wall-frame{i + 1:02d}', 'gold'); run(G, oblong(cx - pw / 2 - m, cx + pw / 2 + m, cz - ph / 2 - m, cz + ph / 2 + m), GILDED, FRONT(b), True, weight=.5, rgb=lin('#e6c79c'), px=2.4); G.done()
+            picture(f'print-{i + 1:02d}', rect(cx - pw / 2, cx + pw / 2, cz - ph / 2, cz + ph / 2), FRONT(b - .0245), f, fill(f, pw, ph, .5, .4), .5, weight=.35); picture_light(K, cx, cz + ph / 2 + m + .055, b, .46)
+            if k % 2: bench(K, cx, b - .30, z0, 1.12, .38, .42)
+            else: urn(K, (cx + s * .30, b - .30, z0), .44, .165, 20 + i, front=(0, -1, 0))
+    K.done()
+GILDED = curve((-.004, 0), (-.004, .026), ('ovolo', .008, .034), (.012, .026), ('cove', .036, .050), ('ovolo', .050, .058), (.062, .050), (.066, .040), (.066, 0))
 def skylight():
-    """Daylight through the slot of the gallery: a narrow pool along the floor, and hidden strips that wash the walls, so that the pearl plaster glows evenly from top to foot."""
+    """Daylight through the glass in every ceiling."""
     out = []
-    for watt, spread, size, z, aim in ((POOLED, 27, .56, 5.2, (0, 0, -1)), (WASH, 120, .25, 5.0, (1, 0, -DOWN)), (WASH, 120, .25, 5.0, (-1, 0, -DOWN)), (FILL, 112, .25, 1.3, (1, 0, .1)), (FILL, 112, .25, 1.3, (-1, 0, .1))):
-        l = bpy.data.lights.new('slot', 'AREA'); l.shape = 'RECTANGLE'; l.size = 22.; l.size_y = size; l.energy = watt; l.color = lin('#fff4ec'); l.spread = math.radians(spread); o = bpy.data.objects.new('slot', l); d = Vector(aim).normalized(); y = Vector((0, 1, 0)); u = y.cross(d).normalized()
-        o.matrix_world = Matrix.Translation((GX, 26.75, z)) @ Matrix((y, u, -d)).transposed().to_4x4(); bpy.context.scene.collection.objects.link(o); out.append(o)
-    l = bpy.data.lights.new('slot-end', 'AREA'); l.shape = 'RECTANGLE'; l.size = .5; l.size_y = 1.6; l.energy = END; l.color = lin('#fff4ec'); l.spread = math.radians(130); o = bpy.data.objects.new('slot-end', l); o.location = (GX, 36.4, 5.42); o.rotation_euler = Vector((0, 1, -.75)).to_track_quat('-Z', 'Y').to_euler(); bpy.context.scene.collection.objects.link(o); out.append(o)
+    for k, (a, b) in enumerate(ROOMS):
+        l = bpy.data.lights.new('sky', 'AREA'); l.shape = 'RECTANGLE'; l.size = 2 * OPEN[0]; l.size_y = 1.2 if k else 2.4; l.energy = DAYLIGHT * (1.75 if k == 0 else 1); l.color = lin('#fff4ec'); l.spread = math.radians(160); o = bpy.data.objects.new('sky', l); o.location = (GX, (a + b) / 2, F0 + 4.7 + .325); bpy.context.scene.collection.objects.link(o); out.append(o)
+        f = bpy.data.lights.new('fill', 'AREA'); f.shape = 'RECTANGLE'; f.size = 2.4; f.size_y = 1.6; f.energy = FRONTAL; f.color = lin('#fff1e8'); f.spread = math.radians(150); q = bpy.data.objects.new('fill', f); q.location = (GX, a + .02, F0 + 2.6); q.rotation_euler = Vector((0, 1, -.12)).to_track_quat('-Z', 'Y').to_euler(); bpy.context.scene.collection.objects.link(q); out.append(q)
     return out
-WASH = 120                                  # watts of each strip
-DOWN = .35                                  # how far the strips look down (0 = straight at the walls)
-FILL = 16                                   # watts of the two weak strips at eye level: the light the walls would throw back at each other, so that their feet do not sink into black
-POOLED = 26                                 # watts of the narrow beam that draws the pool on the floor
-END = 6                                    # watts of the last bit of the slot, on the wall above the end arch
+DAYLIGHT = 74                               # watts behind the glass of one room
+FRONTAL = 9                                 # watts of the soft light that comes in through the arch behind the visitor and lies on the wall with the photographs
 
 # ------------------------------------------------------------------ arcade and founder
 COLOUR = ['petal', 'powder', 'lilac', 'champagne', 'celadon']
-def bay(name, x0, x1, y, top, colour, c, w, h, path, crop, pic, left=0, right=0):
+def bay(name, x0, x1, y, top, colour, c, w, h, path, crop, pic, left=0, right=0, big=False):
     """One wall with its arch. left, right = 1 where it stands in a corner: there its dark foot runs on under the neighbour, or a speck of bright floor shows at the end of the shadow gap.
     The cornice goes past the wall at its free ends too, a hair lower than the neighbour's, so that no two surfaces share a plane."""
-    S = Solid(name, colour); prism(S, [gate(x0, x1, F0 + .03, top, c, w, F0 + h)], 1.2, FRONT(y)); block(S, x0 - .025, x1 + .025, y - .025, y + 1.2, top - (.03 if left else .0315), top + .045, .006, rgb=tint('pearl', 1.)); foot(S, x0 - .115 * left, c - w / 2 + .059, y, y + 1.2, F0); foot(S, c + w / 2 - .059, x1 + .115 * right, y, y + 1.2, F0); block(S, c - w / 2 + .002, c + w / 2 - .002, y - .03, y + 1.145, F0 - .02, F0 + .052, .006, rgb=tint('marble', 1.)); S.done()
+    S = Solid(name, colour); prism(S, [gate(x0, x1, F0 + .03, top, c, w, F0 + h)], 1.2, FRONT(y)); foot(S, x0 - .115 * left, c - w / 2 + .059, y, y + 1.2, F0); foot(S, c + w / 2 - .059, x1 + .115 * right, y, y + 1.2, F0); block(S, c - w / 2 + .002, c + w / 2 - .002, y - .03, y + 1.145, F0 - .02, F0 + .052, .006, rgb=tint('marble', 1.)); S.done()
+    O = Solid('wall-order-' + name[5:], 'pearl'); K = Kit(name[5:]); e, far = (.70, .28) if big else (.56, .20), left or right; W = [(x1, y), (x0, y)] if far else [(x1, y + .9), (x1, y), (x0, y), (x0, y + .9)]
+    around(O, W, cornice(*e), top - e[0] + .012); block(O, x0 - (0 if far else e[1]), x1 + (0 if far else e[1]), y - e[1], y + 1.2, top, top + .045, .006); around(O, [(x1, y)] + [(c + w / 2 + .166, y)] if far else [(x1, y + .9), (x1, y), (c + w / 2 + .166, y)], SKIRT, F0); around(O, [(c - w / 2 - .166, y), (x0, y)] if far else [(c - w / 2 - .166, y), (x0, y), (x0, y + .9)], SKIRT, F0)
+    surround(O, K, c, F0, w, F0 + h, FRONT(y)); k = e[0] / .62; dentils(K, x0, x1, top - e[0] + .012 + .334 * k, FRONT(y), .060 * k, .048 * k, .062 * k, (.066 * e[1] / .30, .110 * e[1] / .30))
+    if not big: pilaster(O, K, c + 2.22, .36, F0, top - e[0] + .012, FRONT(y))
+    O.done(); K.done()
     S = Solid('wall-back' + pic[-2:], 'gold'); prism(S, [arch(c, F0, w + .02, h + .01, 48)], .1, FRONT(y + SINK + .012), .002, 1, rgb=tint('gold', .8)); S.done()
     g = .012; b = F0 + .052 + g; picture(pic, arch(c, b, w - 2 * g, h + F0 - b - g, 48), FRONT(y + SINK), path, crop)
 def arcade():
@@ -126,7 +201,7 @@ def arcade():
     paving(S, -10, x1, 38.5, 51.1, F0, (1.8, 1.8), (GX - .6, 38.5), holes=cut, parts=parts, seed=11); S.done()
     for i, c in enumerate(ARC): f, k = SERVICE[i]; bay(f'wall-bay{i + 1}', c - 6 if i else c - 12, c + 3, ARC_Y + (.9 if i % 2 else 0), 5.35, COLOUR[i], c, 2.5, 3.9, f, fill(f, 2.5, 3.9, .5, .3), f'arch-{i + 1:02d}', i % 2, i % 2)
 def founder():
-    x0 = ARC[-1] + 3; f = 'img/team-marike.jpg'; bay('wall-founder', x0, x0 + 16, ARC_Y + .9, TOP, 'pearl', FOUND_X, 3.1, 4.7, f, fill(f, 3.1, 4.7, .62, .4), 'arch-06', 1)
+    x0 = ARC[-1] + 3; f = 'img/team-marike.jpg'; bay('wall-founder', x0, x0 + 16, ARC_Y + .9, TOP, 'pearl', FOUND_X, 3.1, 4.7, f, fill(f, 3.1, 4.7, .62, .4), 'arch-06', 1, big=True)
 
 def kit():
     """The six giant objects (objects.py), so that their shadows and their colour are in the walls and the floor."""
